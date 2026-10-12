@@ -96,10 +96,10 @@ export const projects: Project[] = [
     cover: "poster",
     discipline: { en: "Bilingual menu", ar: "قائمة بلغتين" },
     logo: {
-      src: "/clients/sushinaa/wordmark.svg",
-      width: 1280,
-      height: 333,
-      alt: { en: "Sushinaa wordmark", ar: "اسم سوشينا" },
+      src: "/clients/sushinaa/logo.svg",
+      width: 666,
+      height: 639,
+      alt: { en: "Sushinaa logo", ar: "شعار سوشينا" },
     },
     poster: {
       src: "/clients/sushinaa/mark.svg",
