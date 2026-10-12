@@ -1,6 +1,6 @@
 # Founder content handoff
 
-The website is ready to build and deploy. Contact and domain default to the supplied info@amlabs.com and https://amlabs.com. Verify the domain and mailbox are live before promoting the site.
+The website is ready to build and deploy. Contact is WhatsApp at +974 6644 3339 and the domain defaults to https://amlabs.com. Verify the domain and WhatsApp number before promoting the site.
 
 ## For each client
 
@@ -16,10 +16,10 @@ The website is ready to build and deploy. Contact and domain default to the supp
 
 - Run `pnpm build`, `pnpm typecheck`, and `pnpm check:launch`.
 - Review Arabic wording with a native speaker familiar with the business.
-- Check the actual email destination and the optional WhatsApp number.
+- Check that messages to the WhatsApp number arrive.
 - Confirm canonical domain, sitemap, robots file, favicon, and both social images.
 - Verify the deployed 404 response status and HTTPS redirect with the hosting provider.
 - Exercise mobile navigation, language switch, all project links, keyboard focus, FAQ disclosures, and reduced-motion mode.
-- Send a test draft from a configured desktop and mobile email client. The website cannot confirm email delivery.
+- Send a test message from the contact form on desktop and mobile. The website cannot confirm WhatsApp delivery.
 - Check production Lighthouse and real-user performance after deployment. Local measurements do not establish field Core Web Vitals.
 - If you add analytics, form storage, or other third-party services later, update the privacy page to describe their actual behavior.

@@ -45,7 +45,7 @@ Shell (header, navigation, language switch, footer), Section heading, Button/lin
 
 ## Accessibility and localization
 
-Native landmarks, one h1, skip link, visible keyboard focus, 44 px minimum touch targets, expanded-state menu, native FAQ disclosures. Fully rendered English and Arabic pages with correct html lang and dir, mirrored directional icons, same-page language links. Respect reduced motion. Content and navigation work without JavaScript; enhanced contact briefing requires JavaScript and has a visible email fallback when configured.
+Native landmarks, one h1, skip link, visible keyboard focus, 44 px minimum touch targets, expanded-state menu, native FAQ disclosures. Fully rendered English and Arabic pages with correct html lang and dir, mirrored directional icons, same-page language links. Respect reduced motion. Content and navigation work without JavaScript; enhanced contact briefing requires JavaScript and has a visible WhatsApp link fallback.
 
 ## Evidence and content integrity
 

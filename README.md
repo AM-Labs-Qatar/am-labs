@@ -27,7 +27,7 @@ The production site is generated in `out/`. The local preview includes the custo
 2. Import that repository into Vercel. Choose the Next.js preset and Node.js 22 or newer. Build with `pnpm build`; the static export is `out/`.
 3. Add `amlabs.com` as a custom domain and follow Vercel’s DNS instructions.
 
-The defaults are **https://amlabs.com** and **info@amlabs.com**. Optional build-time overrides are documented in `.env.example`. Set `NEXT_PUBLIC_WHATSAPP` only if you want a WhatsApp link. Rebuild after changes. No server, database, analytics, or third-party form service is needed. This project has not been published.
+The default domain is **https://amlabs.com**; override it with `NEXT_PUBLIC_SITE_URL` (see `.env.example`). All contact goes through WhatsApp at **+974 6644 3339** (`site.whatsapp` in `src/content/site.ts`). Rebuild after changes. No server, database, analytics, or third-party form service is needed. This project has not been published.
 
 ## Edit content
 
@@ -40,7 +40,7 @@ Client pages use the real marks and screens copied from each client's project fo
 
 ## Contact behavior
 
-The form opens an email draft in the visitor’s email app. The visitor reviews and sends it. It does not submit or store messages. A readable draft and copy button provide a fallback; direct email remains available without JavaScript.
+The form opens WhatsApp (wa.me) with the visitor’s message prefilled. The visitor reviews and sends it. It does not submit or store messages. The WhatsApp number is shown as a direct link, including without JavaScript.
 
 ## Design and verification
 

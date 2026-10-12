@@ -1,4 +1,4 @@
-import { copy, services, pathFor, site, type Locale } from "@/content/site";
+import { copy, services, pathFor, site, whatsappLink, type Locale } from "@/content/site";
 import { projects, type Project } from "@/content/projects";
 import { Icon, Mark } from "./icons";
 import { Navigation } from "./navigation";
@@ -53,8 +53,13 @@ export function Shell({
                 </a>
               ))}
             </nav>
-            <a className="footer-email" href={`mailto:${site.email}`} dir="ltr">
-              {site.email}
+            <a
+              className="footer-contact"
+              href={whatsappLink()}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {locale === "ar" ? "واتساب" : "WhatsApp"} <span dir="ltr">{site.phone}</span>
               <Icon name="diagonal" />
             </a>
           </div>
@@ -90,8 +95,13 @@ export function CTA({ locale }: { locale: Locale }) {
             {t.primary}
             <Icon name="diagonal" />
           </a>
-          <a className="quiet-email" href={`mailto:${site.email}`} dir="ltr">
-            {site.email}
+          <a
+            className="quiet-contact"
+            href={whatsappLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t.whatsappCta} · <span dir="ltr">{site.phone}</span>
           </a>
         </div>
         <Mark className="cta-mark" />
@@ -475,22 +485,26 @@ export function ContactPage({ locale }: { locale: Locale }) {
       <section className="container contact-grid" aria-label={t.contactLabel}>
         <ContactForm locale={locale} />
         <aside className="contact-aside">
-          <p className="eyebrow">{t.emailLabel}</p>
-          <a href={`mailto:${site.email}`} className="contact-email" dir="ltr">
-            {site.email}
+          <p className="eyebrow">{t.whatsappLabel}</p>
+          <a
+            href={whatsappLink()}
+            className="contact-whatsapp"
+            target="_blank"
+            rel="noopener noreferrer"
+            dir="ltr"
+          >
+            {site.phone}
             <Icon name="diagonal" />
           </a>
-          {site.whatsapp && (
-            <a
-              className="text-link"
-              href={`https://wa.me/${site.whatsapp}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {locale === "en" ? "Message on WhatsApp" : "راسلنا عبر واتساب"}
-              <Icon name="diagonal" />
-            </a>
-          )}
+          <a
+            className="text-link"
+            href={whatsappLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t.whatsappCta}
+            <Icon name="diagonal" />
+          </a>
           <div className="next-steps">
             <h2>{t.contactNext}</h2>
             <ol>
@@ -613,8 +627,8 @@ export function PrivacyPage({ locale }: { locale: Locale }) {
         </h2>
         <p>
           {ar
-            ? "يساعدك نموذج التواصل على إعداد رسالة في تطبيق البريد لديك. لا يخزن الموقع حقول النموذج ولا يرسلها إلى خادم. عندما ترسل البريد، نتلقى المعلومات التي اخترت مشاركتها ونستخدمها للرد على استفسارك ومناقشة مشروعك."
-            : "The contact form prepares a message in your own email application. The website does not store form fields or submit them to a server. When you send the email, we receive the information you choose to share and use it to answer your enquiry and discuss your project."}
+            ? "يجهز نموذج التواصل رسالة في واتساب لديك. لا يخزن الموقع حقول النموذج ولا يرسلها إلى خادم. عندما ترسل الرسالة، نتلقى المعلومات التي اخترت مشاركتها ونستخدمها للرد على استفسارك ومناقشة مشروعك."
+            : "The contact form prepares a message in your own WhatsApp. The website does not store form fields or submit them to a server. When you send the message, we receive the information you choose to share and use it to answer your enquiry and discuss your project."}
         </p>
         <h2>{ar ? "ملفات الارتباط والتحليلات" : "Cookies and analytics"}</h2>
         <p>
@@ -627,10 +641,10 @@ export function PrivacyPage({ locale }: { locale: Locale }) {
         </h2>
         <p>
           {ar
-            ? "للاستفسار عن المعلومات التي شاركتها معنا أو لطلب حذفها، راسلنا على"
-            : "To ask about information you have shared with us or request its deletion, email"}{" "}
-          <a href={`mailto:${site.email}`} dir="ltr">
-            {site.email}
+            ? "للاستفسار عن المعلومات التي شاركتها معنا أو لطلب حذفها، راسلنا عبر واتساب على"
+            : "To ask about information you have shared with us or request its deletion, message us on WhatsApp at"}{" "}
+          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" dir="ltr">
+            {site.phone}
           </a>
           .
         </p>

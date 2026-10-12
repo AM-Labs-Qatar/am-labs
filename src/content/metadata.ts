@@ -15,12 +15,12 @@ const descriptions: Record<string, Record<Locale, string>> = {
     ar: "تعرف على AM Labs، استوديو برمجيات مستقل في قطر. مواقع وتطبيقات متقنة، وتواصل واضح، واهتمام شخصي بالمشاريع الصغيرة.",
   },
   contact: {
-    en: "Tell AM Labs about your business and your next idea. Start a relaxed conversation about a website, web app, or mobile app at info@amlabs.com.",
-    ar: "حدث AM Labs عن مشروعك وفكرتك القادمة. لنبدأ محادثة بسيطة حول موقع أو تطبيق ويب أو جوال عبر info@amlabs.com.",
+    en: "Tell AM Labs about your business and your next idea. Start a relaxed conversation about a website, web app, or mobile app on WhatsApp at +974 6644 3339.",
+    ar: "حدث AM Labs عن مشروعك وفكرتك القادمة. لنبدأ محادثة بسيطة حول موقع أو تطبيق ويب أو جوال عبر واتساب على ‎+974 6644 3339.",
   },
   privacy: {
-    en: "How AM Labs handles contact enquiries and website information. No tracking cookies, no analytics, and email drafts that stay with you until you send them.",
-    ar: "كيف يتعامل AM Labs مع استفساراتك ومعلومات الموقع. دون ملفات تتبع أو أدوات تحليل، ومسودة بريد تبقى لديك حتى ترسلها.",
+    en: "How AM Labs handles contact enquiries and website information. No tracking cookies, no analytics, and WhatsApp messages that stay with you until you send them.",
+    ar: "كيف يتعامل AM Labs مع استفساراتك ومعلومات الموقع. دون ملفات تتبع أو أدوات تحليل، ورسالة واتساب تبقى لديك حتى ترسلها.",
   },
 };
 
