@@ -645,15 +645,6 @@ main:focus {
   transition: transform var(--slow) var(--ease);
 }
 
-.art-index {
-  position: absolute;
-  top: 25px;
-  left: 28px;
-  font-size: 10px;
-  letter-spacing: 0.07em;
-  color: var(--muted);
-  direction: ltr;
-}
 .art-top-label {
   position: absolute;
   top: 29px;
@@ -2279,11 +2270,6 @@ legend {
     display: block;
     top: 22px;
     right: 22px;
-    font-size: 9px;
-  }
-  .art-index {
-    top: 22px;
-    left: 22px;
     font-size: 9px;
   }
   .art-bottom {

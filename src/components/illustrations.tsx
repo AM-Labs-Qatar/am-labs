@@ -12,9 +12,6 @@ export function HeroArt({ locale }: { locale: Locale }) {
           : "A folded paper plane, from a first idea to something real"
       }
     >
-      <span className="art-index" aria-hidden="true">
-        AM / 01
-      </span>
       <span className="art-top-label">
         {ar ? "كل شيء يبدأ بفكرة" : "It starts with an idea"}
       </span>
