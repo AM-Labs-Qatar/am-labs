@@ -1769,6 +1769,47 @@ legend {
   justify-content: center;
   flex-wrap: wrap;
 }
+@media (max-width: 899px) {
+  .studio.is-live .studio-captions {
+    top: 14px;
+    left: 24px;
+    right: 24px;
+  }
+  .studio.is-live .studio-hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    gap: 24px;
+    width: min(calc(100% - 48px), 560px);
+    padding-block: 44px 20px;
+  }
+  .studio.is-live .hero-slab {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    max-height: 520px;
+  }
+  .studio.is-live .hero-art {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    margin: 0;
+    aspect-ratio: auto;
+  }
+  .studio.is-live .client-cell {
+    width: min(260px, 42vw);
+  }
+  .studio.is-live .client-frame {
+    height: 96px;
+  }
+  .studio.is-live .studio-corridor li {
+    width: min(560px, calc(100vw - 48px));
+    padding: 28px 24px;
+  }
+}
 .not-found .error-ar {
   margin-top: var(--space-6);
   font-family: "Noto Sans Arabic", sans-serif;
