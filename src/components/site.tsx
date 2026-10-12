@@ -131,33 +131,6 @@ function SectionHeading({
   );
 }
 
-function ClientHall({ locale }: { locale: Locale }) {
-  return (
-    <div className="client-hall">
-      {projects.map((project) => (
-        <a
-          key={project.slug}
-          className="client-cell"
-          href={pathFor(locale, `work/${project.slug}`)}
-        >
-          <span className={`client-frame is-${project.slug}`} dir="ltr">
-            <img
-              src={project.logo.src}
-              alt={project.logo.alt[locale]}
-              width={project.logo.width}
-              height={project.logo.height}
-            />
-          </span>
-          <span className="client-meta">
-            <strong dir="ltr">{project.name}</strong>
-            <span>{project.discipline[locale]}</span>
-          </span>
-        </a>
-      ))}
-    </div>
-  );
-}
-
 function WorkVisual({
   project,
   locale,
@@ -465,9 +438,6 @@ export function AboutPage({ locale }: { locale: Locale }) {
             <p>{body}</p>
           </article>
         ))}
-      </section>
-      <section className="section container">
-        <ClientHall locale={locale} />
       </section>
       <CTA locale={locale} />
     </>
