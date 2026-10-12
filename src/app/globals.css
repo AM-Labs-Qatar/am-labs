@@ -1175,17 +1175,24 @@ main:focus {
 .site-footer {
   padding-block: var(--space-12) var(--space-8);
 }
+/* Brand | quick links | contact. Columns share the wordmark baseline. */
 .footer-grid {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr auto auto;
   row-gap: var(--space-8);
-  column-gap: var(--space-12);
-  align-items: end;
+  column-gap: var(--space-16);
+  align-items: baseline;
 }
-.footer-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-8);
+/* The wordmark, not the mark's box, gives the brand its baseline; a line as
+   tall as the mark keeps both optically centred. */
+.footer-brand .brand {
+  align-items: baseline;
+  line-height: 34px;
+}
+/* The mark's path starts 5/40 into its viewBox; pull it onto the text edge. */
+.footer-brand .brand svg {
+  align-self: center;
+  margin-inline-start: calc(34px * -5 / 40);
 }
 .footer-brand p {
   margin-top: var(--space-4);
@@ -1243,12 +1250,7 @@ main:focus {
   }
   .footer-grid {
     grid-template-columns: 1fr;
-    row-gap: var(--space-6);
-  }
-  .footer-actions {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0;
+    row-gap: var(--space-4);
   }
   /* One tight inline row: Services · Work · About · Contact. */
   .footer-nav {

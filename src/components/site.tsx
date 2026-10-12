@@ -1,11 +1,4 @@
-import {
-  copy,
-  services,
-  pathFor,
-  site,
-  whatsappLink,
-  type Locale,
-} from "@/content/site";
+import { copy, services, pathFor, site, whatsappLink, type Locale } from "@/content/site";
 import { projects, type Project } from "@/content/projects";
 import { Icon, Mark, WhatsAppIcon } from "./icons";
 import { LanguageLink, Navigation } from "./navigation";
@@ -33,9 +26,7 @@ export function Shell({
             <a
               className="brand"
               href={pathFor(locale)}
-              aria-label={
-                locale === "ar" ? "AM Labs، الرئيسية" : "AM Labs home"
-              }
+              aria-label={locale === "ar" ? "AM Labs، الرئيسية" : "AM Labs home"}
             >
               <Mark />
               <span dir="ltr">
@@ -48,29 +39,25 @@ export function Shell({
               {t.footerPlace}
             </p>
           </div>
-          <div className="footer-actions">
-            <nav
-              className="footer-nav"
-              aria-label={
-                locale === "ar" ? "روابط التذييل" : "Footer navigation"
-              }
-            >
-              {["services", "work", "about", "contact"].map((path, i) => (
-                <a href={pathFor(locale, path)} key={path}>
-                  {t.nav[i + 1]}
-                </a>
-              ))}
-            </nav>
-            <a
-              className="footer-contact"
-              href={whatsappLink()}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <WhatsAppIcon />
-              {t.whatsappShort}
-            </a>
-          </div>
+          <nav
+            className="footer-nav"
+            aria-label={locale === "ar" ? "روابط التذييل" : "Footer navigation"}
+          >
+            {["services", "work", "about"].map((path, i) => (
+              <a href={pathFor(locale, path)} key={path}>
+                {t.nav[i + 1]}
+              </a>
+            ))}
+          </nav>
+          <a
+            className="footer-contact"
+            href={whatsappLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <WhatsAppIcon />
+            {t.whatsappShort}
+          </a>
           <div className="footer-legal">
             <span dir="ltr">© {new Date().getFullYear()} AM Labs</span>
             <a href={pathFor(locale, "privacy")}>{t.privacy}</a>
@@ -530,13 +517,14 @@ export function CasePage({
           </div>
         )}
         <div className="case-fields">
-          {[project.brief, project.solution, project.outcome].map((field, i) =>
-            field[locale] ? (
-              <div key={t.caseFields[i]}>
-                <h2>{t.caseFields[i]}</h2>
-                <p>{field[locale]}</p>
-              </div>
-            ) : null,
+          {[project.brief, project.solution, project.outcome].map(
+            (field, i) =>
+              field[locale] ? (
+                <div key={t.caseFields[i]}>
+                  <h2>{t.caseFields[i]}</h2>
+                  <p>{field[locale]}</p>
+                </div>
+              ) : null,
           )}
         </div>
         {project.images.length > 0 && (
