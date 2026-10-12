@@ -42,13 +42,13 @@ export const projects: Project[] = [
     cover: "phone",
     discipline: { en: "Conference app", ar: "تطبيق مؤتمر" },
     logo: {
-      src: "/clients/icacon/icon.png",
+      src: "/clients/icacon/icon.webp",
       width: 512,
       height: 512,
       alt: { en: "ICACON 2026 app icon", ar: "أيقونة تطبيق ICACON 2026" },
     },
     poster: {
-      src: "/clients/icacon/home.png",
+      src: "/clients/icacon/home.webp",
       width: 860,
       height: 1860,
       alt: icaconAlt,
@@ -68,7 +68,7 @@ export const projects: Project[] = [
     outcome: { en: "", ar: "" },
     images: [
       {
-        src: "/clients/icacon/navigate.png",
+        src: "/clients/icacon/navigate.webp",
         width: 860,
         height: 1860,
         frame: "phone",
@@ -78,7 +78,7 @@ export const projects: Project[] = [
         },
       },
       {
-        src: "/clients/icacon/programme.png",
+        src: "/clients/icacon/programme.webp",
         width: 860,
         height: 1860,
         frame: "phone",
@@ -102,7 +102,7 @@ export const projects: Project[] = [
       alt: { en: "Sushinaa logo", ar: "شعار سوشينا" },
     },
     poster: {
-      src: "/clients/sushinaa/mark.svg",
+      src: "/clients/sushinaa/logo.svg",
       width: 666,
       height: 639,
       alt: { en: "Sushinaa mark", ar: "علامة سوشينا" },
@@ -144,13 +144,13 @@ export const projects: Project[] = [
     cover: "screen",
     discipline: { en: "Brand and shop", ar: "الهوية والمتجر" },
     logo: {
-      src: "/clients/giggles/wordmark.png",
+      src: "/clients/giggles/wordmark.webp",
       width: 1245,
       height: 397,
       alt: { en: "Giggles Lab wordmark", ar: "اسم Giggles Lab" },
     },
     poster: {
-      src: "/clients/giggles/home.png",
+      src: "/clients/giggles/home.webp",
       width: 1440,
       height: 900,
       alt: {
@@ -173,7 +173,7 @@ export const projects: Project[] = [
     outcome: { en: "", ar: "" },
     images: [
       {
-        src: "/clients/giggles/smile.png",
+        src: "/clients/giggles/smile.webp",
         width: 1114,
         height: 804,
         frame: "mark",
@@ -183,7 +183,7 @@ export const projects: Project[] = [
         },
       },
       {
-        src: "/clients/giggles/wordmark.png",
+        src: "/clients/giggles/wordmark.webp",
         width: 1245,
         height: 397,
         frame: "mark",

@@ -454,14 +454,13 @@ main:focus {
   inset: 0;
   transform-style: preserve-3d;
 }
-/* These move on every scroll frame. Promote them up front so phones don't
-   re-rasterize them mid-scroll (most visible on iOS Safari's 3D layers). */
+/* The camera planes move on every scroll frame. Promote those three only.
+   Cards, steps, and captions already get their own layer from translate3d
+   while they are on screen, so a standing will-change on each one just
+   holds extra textures in memory. */
 .studio.is-live .studio-world,
 .studio.is-live .hero-copy,
-.studio.is-live .hero-slab,
-.studio.is-live .client-cell,
-.studio.is-live .studio-corridor li,
-.studio.is-live .studio-captions p {
+.studio.is-live .hero-slab {
   will-change: transform, opacity;
 }
 .studio-captions {
