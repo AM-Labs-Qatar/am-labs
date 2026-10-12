@@ -54,6 +54,13 @@ export function HomeStudio({ locale }: { locale: Locale }) {
     let travel = 1;
     let room = 1;
     let rtl = -1;
+    let cardW = 0;
+    let cardH = 0;
+    // The scene follows a smoothed copy of the scroll progress. Raw scrollY on
+    // phones arrives in uneven steps (touch momentum, coalesced events), so
+    // driving transforms from it directly reads as jitter, worst on fast flicks.
+    let shown = 0;
+    let last = 0;
 
     const clear = (node: HTMLElement) => {
       node.style.transform = "";
@@ -103,13 +110,30 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       sceneTop = scene.getBoundingClientRect().top + window.scrollY;
       travel = Math.max(1, scene.offsetHeight - room);
       rtl = getComputedStyle(scene).direction === "rtl" ? 1 : -1;
+      cardW = cards[0]?.offsetWidth ?? 0;
+      cardH = cards[0]?.offsetHeight ?? 0;
     };
 
-    const update = () => {
+    const target = () => clamp((window.scrollY + top - sceneTop) / travel);
+
+    const update = (now: number) => {
       frame = 0;
       if (!live) return;
+      const goal = target();
+      // Ease toward the scroll position (time constant 120 ms, frame-rate
+      // independent) and cap the speed so a fast flick can't jump chapters.
+      const dt = Math.min(64, Math.max(0, now - last)) || 16.7;
+      last = now;
+      const ease = (goal - shown) * (1 - Math.exp(-dt / 120));
+      const cap = dt * 0.0012;
+      shown += Math.max(-cap, Math.min(cap, ease));
+      if (Math.abs(goal - shown) < 0.0004) shown = goal;
+      else frame = requestAnimationFrame(update);
+      render(shown);
+    };
+
+    const render = (progress: number) => {
       const narrow = !wide.matches;
-      const progress = clamp((window.scrollY + top - sceneTop) / travel);
       const pass = span(progress, 0.04, 0.32);
       const arrive = span(progress, 0.3, 0.5);
       const fly = span(progress, 0.66, 1);
@@ -132,17 +156,30 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       const clientsIn = span(progress, 0.26, 0.34) * (1 - span(progress, 0.5, 0.58));
       clients.style.visibility = clientsIn > 0.02 ? "visible" : "hidden";
       clients.style.pointerEvents = clientsIn > 0.6 ? "auto" : "none";
-      const spread = narrow ? Math.min(width * 0.46, 300) : Math.min(width * 0.26, 340);
+      // Narrow screens arrange the marks in a two-column grid. Space it from the
+      // cards' real size so rows never overlap, and scale the grid down when it
+      // doesn't fit the pinned view (short phones, the caption on top).
+      const gap = 24;
       const rows = narrow ? Math.ceil(cards.length / 2) : 1;
-      const rise = narrow ? Math.min(room * 0.22, 190) : 0;
+      const fit = narrow
+        ? Math.min(
+            1,
+            (room - 72) / (rows * cardH + (rows - 1) * gap),
+            (width - 24) / (2 * cardW + gap),
+          )
+        : 1;
+      const spread = narrow ? (cardW + gap) * fit : Math.min(width * 0.26, 340);
+      const rise = narrow ? (cardH + gap) * fit : 0;
       cards.forEach((card, index) => {
         const local = clamp((arrive - index * 0.06) / 0.72);
         const depth = (1 - local) * -900;
         const stand = (1 - local) * 58;
-        // Narrow screens arrange the marks in a two-column grid.
+        const row = Math.floor(index / 2) - (rows - 1) / 2;
         const x = narrow ? ((index % 2) - 0.5) * spread : (index - 1) * spread;
-        const y = narrow ? (Math.floor(index / 2) - (rows - 1) / 2) * rise : 0;
-        card.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y + (1 - local) * 70}px, ${depth}px) rotateX(${stand}deg)`;
+        const y = narrow ? row * rise : 0;
+        // On the grid, each card rises in from its own side of the centre line.
+        const lift = (1 - local) * 70 * (narrow ? Math.sign(row) || 1 : 1);
+        card.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y + lift}px, ${depth}px) rotateX(${stand}deg) scale(${fit})`;
         card.style.opacity = String(clamp(clientsIn * local * 1.3));
       });
 
@@ -163,19 +200,30 @@ export function HomeStudio({ locale }: { locale: Locale }) {
     };
 
     const schedule = () => {
-      if (visible && !frame) frame = requestAnimationFrame(update);
+      if (visible && !frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(update);
+      }
     };
     const remeasure = (force = false) => {
       measure(force);
       cancelAnimationFrame(frame);
       frame = 0;
-      update();
+      if (!live) return;
+      // Jump straight to the scroll position on load and resize.
+      shown = target();
+      render(shown);
     };
     const onResize = () => remeasure();
     const onChange = () => remeasure(true);
     // Only run the scroll loop while the scene is on screen.
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      if (visible && live) {
+        // Entering from elsewhere on the page: start where the scroll is.
+        shown = target();
+        render(shown);
+      }
       schedule();
     });
     observer.observe(scene);
