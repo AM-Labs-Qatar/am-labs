@@ -9,18 +9,6 @@ import { Icon } from "./icons";
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const span = (progress: number, start: number, end: number) =>
   clamp((progress - start) / (end - start));
-// Smoothstep over a 0..1 input: eases in and out with no velocity jump.
-const ease = (t: number) => t * t * (3 - 2 * t);
-
-// Clear path handoff, in units of one step (focus moves 1 per step).
-const STEP_HOLD = 0.1; // each side of a step's slot where it sits fully settled
-const STEP_IN_FROM = 0.22; // incoming step starts to show this far into a handoff
-const STEP_IN_FULL = 0.72; // ...and is fully opaque here, well before it lands
-const STEP_OUT_BY = 0.42; // outgoing step is gone here (incoming is just past 30%)
-const STEP_IN_SCALE = 0.78; // incoming card starts this small, deep at the back (~0.85 when it shows)
-const STEP_IN_DROP = 48; // px below rest the incoming card starts
-const STEP_OUT_RISE = 56; // px the outgoing card lifts away
-const STEP_OUT_SCALE = 0.96; // outgoing card recedes slightly, never past rest size
 
 export function HomeStudio({ locale }: { locale: Locale }) {
   const t = copy[locale];
@@ -165,7 +153,7 @@ export function HomeStudio({ locale }: { locale: Locale }) {
         back.style.transform = `translate3d(${rtl * pass * 56}px, 0, ${-4 - pass * 110}px)`;
       }
 
-      // The clients finish leaving (0.6) as step 01 eases in (stepsIn below).
+      // The clients finish leaving (0.6) as step 01 arrives (stepsIn below).
       const leave = span(progress, 0.52, 0.6);
       const clientsIn = span(progress, 0.26, 0.34) * (1 - leave);
       clients.style.visibility = clientsIn > 0.02 ? "visible" : "hidden";
@@ -197,32 +185,17 @@ export function HomeStudio({ locale }: { locale: Locale }) {
         card.style.opacity = String(clamp(clientsIn * local * 1.3));
       });
 
-      // Step 01 eases in as the clients' last frames fade (they drop below 5% at ~0.597).
-      const stepsIn = span(progress, 0.591, 0.64);
+      // Morning (51bad70) step logic; only the reveal threshold (0.42 -> 0.85)
+      // and the start (0.6 -> 0.597) moved, so the stage is never blank.
+      const stepsIn = span(progress, 0.597, 0.677);
       path.style.visibility = stepsIn > 0.02 ? "visible" : "hidden";
       path.style.pointerEvents = stepsIn > 0.6 ? "auto" : "none";
-      // Hold each step settled, then ease to the next: whole steps plus an
-      // eased fraction that stays 0 for STEP_HOLD at both ends of a handoff.
-      const raw = fly * Math.max(0, panels.length - 1);
-      const whole = Math.floor(raw);
-      const focus = whole + ease(span(raw - whole, STEP_HOLD, 1 - STEP_HOLD));
-      for (let index = 0; index < panels.length; index++) {
-        const panel = panels[index];
+      const focus = fly * Math.max(0, panels.length - 1);
+      panels.forEach((panel, index) => {
         const distance = index - focus;
-        // Incoming steps (distance > 0) travel from small and low at the back up
-        // to rest; outgoing ones lift away and fade out first, so two steps are
-        // never strong at once. Opacity only supports the move.
-        const shown =
-          distance >= 0
-            ? ease(span(1 - distance, STEP_IN_FROM, STEP_IN_FULL))
-            : 1 - ease(span(-distance, 0, STEP_OUT_BY));
-        const toward = Math.max(0, Math.min(1, distance)); // 1 = far back, 0 = rest
-        const away = Math.max(0, Math.min(1, -distance)); // 0 = rest, 1 = gone
-        const scale = 1 - toward * (1 - STEP_IN_SCALE) - away * (1 - STEP_OUT_SCALE);
-        const y = toward * STEP_IN_DROP - away * STEP_OUT_RISE;
-        panel.style.transform = `translate(-50%, -50%) translate3d(0, ${y}px, 0) scale(${scale})`;
-        panel.style.opacity = String(shown * ease(stepsIn));
-      }
+        panel.style.transform = `translate(-50%, -50%) translate3d(0, ${distance * -110}px, ${distance * -360}px)`;
+        panel.style.opacity = distance < -0.15 || distance > 0.85 ? "0" : String(1 - distance * 0.35);
+      });
 
       // The steps title waits for the clients title to clear (0.6), so titles never stack.
       const stepsTitle = span(progress, 0.6, 0.64);
