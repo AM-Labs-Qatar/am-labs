@@ -785,6 +785,10 @@ main:focus {
   border-radius: var(--radius-sm);
   color: var(--accent);
 }
+/* The about card below draws the section's closing divider. */
+.service-row:last-child {
+  border-bottom: 0;
+}
 .service-row h3 {
   font-size: 21px;
   max-width: 250px;
