@@ -1,0 +1,43 @@
+import "@/app/globals.css";
+import { Shell } from "@/components/site";
+import { site } from "@/content/site";
+import type { Viewport } from "next";
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#FAF9F6",
+};
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="ar" dir="rtl">
+      <head>
+        <link
+          rel="preload"
+          href="/fonts/noto-sans-arabic.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              name: "AM Labs",
+              url: site.url,
+              logo: `${site.url}/brand/logo-mark.svg`,
+              email: site.email,
+              areaServed: { "@type": "Country", name: "Qatar" },
+              description:
+                "A Qatar-based software studio for small businesses.",
+            }).replace(/</g, "\\u003c"),
+          }}
+        />
+      </head>
+      <body>
+        <Shell locale="ar">{children}</Shell>
+      </body>
+    </html>
+  );
+}

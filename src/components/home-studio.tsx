@@ -1,0 +1,276 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { copy, pathFor, type Locale } from "@/content/site";
+import { projects } from "@/content/projects";
+import { HeroArt } from "./illustrations";
+import { Icon } from "./icons";
+
+const clamp = (value: number) => Math.max(0, Math.min(1, value));
+const span = (progress: number, start: number, end: number) =>
+  clamp((progress - start) / (end - start));
+
+export function HomeStudio({ locale }: { locale: Locale }) {
+  const t = copy[locale];
+  const root = useRef<HTMLDivElement>(null);
+  const world = useRef<HTMLDivElement>(null);
+  const copyBlock = useRef<HTMLDivElement>(null);
+  const slab = useRef<HTMLDivElement>(null);
+  const hall = useRef<HTMLElement>(null);
+  const corridor = useRef<HTMLElement>(null);
+  const cells = useRef<Array<HTMLAnchorElement | null>>([]);
+  const steps = useRef<Array<HTMLLIElement | null>>([]);
+  const captions = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const scene = root.current;
+    const space = world.current;
+    const words = copyBlock.current;
+    const plane = slab.current;
+    const clients = hall.current;
+    const path = corridor.current;
+    const titles = captions.current;
+    if (!scene || !space || !words || !plane || !clients || !path || !titles) return;
+
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const desktop = matchMedia("(min-width: 900px)");
+    let frame = 0;
+
+    const clear = (node: HTMLElement) => {
+      node.style.transform = "";
+      node.style.opacity = "";
+      node.style.pointerEvents = "";
+      node.style.visibility = "";
+    };
+
+    const update = () => {
+      frame = 0;
+      const header = Number.parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue("--header"),
+      );
+      const hero = scene.querySelector<HTMLElement>(".studio-hero");
+      const room = window.innerHeight - (Number.isFinite(header) ? header : 94);
+      const live =
+        !motion.matches && desktop.matches && !!hero && hero.scrollHeight <= room + 48;
+      scene.classList.toggle("is-live", live);
+      const cards = cells.current.filter((node): node is HTMLAnchorElement => !!node);
+      const panels = steps.current.filter((node): node is HTMLLIElement => !!node);
+      if (!live) {
+        clear(space);
+        clear(words);
+        clear(plane);
+        for (const sheet of plane.querySelectorAll<HTMLElement>(".sheet")) clear(sheet);
+        clear(clients);
+        clear(path);
+        for (const node of cards) clear(node);
+        for (const node of panels) clear(node);
+        for (const child of titles.children) {
+          if (child instanceof HTMLElement) clear(child);
+        }
+        return;
+      }
+
+      const top = Number.isFinite(header) ? header : 94;
+      const bounds = scene.getBoundingClientRect();
+      const travel = Math.max(1, bounds.height - room);
+      const progress = clamp((top - bounds.top) / travel);
+      const rtl = getComputedStyle(scene).direction === "rtl" ? 1 : -1;
+      const pass = span(progress, 0.04, 0.32);
+      const arrive = span(progress, 0.3, 0.5);
+      const fly = span(progress, 0.66, 1);
+
+      const tilt = span(progress, 0.22, 0.34) * (1 - span(progress, 0.4, 0.48));
+      space.style.transform = `rotateX(${12 * tilt}deg) rotateY(${rtl * -8 * tilt}deg)`;
+
+      words.style.opacity = String(1 - span(progress, 0.14, 0.3));
+      words.style.transform = `translate3d(${rtl * span(progress, 0.1, 0.32) * -14}vw, 0, ${-span(progress, 0.08, 0.32) * 380}px)`;
+
+      plane.style.transform = `translate3d(${rtl * -1 * pass * 34}vw, 0, ${pass * 460}px) rotateX(${pass * 12}deg) rotateY(${rtl * pass * 68}deg) rotateZ(${rtl * pass * 9}deg)`;
+      plane.style.opacity = String(1 - span(progress, 0.28, 0.4));
+      const mid = plane.querySelector<HTMLElement>(".sheet-mid");
+      const back = plane.querySelector<HTMLElement>(".sheet-back");
+      if (mid) {
+        mid.style.transform = `translate3d(${rtl * pass * 28}px, 0, ${-2 - pass * 56}px)`;
+      }
+      if (back) {
+        back.style.transform = `translate3d(${rtl * pass * 56}px, 0, ${-4 - pass * 110}px)`;
+      }
+
+      const clientsIn = span(progress, 0.26, 0.34) * (1 - span(progress, 0.5, 0.58));
+      clients.style.visibility = clientsIn > 0.02 ? "visible" : "hidden";
+      clients.style.pointerEvents = clientsIn > 0.6 ? "auto" : "none";
+      const spread = Math.min(window.innerWidth * 0.26, 340);
+      cards.forEach((card, index) => {
+        const local = clamp((arrive - index * 0.06) / 0.72);
+        const depth = (1 - local) * -900;
+        const stand = (1 - local) * 58;
+        card.style.transform = `translate(-50%, -50%) translate3d(${(index - 1) * spread}px, ${(1 - local) * 70}px, ${depth}px) rotateX(${stand}deg)`;
+        card.style.opacity = String(clamp(clientsIn * local * 1.3));
+      });
+
+      const stepsIn = span(progress, 0.6, 0.68);
+      path.style.visibility = stepsIn > 0.02 ? "visible" : "hidden";
+      path.style.pointerEvents = stepsIn > 0.6 ? "auto" : "none";
+      const focus = fly * Math.max(0, panels.length - 1);
+      panels.forEach((panel, index) => {
+        const distance = index - focus;
+        panel.style.transform = `translate(-50%, -50%) translate3d(0, ${distance * -110}px, ${distance * -360}px)`;
+        panel.style.opacity = distance < -0.15 || distance > 0.42 ? "0" : String(1 - distance * 0.35);
+      });
+
+      const chapter = [0, clientsIn, stepsIn];
+      Array.from(titles.children).forEach((child, index) => {
+        if (child instanceof HTMLElement) child.style.opacity = String(chapter[index] ?? 0);
+      });
+    };
+
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) schedule();
+    });
+    observer.observe(scene);
+    addEventListener("scroll", schedule, { passive: true });
+    addEventListener("resize", schedule);
+    motion.addEventListener("change", update);
+    desktop.addEventListener("change", update);
+    schedule();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      removeEventListener("scroll", schedule);
+      removeEventListener("resize", schedule);
+      motion.removeEventListener("change", update);
+      desktop.removeEventListener("change", update);
+    };
+  }, []);
+
+  return (
+    <div className="studio" ref={root}>
+      <div className="studio-pin">
+        <div className="studio-view">
+          <div className="studio-captions" ref={captions} aria-hidden="true">
+            <p>{locale === "ar" ? "كل شيء يبدأ بفكرة" : "It starts with an idea"}</p>
+            <p>{t.workTitle.replace("\n", " ")}</p>
+            <p>{t.processTitle.replace("\n", " ")}</p>
+          </div>
+          <div className="studio-world" ref={world}>
+            <section className="hero container studio-hero">
+              <div className="hero-copy" ref={copyBlock}>
+                <p className="eyebrow">
+                  <span className="location-dot" />
+                  {t.location}
+                </p>
+                <h1>
+                  {t.hero[0]}
+                  <br />
+                  <span>{t.hero[1]}</span>
+                </h1>
+                <p className="hero-description">{t.intro}</p>
+                <div className="hero-actions">
+                  <a className="button" href={pathFor(locale, "contact")}>
+                    {t.primary}
+                    <Icon name="diagonal" />
+                  </a>
+                  <a className="text-link" href={pathFor(locale, "work")}>
+                    {t.secondary}
+                    <Icon name="arrow" />
+                  </a>
+                </div>
+                <p className="hero-note">{t.heroNote}</p>
+              </div>
+              <div className="hero-slab" ref={slab}>
+                <span className="sheet sheet-back" aria-hidden="true" />
+                <span className="sheet sheet-mid" aria-hidden="true" />
+                <HeroArt locale={locale} />
+              </div>
+            </section>
+            <section className="section work-section studio-hall" ref={hall}>
+              <div className="container">
+                <div className="section-heading-row">
+                  <div className="section-heading">
+                    <p className="eyebrow">{t.workLabel}</p>
+                    <h2>{t.workTitle}</h2>
+                    <p className="section-description">{t.workIntro}</p>
+                  </div>
+                  <a className="text-link" href={pathFor(locale, "work")}>
+                    {t.workLink}
+                    <Icon name="arrow" />
+                  </a>
+                </div>
+                <div className="client-hall">
+                  {projects.map((project, index) => (
+                    <a
+                      key={project.slug}
+                      className="client-cell"
+                      href={pathFor(locale, `work/${project.slug}`)}
+                      ref={(node) => {
+                        cells.current[index] = node;
+                      }}
+                    >
+                      <span className={`client-frame is-${project.slug}`} dir="ltr">
+                        <img
+                          src={project.logo.src}
+                          alt={project.logo.alt[locale]}
+                          width={project.logo.width}
+                          height={project.logo.height}
+                        />
+                      </span>
+                      <span className="client-meta">
+                        <strong dir="ltr">{project.name}</strong>
+                        <span>{project.discipline[locale]}</span>
+                      </span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </section>
+            <section
+              className="section process-section studio-corridor"
+              ref={corridor}
+              aria-labelledby="process-title"
+            >
+              <div className="container process-grid">
+                <div className="process-heading">
+                  <p className="eyebrow">{t.processLabel}</p>
+                  <h2 id="process-title">{t.processTitle}</h2>
+                  <p className="section-description">{t.processIntro}</p>
+                  <span className="process-footnote">
+                    {locale === "en" ? "Your idea, in good hands." : "فكرتك في أيدٍ تهتم بها."}
+                  </span>
+                </div>
+                <div className="journey">
+                  <div className="journey-track" aria-hidden="true" />
+                  <svg className="journey-plane" viewBox="0 0 48 48" aria-hidden="true">
+                    <circle cx="24" cy="24" r="23" fill="var(--paper)" />
+                    <path d="m12 14 27 9-27 12 7-12-7-9Z" fill="var(--accent)" />
+                    <path d="m19 23 20 0" stroke="var(--paper)" strokeWidth="1.2" />
+                  </svg>
+                  <ol>
+                    {t.process.map((step, index) => (
+                      <li
+                        key={step.title}
+                        ref={(node) => {
+                          steps.current[index] = node;
+                        }}
+                      >
+                        <span className="step-number" aria-hidden="true">
+                          0{index + 1}
+                        </span>
+                        <div>
+                          <h3>{step.title}</h3>
+                          <p>{step.body}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
