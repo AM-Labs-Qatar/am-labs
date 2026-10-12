@@ -9,6 +9,15 @@ import { Icon } from "./icons";
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const span = (progress: number, start: number, end: number) =>
   clamp((progress - start) / (end - start));
+// Smoothstep over a 0..1 input: eases in and out with no velocity jump.
+const ease = (t: number) => t * t * (3 - 2 * t);
+
+// Clear path handoff, in units of one step (focus moves 1 per step).
+const STEP_HOLD = 0.1; // each side of a step's slot where it sits fully settled
+const STEP_IN_FROM = 0.35; // incoming step starts fading in this far into a handoff
+const STEP_OUT_BY = 0.58; // outgoing step is gone here (incoming is at ~30% by then)
+const STEP_SHIFT = 28; // px the cards travel vertically during a handoff
+const STEP_DEPTH = 120; // px a non-current card sits back, so cards never grow past rest
 
 export function HomeStudio({ locale }: { locale: Locale }) {
   const t = copy[locale];
@@ -153,7 +162,7 @@ export function HomeStudio({ locale }: { locale: Locale }) {
         back.style.transform = `translate3d(${rtl * pass * 56}px, 0, ${-4 - pass * 110}px)`;
       }
 
-      // The clients finish leaving (0.6) just as the first step arrives (0.5986).
+      // The clients finish leaving (0.6) as step 01 eases in (stepsIn below).
       const leave = span(progress, 0.52, 0.6);
       const clientsIn = span(progress, 0.26, 0.34) * (1 - leave);
       clients.style.visibility = clientsIn > 0.02 ? "visible" : "hidden";
@@ -185,22 +194,36 @@ export function HomeStudio({ locale }: { locale: Locale }) {
         card.style.opacity = String(clamp(clientsIn * local * 1.3));
       });
 
-      const stepsIn = span(progress, 0.597, 0.677);
+      // Step 01 eases in as the clients' last frames fade (they drop below 5% at ~0.597).
+      const stepsIn = span(progress, 0.591, 0.64);
       path.style.visibility = stepsIn > 0.02 ? "visible" : "hidden";
       path.style.pointerEvents = stepsIn > 0.6 ? "auto" : "none";
-      const focus = fly * Math.max(0, panels.length - 1);
-      panels.forEach((panel, index) => {
+      // Hold each step settled, then ease to the next: whole steps plus an
+      // eased fraction that stays 0 for STEP_HOLD at both ends of a handoff.
+      const raw = fly * Math.max(0, panels.length - 1);
+      const whole = Math.floor(raw);
+      const focus = whole + ease(span(raw - whole, STEP_HOLD, 1 - STEP_HOLD));
+      for (let index = 0; index < panels.length; index++) {
+        const panel = panels[index];
         const distance = index - focus;
-        panel.style.transform = `translate(-50%, -50%) translate3d(0, ${distance * -110}px, ${distance * -360}px)`;
-        // One step at a time, with no gap: the next step shows the moment the
-        // current one leaves (-0.15), so the stage is never blank or doubled.
-        panel.style.opacity = distance <= -0.15 || distance > 0.85 ? "0" : String(1 - distance * 0.35);
-      });
+        // Incoming steps (distance > 0) come in from above and behind; outgoing
+        // ones fade out first, so two steps are never strong at once.
+        const shown =
+          distance >= 0
+            ? ease(span(1 - distance, STEP_IN_FROM, 1))
+            : 1 - ease(span(-distance, 0, STEP_OUT_BY));
+        const near = Math.max(-1, Math.min(1, distance));
+        panel.style.transform = `translate(-50%, -50%) translate3d(0, ${near * -STEP_SHIFT}px, ${Math.abs(near) * -STEP_DEPTH}px)`;
+        panel.style.opacity = String(shown * ease(stepsIn));
+      }
 
-      const chapter = [0, clientsIn, stepsIn];
-      Array.from(titles.children).forEach((child, index) => {
-        if (child instanceof HTMLElement) child.style.opacity = String(chapter[index] ?? 0);
-      });
+      // The steps title waits for the clients title to clear (0.6), so titles never stack.
+      const stepsTitle = span(progress, 0.6, 0.64);
+      for (let index = 0; index < titles.children.length; index++) {
+        const child = titles.children[index];
+        const shown = index === 1 ? clientsIn : index === 2 ? stepsTitle : 0;
+        if (child instanceof HTMLElement) child.style.opacity = String(shown);
+      }
     };
 
     const schedule = () => {
