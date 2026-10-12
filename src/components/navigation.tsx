@@ -85,19 +85,7 @@ export function Navigation({ locale }: { locale: Locale }) {
           </a>
         </nav>
         <div className="header-actions">
-          <a
-            className="language-link"
-            href={pathFor(locale === "en" ? "ar" : "en", current)}
-            lang={locale === "en" ? "ar" : "en"}
-            hrefLang={locale === "en" ? "ar" : "en"}
-            aria-label={
-              locale === "en"
-                ? "عرض هذه الصفحة بالعربية"
-                : "View this page in English"
-            }
-          >
-            {locale === "en" ? "العربية" : "English"}
-          </a>
+          <LanguageLink locale={locale} />
           <a
             className="button button-small header-cta"
             href={pathFor(locale, "contact")}
@@ -122,5 +110,31 @@ export function Navigation({ locale }: { locale: Locale }) {
         <style>{`@media(max-width:899px){.main-nav{display:flex!important;position:static!important;flex-direction:row!important;flex-wrap:wrap;gap:8px 24px;grid-column:1/-1;padding:8px 0!important;border:0!important}.header-inner{display:grid;grid-template-columns:1fr auto;height:auto!important;min-height:78px;padding-block:12px}.header-actions{grid-column:2;grid-row:1}.menu-toggle{display:none!important}}`}</style>
       </noscript>
     </header>
+  );
+}
+
+// Same-page link to the other language, shared by the header and footer.
+export function LanguageLink({
+  locale,
+  className = "language-link",
+}: {
+  locale: Locale;
+  className?: string;
+}) {
+  const pathname = usePathname();
+  const current = pathname.replace(/^\/ar(?=\/|$)/, "").replace(/^\/|\/$/g, "");
+  const other = locale === "en" ? "ar" : "en";
+  return (
+    <a
+      className={className}
+      href={pathFor(other, current)}
+      lang={other}
+      hrefLang={other}
+      aria-label={
+        locale === "en" ? "عرض هذه الصفحة بالعربية" : "View this page in English"
+      }
+    >
+      {locale === "en" ? "العربية" : "English"}
+    </a>
   );
 }
