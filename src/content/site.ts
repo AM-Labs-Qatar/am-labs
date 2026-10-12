@@ -99,6 +99,10 @@ export const copy = {
     whatsappLabel: "Prefer a quick chat?",
     whatsappCta: "Contact us on WhatsApp",
     whatsappShort: "Contact us",
+    footerCta: "Let’s build something.",
+    footerStudio: "Studio",
+    footerContact: "Contact",
+    footerCity: "Doha, Qatar",
     servicePageTitle: "A useful next step\nfor your business.",
     servicePageIntro:
       "You don’t need every feature. You need the right ones, working beautifully together. We’ll help you get there.",
@@ -233,6 +237,10 @@ export const copy = {
     whatsappLabel: "تفضل محادثة سريعة؟",
     whatsappCta: "تواصل معنا عبر واتساب",
     whatsappShort: "تواصل معنا",
+    footerCta: "لنبنِ شيئاً معاً.",
+    footerStudio: "الاستوديو",
+    footerContact: "تواصل",
+    footerCity: "الدوحة، قطر",
     servicePageTitle: "خطوة مفيدة\nلمشروعك.",
     servicePageIntro:
       "لا تحتاج إلى كل المزايا. تحتاج إلى المزايا المناسبة، تعمل معاً بسلاسة. نساعدك على الوصول إليها.",
