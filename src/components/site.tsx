@@ -55,7 +55,7 @@ export function Shell({
             {t.whatsappShort}
           </a>
           <div className="footer-legal">
-            <span>© {new Date().getFullYear()} AM Labs</span>
+            <span dir="ltr">© {new Date().getFullYear()} AM Labs</span>
             <a href={pathFor(locale, "privacy")}>{t.privacy}</a>
             <LanguageLink locale={locale} className="footer-language" />
           </div>
