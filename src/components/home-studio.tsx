@@ -9,6 +9,9 @@ import { Icon } from "./icons";
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const span = (progress: number, start: number, end: number) =>
   clamp((progress - start) / (end - start));
+const smooth = (t: number) => t * t * (3 - 2 * t);
+
+const preload = `(function(){var s=document.currentScript.parentNode;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;var h=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header"));h=isFinite(h)?h:94;var a=innerHeight-h,hero=s.querySelector(".studio-hero"),words=s.querySelector(".hero-copy");if(!hero||!words)return;var fit=matchMedia("(min-width: 900px)").matches?hero.scrollHeight<=a+48:words.scrollHeight+220<=a;if(fit)s.classList.add("is-live","is-pending")})()`;
 
 export function HomeStudio({ locale }: { locale: Locale }) {
   const t = copy[locale];
@@ -21,6 +24,7 @@ export function HomeStudio({ locale }: { locale: Locale }) {
   const cells = useRef<Array<HTMLAnchorElement | null>>([]);
   const steps = useRef<Array<HTMLLIElement | null>>([]);
   const captions = useRef<HTMLDivElement>(null);
+  const progressDots = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
     const scene = root.current;
@@ -43,6 +47,7 @@ export function HomeStudio({ locale }: { locale: Locale }) {
     const panels = steps.current.filter((node): node is HTMLLIElement => !!node);
     const mid = plane.querySelector<HTMLElement>(".sheet-mid");
     const back = plane.querySelector<HTMLElement>(".sheet-back");
+    const dots = Array.from(progressDots.current?.children ?? []) as HTMLElement[];
     let frame = 0;
     let live = false;
     let visible = false;
@@ -102,6 +107,7 @@ export function HomeStudio({ locale }: { locale: Locale }) {
         for (const child of titles.children) {
           if (child instanceof HTMLElement) clear(child);
         }
+        for (const dot of dots) clear(dot);
         return;
       }
       // The pin is 100svh tall, which stays put while the address bar moves, so
@@ -153,7 +159,8 @@ export function HomeStudio({ locale }: { locale: Locale }) {
         back.style.transform = `translate3d(${rtl * pass * 56}px, 0, ${-4 - pass * 110}px)`;
       }
 
-      const clientsIn = span(progress, 0.26, 0.34) * (1 - span(progress, 0.5, 0.58));
+      // Clients hand over to the steps with an overlap, so the stage is never empty.
+      const clientsIn = span(progress, 0.26, 0.34) * (1 - span(progress, 0.58, 0.64));
       clients.style.visibility = clientsIn > 0.02 ? "visible" : "hidden";
       clients.style.pointerEvents = clientsIn > 0.6 ? "auto" : "none";
       // Narrow screens arrange the marks in a two-column grid. Space it from the
@@ -183,14 +190,27 @@ export function HomeStudio({ locale }: { locale: Locale }) {
         card.style.opacity = String(clamp(clientsIn * local * 1.3));
       });
 
-      const stepsIn = span(progress, 0.6, 0.68);
+      const stepsIn = span(progress, 0.54, 0.6);
       path.style.visibility = stepsIn > 0.02 ? "visible" : "hidden";
       path.style.pointerEvents = stepsIn > 0.6 ? "auto" : "none";
-      const focus = fly * Math.max(0, panels.length - 1);
+      // Steps settle one at a time: each holds still for most of its stretch of
+      // scroll, then hands over to the next in a short swap. The incoming step
+      // is fully in before the outgoing one leaves, so a step is always visible.
+      const raw = fly * Math.max(0, panels.length - 1);
+      const step = Math.min(Math.floor(raw), Math.max(0, panels.length - 2));
+      const turn = smooth(span(raw - step, 0.3, 0.7));
       panels.forEach((panel, index) => {
-        const distance = index - focus;
-        panel.style.transform = `translate(-50%, -50%) translate3d(0, ${distance * -110}px, ${distance * -360}px)`;
-        panel.style.opacity = distance < -0.15 || distance > 0.42 ? "0" : String(1 - distance * 0.35);
+        const offset = index - step - turn; // 0 = settled in place
+        const out = clamp((0.6 - turn) / 0.1); // outgoing stays until the swap point
+        const into = clamp((turn - 0.4) / 0.1); // incoming is fully in by then
+        const shown =
+          index === step ? (step === 0 ? stepsIn : 1) * out : index === step + 1 ? into : 0;
+        panel.style.transform = `translate(-50%, -50%) translate3d(0, ${offset * 48}px, ${-Math.abs(offset) * 120}px)`;
+        panel.style.opacity = String(shown);
+      });
+      const current = turn < 0.5 ? step : step + 1;
+      dots.forEach((dot, index) => {
+        dot.style.opacity = String(stepsIn * (index === current ? 1 : 0.3));
       });
 
       const chapter = [0, clientsIn, stepsIn];
@@ -199,6 +219,25 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       });
     };
 
+    // After a reload the browser restores the scroll position after this effect
+    // runs. Until the visitor actually scrolls, treat scroll jumps as restoration
+    // and snap to them instead of easing (which replayed the whole scene).
+    let restoring = true;
+    const userScrolled = () => {
+      restoring = false;
+    };
+    const snap = () => {
+      if (!live) return;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      shown = target();
+      render(shown);
+    };
+    const onScroll = () => (restoring ? snap() : schedule());
+    const onPageShow = () => {
+      restoring = true;
+      snap();
+    };
     const schedule = () => {
       if (visible && !frame) {
         last = performance.now();
@@ -227,15 +266,25 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       schedule();
     });
     observer.observe(scene);
-    addEventListener("scroll", schedule, { passive: true });
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("pageshow", onPageShow);
+    for (const type of ["wheel", "touchstart", "keydown", "pointerdown"]) {
+      addEventListener(type, userScrolled, { passive: true });
+    }
     addEventListener("resize", onResize);
     motion.addEventListener("change", onChange);
     wide.addEventListener("change", onChange);
     remeasure(true);
+    // The scene is now in its correct state for the current scroll; reveal it.
+    scene.classList.remove("is-pending");
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      removeEventListener("scroll", schedule);
+      removeEventListener("scroll", onScroll);
+      removeEventListener("pageshow", onPageShow);
+      for (const type of ["wheel", "touchstart", "keydown", "pointerdown"]) {
+        removeEventListener(type, userScrolled);
+      }
       removeEventListener("resize", onResize);
       motion.removeEventListener("change", onChange);
       wide.removeEventListener("change", onChange);
@@ -243,7 +292,7 @@ export function HomeStudio({ locale }: { locale: Locale }) {
   }, []);
 
   return (
-    <div className="studio" ref={root}>
+    <div className="studio" ref={root} suppressHydrationWarning>
       <div className="studio-pin">
         <div className="studio-view">
           <div className="studio-captions" ref={captions} aria-hidden="true">
@@ -251,6 +300,11 @@ export function HomeStudio({ locale }: { locale: Locale }) {
             <p>{t.workTitle.replace("\n", " ")}</p>
             <p>{t.processTitle.replace("\n", " ")}</p>
           </div>
+          <ol className="studio-dots" ref={progressDots} aria-hidden="true">
+            {t.process.map((step) => (
+              <li key={step.title} />
+            ))}
+          </ol>
           <div className="studio-world" ref={world}>
             <section className="hero container studio-hero">
               <div className="hero-copy" ref={copyBlock}>
@@ -367,6 +421,11 @@ export function HomeStudio({ locale }: { locale: Locale }) {
           </div>
         </div>
       </div>
+      {/* Runs while the page is parsed, before first paint: switch to the pinned
+          layout straight away (same check as measure()) so a reload mid-page
+          restores into the right page height, and keep the stage hidden until
+          the effect has rendered the correct frame. */}
+      <script dangerouslySetInnerHTML={{ __html: preload }} />
     </div>
   );
 }

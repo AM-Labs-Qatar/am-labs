@@ -437,6 +437,9 @@ main:focus {
 .studio.is-live {
   height: 480vh;
 }
+.studio.is-pending .studio-view {
+  visibility: hidden;
+}
 .studio.is-live .studio-pin {
   position: sticky;
   top: var(--header);
@@ -464,6 +467,29 @@ main:focus {
 .studio.is-live .studio-corridor li,
 .studio.is-live .studio-captions p {
   will-change: transform, opacity;
+}
+.studio-dots {
+  display: none;
+}
+.studio.is-live .studio-dots {
+  display: flex;
+  position: absolute;
+  z-index: 2;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.studio.is-live .studio-dots li {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
 }
 .studio-captions {
   display: none;
