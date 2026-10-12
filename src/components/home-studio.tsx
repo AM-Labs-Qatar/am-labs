@@ -33,7 +33,9 @@ export function HomeStudio({ locale }: { locale: Locale }) {
     if (!scene || !space || !words || !plane || !clients || !path || !titles) return;
 
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const desktop = matchMedia("(min-width: 900px)");
+    // Wide screens use the side-by-side layout; narrow screens (phones, small
+    // tablets) get a stacked version of the same pinned camera move.
+    const wide = matchMedia("(min-width: 900px)");
     let frame = 0;
 
     const clear = (node: HTMLElement) => {
@@ -50,8 +52,15 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       );
       const hero = scene.querySelector<HTMLElement>(".studio-hero");
       const room = window.innerHeight - (Number.isFinite(header) ? header : 94);
-      const live =
-        !motion.matches && desktop.matches && !!hero && hero.scrollHeight <= room + 48;
+      const narrow = !wide.matches;
+      // Fall back to the static layout only when the hero can't fit the pinned
+      // view (e.g. a phone in landscape). On narrow screens the drawing shrinks
+      // to the space left under the copy, so measure the copy plus a minimum
+      // drawing height instead of the static, stacked hero.
+      const fits = narrow
+        ? words.scrollHeight + 220 <= room
+        : !!hero && hero.scrollHeight <= room + 48;
+      const live = !motion.matches && !!hero && fits;
       scene.classList.toggle("is-live", live);
       const cards = cells.current.filter((node): node is HTMLAnchorElement => !!node);
       const panels = steps.current.filter((node): node is HTMLLIElement => !!node);
@@ -99,12 +108,19 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       const clientsIn = span(progress, 0.26, 0.34) * (1 - span(progress, 0.5, 0.58));
       clients.style.visibility = clientsIn > 0.02 ? "visible" : "hidden";
       clients.style.pointerEvents = clientsIn > 0.6 ? "auto" : "none";
-      const spread = Math.min(window.innerWidth * 0.26, 340);
+      const spread = narrow
+        ? Math.min(window.innerWidth * 0.46, 300)
+        : Math.min(window.innerWidth * 0.26, 340);
+      const rows = narrow ? Math.ceil(cards.length / 2) : 1;
+      const rise = narrow ? Math.min(window.innerHeight * 0.2, 190) : 0;
       cards.forEach((card, index) => {
         const local = clamp((arrive - index * 0.06) / 0.72);
         const depth = (1 - local) * -900;
         const stand = (1 - local) * 58;
-        card.style.transform = `translate(-50%, -50%) translate3d(${(index - 1) * spread}px, ${(1 - local) * 70}px, ${depth}px) rotateX(${stand}deg)`;
+        // Narrow screens arrange the marks in a two-column grid.
+        const x = narrow ? ((index % 2) - 0.5) * spread : (index - 1) * spread;
+        const y = narrow ? (Math.floor(index / 2) - (rows - 1) / 2) * rise : 0;
+        card.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y + (1 - local) * 70}px, ${depth}px) rotateX(${stand}deg)`;
         card.style.opacity = String(clamp(clientsIn * local * 1.3));
       });
 
@@ -134,7 +150,7 @@ export function HomeStudio({ locale }: { locale: Locale }) {
     addEventListener("scroll", schedule, { passive: true });
     addEventListener("resize", schedule);
     motion.addEventListener("change", update);
-    desktop.addEventListener("change", update);
+    wide.addEventListener("change", update);
     schedule();
     return () => {
       cancelAnimationFrame(frame);
@@ -142,7 +158,7 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       removeEventListener("scroll", schedule);
       removeEventListener("resize", schedule);
       motion.removeEventListener("change", update);
-      desktop.removeEventListener("change", update);
+      wide.removeEventListener("change", update);
     };
   }, []);
 

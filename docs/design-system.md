@@ -41,7 +41,7 @@ Shell (header, navigation, language switch, footer), Section heading, Button/lin
 
 ## Motion and interaction
 
-160 ms controls, 320 ms transitions; easing cubic-bezier(.2,.7,.2,1). Hover moves arrows 3 px and subtly changes color. On a large screen the homepage is one pinned camera move: the original folded-paper drawing is a physical sheet you fly past, client marks arrive from depth, then the process steps come forward one at a time. The drawing is never replaced, and it does not travel upward. Text stays readable and screen-aligned once a chapter settles. No cursor followers, looping decoration, or motion that hides essential text. Reduced motion and narrow screens use the still, vertical layout. Animate transforms and opacity only. Fine pointers alone receive overscroll-behavior: none.
+160 ms controls, 320 ms transitions; easing cubic-bezier(.2,.7,.2,1). Hover moves arrows 3 px and subtly changes color. The homepage is one pinned camera move: the original folded-paper drawing is a physical sheet you fly past, client marks arrive from depth, then the process steps come forward one at a time. The drawing is never replaced, and it does not travel upward. Text stays readable and screen-aligned once a chapter settles. No cursor followers, looping decoration, or motion that hides essential text. Narrow screens run the same move with the copy stacked above the drawing and the client marks in a two-column grid. Reduced motion, and screens too short to fit the pinned hero (such as a phone in landscape), use the still, vertical layout. Animate transforms and opacity only. Fine pointers alone receive overscroll-behavior: none.
 
 ## Accessibility and localization
 
