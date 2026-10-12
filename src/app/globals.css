@@ -454,6 +454,17 @@ main:focus {
   inset: 0;
   transform-style: preserve-3d;
 }
+/* These move on every scroll frame. Promote them up front so phones don't
+   re-rasterize them mid-scroll (most visible on iOS Safari's 3D layers). */
+.studio.is-live .studio-world,
+.studio.is-live .hero-copy,
+.studio.is-live .hero-slab,
+.studio.is-live .sheet,
+.studio.is-live .client-cell,
+.studio.is-live .studio-corridor li,
+.studio.is-live .studio-captions p {
+  will-change: transform, opacity;
+}
 .studio-captions {
   display: none;
 }
@@ -1193,14 +1204,21 @@ main:focus {
   color: var(--muted);
   margin-bottom: var(--space-6);
 }
-.quiet-email {
-  display: block;
+.quiet-contact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: max-content;
   font-size: 12px;
   color: var(--accent);
   margin-top: var(--space-4);
 }
-.quiet-email:hover {
+.whatsapp-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.quiet-contact:hover {
   text-decoration: underline;
 }
 .cta-mark {
@@ -1243,7 +1261,7 @@ main:focus {
 .footer-top a:hover {
   color: var(--accent);
 }
-.footer-email {
+.footer-contact {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -1252,7 +1270,7 @@ main:focus {
   justify-self: end;
   min-height: 44px;
 }
-.footer-email .icon {
+.footer-contact .icon {
   width: 18px;
   height: 18px;
 }
@@ -1524,7 +1542,7 @@ legend {
 .contact-aside .eyebrow {
   margin-bottom: 10px;
 }
-.contact-email {
+.contact-whatsapp {
   display: flex;
   align-items: center;
   gap: 20px;
@@ -1535,11 +1553,12 @@ legend {
   width: max-content;
   max-width: 100%;
 }
-.contact-email:hover {
+.contact-whatsapp:hover {
   color: var(--accent);
 }
-.contact-email .icon {
-  width: 20px;
+.contact-whatsapp .icon {
+  width: 22px;
+  height: 22px;
 }
 .next-steps {
   padding-top: var(--space-12);
@@ -2132,7 +2151,7 @@ legend {
   .footer-top {
     grid-template-columns: 1.3fr 1fr;
   }
-  .footer-email {
+  .footer-contact {
     grid-column: 1/-1;
     justify-self: start;
   }
@@ -2170,7 +2189,7 @@ legend {
   .contact-aside {
     padding-inline-start: var(--space-6);
   }
-  .contact-email {
+  .contact-whatsapp {
     font-size: 19px;
     gap: 10px;
   }
@@ -2512,7 +2531,7 @@ legend {
   .footer-top p {
     font-size: 11px;
   }
-  .footer-email {
+  .footer-contact {
     font-size: 14px;
   }
   .footer-bottom {
@@ -2587,7 +2606,7 @@ legend {
     padding-inline-start: 0;
     padding-top: var(--space-8);
   }
-  .contact-email {
+  .contact-whatsapp {
     font-size: 26px;
   }
   .next-steps {

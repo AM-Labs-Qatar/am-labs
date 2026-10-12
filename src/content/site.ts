@@ -6,9 +6,10 @@ export const site = {
     /\/+$/,
     "",
   ),
-  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "info@amlabs.com",
-  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP || "",
+  whatsapp: "97466443339",
 };
+export const whatsappLink = (text?: string) =>
+  `https://wa.me/${site.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 export const pathFor = (locale: Locale, path = "") =>
   `${locale === "ar" ? "/ar" : ""}/${path ? `${path}/` : ""}`;
 export const copy = {
@@ -95,8 +96,9 @@ export const copy = {
     footerPlace: "Based in Qatar. Built around you.",
     rights: "All rights reserved.",
     privacy: "Privacy",
-    emailLabel: "Prefer a simple email?",
-    emailCta: "Email AM Labs",
+    whatsappLabel: "Prefer a quick chat?",
+    whatsappCta: "Contact us on WhatsApp",
+    whatsappShort: "Contact us",
     servicePageTitle: "A useful next step\nfor your business.",
     servicePageIntro:
       "You don’t need every feature. You need the right ones, working beautifully together. We’ll help you get there.",
@@ -228,8 +230,9 @@ export const copy = {
     footerPlace: "من قطر. وحول احتياجاتك.",
     rights: "جميع الحقوق محفوظة.",
     privacy: "الخصوصية",
-    emailLabel: "تفضل التواصل بالبريد؟",
-    emailCta: "راسل AM Labs",
+    whatsappLabel: "تفضل محادثة سريعة؟",
+    whatsappCta: "تواصل معنا عبر واتساب",
+    whatsappShort: "تواصل معنا",
     servicePageTitle: "خطوة مفيدة\nلمشروعك.",
     servicePageIntro:
       "لا تحتاج إلى كل المزايا. تحتاج إلى المزايا المناسبة، تعمل معاً بسلاسة. نساعدك على الوصول إليها.",

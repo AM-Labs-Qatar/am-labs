@@ -1,16 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 const url = process.env.NEXT_PUBLIC_SITE_URL || "https://amlabs.com";
-const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "info@amlabs.com";
 const failures = [];
 if (!/^https:\/\/[^/]+\.[^/]+\/?$/.test(url) || /example|localhost/.test(url))
   failures.push("Set a valid HTTPS production origin in NEXT_PUBLIC_SITE_URL.");
-if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.includes("example."))
-  failures.push("Set a real contact email in NEXT_PUBLIC_CONTACT_EMAIL.");
-if (
-  process.env.NEXT_PUBLIC_WHATSAPP &&
-  !/^[1-9]\d{6,14}$/.test(process.env.NEXT_PUBLIC_WHATSAPP)
-)
-  failures.push("WhatsApp must contain international digits only.");
 for (const file of [
   "public/favicon.svg",
   "public/favicon-32.png",
@@ -45,7 +37,7 @@ if (failures.length) {
   console.error(failures.join("\n"));
   process.exitCode = 1;
 } else {
-  console.log(`Launch configuration ready: ${url} · ${email}`);
+  console.log(`Launch configuration ready: ${url} · WhatsApp contact link`);
   console.log(
     "Project stories are intentionally marked as previews. Publish only client-approved content.",
   );
