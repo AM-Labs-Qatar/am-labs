@@ -53,8 +53,6 @@ export function HomeStudio({ locale }: { locale: Locale }) {
     if (!pin || !hero) return;
     const cards = cells.current.filter((node): node is HTMLAnchorElement => !!node);
     const panels = steps.current.filter((node): node is HTMLLIElement => !!node);
-    const mid = plane.querySelector<HTMLElement>(".sheet-mid");
-    const back = plane.querySelector<HTMLElement>(".sheet-back");
     let frame = 0;
     let live = false;
     let visible = false;
@@ -106,7 +104,6 @@ export function HomeStudio({ locale }: { locale: Locale }) {
         clear(space);
         clear(words);
         clear(plane);
-        for (const sheet of plane.querySelectorAll<HTMLElement>(".sheet")) clear(sheet);
         clear(clients);
         clear(path);
         for (const node of cards) clear(node);
@@ -158,12 +155,6 @@ export function HomeStudio({ locale }: { locale: Locale }) {
 
       plane.style.transform = `translate3d(${rtl * -1 * pass * 34}vw, 0, ${pass * 460}px) rotateX(${pass * 12}deg) rotateY(${rtl * pass * 68}deg) rotateZ(${rtl * pass * 9}deg)`;
       plane.style.opacity = String(1 - span(progress, 0.28, 0.4));
-      if (mid) {
-        mid.style.transform = `translate3d(${rtl * pass * 28}px, 0, ${-2 - pass * 56}px)`;
-      }
-      if (back) {
-        back.style.transform = `translate3d(${rtl * pass * 56}px, 0, ${-4 - pass * 110}px)`;
-      }
 
       // The clients finish leaving (0.6) as step 01 eases in (stepsIn below).
       const leave = span(progress, 0.52, 0.6);
@@ -325,8 +316,6 @@ export function HomeStudio({ locale }: { locale: Locale }) {
                 <p className="hero-note">{t.heroNote}</p>
               </div>
               <div className="hero-slab" ref={slab}>
-                <span className="sheet sheet-back" aria-hidden="true" />
-                <span className="sheet sheet-mid" aria-hidden="true" />
                 <HeroArt locale={locale} />
               </div>
             </section>

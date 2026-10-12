@@ -459,7 +459,6 @@ main:focus {
 .studio.is-live .studio-world,
 .studio.is-live .hero-copy,
 .studio.is-live .hero-slab,
-.studio.is-live .sheet,
 .studio.is-live .client-cell,
 .studio.is-live .studio-corridor li,
 .studio.is-live .studio-captions p {
@@ -503,24 +502,6 @@ main:focus {
   display: block;
   position: relative;
   transform-style: preserve-3d;
-}
-.sheet {
-  display: none;
-}
-.studio.is-live .sheet {
-  display: block;
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-lg);
-  background: var(--white);
-}
-.studio.is-live .sheet-mid {
-  background: var(--material-sand);
-  transform: translateZ(-2px);
-}
-.studio.is-live .sheet-back {
-  background: #d9d0c8;
-  transform: translateZ(-4px);
 }
 .studio.is-live .studio-hall,
 .studio.is-live .studio-corridor {
