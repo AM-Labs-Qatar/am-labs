@@ -36,7 +36,24 @@ export function HomeStudio({ locale }: { locale: Locale }) {
     // Wide screens use the side-by-side layout; narrow screens (phones, small
     // tablets) get a stacked version of the same pinned camera move.
     const wide = matchMedia("(min-width: 900px)");
+    const pin = scene.querySelector<HTMLElement>(".studio-pin");
+    const hero = scene.querySelector<HTMLElement>(".studio-hero");
+    if (!pin || !hero) return;
+    const cards = cells.current.filter((node): node is HTMLAnchorElement => !!node);
+    const panels = steps.current.filter((node): node is HTMLLIElement => !!node);
+    const mid = plane.querySelector<HTMLElement>(".sheet-mid");
+    const back = plane.querySelector<HTMLElement>(".sheet-back");
     let frame = 0;
+    let live = false;
+    let visible = false;
+    let width = 0;
+    // Layout values are read only in measure(), never per scroll frame, so the
+    // scroll loop does no style or layout reads.
+    let top = 94;
+    let sceneTop = 0;
+    let travel = 1;
+    let room = 1;
+    let rtl = -1;
 
     const clear = (node: HTMLElement) => {
       node.style.transform = "";
@@ -45,25 +62,27 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       node.style.visibility = "";
     };
 
-    const update = () => {
-      frame = 0;
+    const measure = (force = false) => {
       const header = Number.parseFloat(
         getComputedStyle(document.documentElement).getPropertyValue("--header"),
       );
-      const hero = scene.querySelector<HTMLElement>(".studio-hero");
-      const room = window.innerHeight - (Number.isFinite(header) ? header : 94);
-      const narrow = !wide.matches;
-      // Fall back to the static layout only when the hero can't fit the pinned
-      // view (e.g. a phone in landscape). On narrow screens the drawing shrinks
-      // to the space left under the copy, so measure the copy plus a minimum
-      // drawing height instead of the static, stacked hero.
-      const fits = narrow
-        ? words.scrollHeight + 220 <= room
-        : !!hero && hero.scrollHeight <= room + 48;
-      const live = !motion.matches && !!hero && fits;
-      scene.classList.toggle("is-live", live);
-      const cards = cells.current.filter((node): node is HTMLAnchorElement => !!node);
-      const panels = steps.current.filter((node): node is HTMLLIElement => !!node);
+      top = Number.isFinite(header) ? header : 94;
+      // Mobile browsers fire resize when the address bar shows or hides. Decide
+      // live/static only on load and when the width changes, so the scene never
+      // flips between its pinned and static layouts in the middle of a scroll.
+      if (force || window.innerWidth !== width) {
+        width = window.innerWidth;
+        const available = window.innerHeight - top;
+        // Fall back to the static layout only when the hero can't fit the pinned
+        // view (e.g. a phone in landscape). On narrow screens the drawing shrinks
+        // to the space left under the copy, so measure the copy plus a minimum
+        // drawing height instead of the static, stacked hero.
+        const fits = wide.matches
+          ? hero.scrollHeight <= available + 48
+          : words.scrollHeight + 220 <= available;
+        live = !motion.matches && fits;
+        scene.classList.toggle("is-live", live);
+      }
       if (!live) {
         clear(space);
         clear(words);
@@ -78,12 +97,19 @@ export function HomeStudio({ locale }: { locale: Locale }) {
         }
         return;
       }
+      // The pin is 100svh tall, which stays put while the address bar moves, so
+      // use it (not innerHeight) for the scroll distance and the layout.
+      room = pin.clientHeight;
+      sceneTop = scene.getBoundingClientRect().top + window.scrollY;
+      travel = Math.max(1, scene.offsetHeight - room);
+      rtl = getComputedStyle(scene).direction === "rtl" ? 1 : -1;
+    };
 
-      const top = Number.isFinite(header) ? header : 94;
-      const bounds = scene.getBoundingClientRect();
-      const travel = Math.max(1, bounds.height - room);
-      const progress = clamp((top - bounds.top) / travel);
-      const rtl = getComputedStyle(scene).direction === "rtl" ? 1 : -1;
+    const update = () => {
+      frame = 0;
+      if (!live) return;
+      const narrow = !wide.matches;
+      const progress = clamp((window.scrollY + top - sceneTop) / travel);
       const pass = span(progress, 0.04, 0.32);
       const arrive = span(progress, 0.3, 0.5);
       const fly = span(progress, 0.66, 1);
@@ -96,8 +122,6 @@ export function HomeStudio({ locale }: { locale: Locale }) {
 
       plane.style.transform = `translate3d(${rtl * -1 * pass * 34}vw, 0, ${pass * 460}px) rotateX(${pass * 12}deg) rotateY(${rtl * pass * 68}deg) rotateZ(${rtl * pass * 9}deg)`;
       plane.style.opacity = String(1 - span(progress, 0.28, 0.4));
-      const mid = plane.querySelector<HTMLElement>(".sheet-mid");
-      const back = plane.querySelector<HTMLElement>(".sheet-back");
       if (mid) {
         mid.style.transform = `translate3d(${rtl * pass * 28}px, 0, ${-2 - pass * 56}px)`;
       }
@@ -108,11 +132,9 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       const clientsIn = span(progress, 0.26, 0.34) * (1 - span(progress, 0.5, 0.58));
       clients.style.visibility = clientsIn > 0.02 ? "visible" : "hidden";
       clients.style.pointerEvents = clientsIn > 0.6 ? "auto" : "none";
-      const spread = narrow
-        ? Math.min(window.innerWidth * 0.46, 300)
-        : Math.min(window.innerWidth * 0.26, 340);
+      const spread = narrow ? Math.min(width * 0.46, 300) : Math.min(width * 0.26, 340);
       const rows = narrow ? Math.ceil(cards.length / 2) : 1;
-      const rise = narrow ? Math.min(window.innerHeight * 0.2, 190) : 0;
+      const rise = narrow ? Math.min(room * 0.22, 190) : 0;
       cards.forEach((card, index) => {
         const local = clamp((arrive - index * 0.06) / 0.72);
         const depth = (1 - local) * -900;
@@ -141,24 +163,34 @@ export function HomeStudio({ locale }: { locale: Locale }) {
     };
 
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+      if (visible && !frame) frame = requestAnimationFrame(update);
     };
+    const remeasure = (force = false) => {
+      measure(force);
+      cancelAnimationFrame(frame);
+      frame = 0;
+      update();
+    };
+    const onResize = () => remeasure();
+    const onChange = () => remeasure(true);
+    // Only run the scroll loop while the scene is on screen.
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) schedule();
+      visible = entry.isIntersecting;
+      schedule();
     });
     observer.observe(scene);
     addEventListener("scroll", schedule, { passive: true });
-    addEventListener("resize", schedule);
-    motion.addEventListener("change", update);
-    wide.addEventListener("change", update);
-    schedule();
+    addEventListener("resize", onResize);
+    motion.addEventListener("change", onChange);
+    wide.addEventListener("change", onChange);
+    remeasure(true);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       removeEventListener("scroll", schedule);
-      removeEventListener("resize", schedule);
-      motion.removeEventListener("change", update);
-      wide.removeEventListener("change", update);
+      removeEventListener("resize", onResize);
+      motion.removeEventListener("change", onChange);
+      wide.removeEventListener("change", onChange);
     };
   }, []);
 
