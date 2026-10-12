@@ -1189,10 +1189,14 @@ main:focus {
   align-items: baseline;
   line-height: 34px;
 }
-/* The mark's path starts 5/40 into its viewBox; pull it onto the text edge. */
+/* The mark's path starts 5/40 into its viewBox; pull it onto the text edge.
+   Its ink spans y 7-31 of 40 and the box centres on the line, not the caps,
+   so lift it 13% of its height to sit on the cap band's centre. */
 .footer-brand .brand svg {
   align-self: center;
+  height: auto;
   margin-inline-start: calc(34px * -5 / 40);
+  translate: 0 -13%;
 }
 .footer-brand p {
   margin-top: var(--space-4);
@@ -1212,18 +1216,26 @@ main:focus {
   align-items: center;
   transition: color var(--fast) var(--ease);
 }
-.footer-nav a {
+.footer-nav a,
+.footer-contact {
   font-size: 14px;
   font-weight: 500;
 }
+/* Baseline from the label, not the icon's box. An icon-tall line, padded to
+   the 44px target, keeps the icon centred on the label. */
 .footer-contact {
-  gap: var(--space-3);
-  font-size: 16px;
-  font-weight: 500;
+  gap: var(--space-2);
+  align-items: baseline;
+  min-height: 0;
+  padding-block: 13px;
+  line-height: 18px;
 }
 .footer-contact .icon {
-  width: 20px;
-  height: 20px;
+  align-self: center;
+}
+.footer-contact .icon {
+  width: 18px;
+  height: 18px;
   color: var(--accent);
 }
 .footer-legal {
