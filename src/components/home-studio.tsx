@@ -153,9 +153,8 @@ export function HomeStudio({ locale }: { locale: Locale }) {
         back.style.transform = `translate3d(${rtl * pass * 56}px, 0, ${-4 - pass * 110}px)`;
       }
 
-      // Chapters hand off in sequence: the clients are fully gone (0.6) a
-      // frame or two before the first step rises in (0.605), so they never share the stage.
-      const leave = span(progress, 0.56, 0.6);
+      // The clients finish leaving (0.6) just as the first step arrives (0.5986).
+      const leave = span(progress, 0.52, 0.6);
       const clientsIn = span(progress, 0.26, 0.34) * (1 - leave);
       clients.style.visibility = clientsIn > 0.02 ? "visible" : "hidden";
       clients.style.pointerEvents = clientsIn > 0.6 ? "auto" : "none";
@@ -182,20 +181,20 @@ export function HomeStudio({ locale }: { locale: Locale }) {
         const y = narrow ? row * rise : 0;
         // On the grid, each card rises in from its own side of the centre line.
         const lift = (1 - local) * 70 * (narrow ? Math.sign(row) || 1 : 1);
-        card.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y + lift - leave * 40}px, ${depth}px) rotateX(${stand}deg) scale(${fit})`;
+        card.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y + lift}px, ${depth}px) rotateX(${stand}deg) scale(${fit})`;
         card.style.opacity = String(clamp(clientsIn * local * 1.3));
       });
 
-      const stepsIn = span(progress, 0.605, 0.645);
+      const stepsIn = span(progress, 0.597, 0.677);
       path.style.visibility = stepsIn > 0.02 ? "visible" : "hidden";
       path.style.pointerEvents = stepsIn > 0.6 ? "auto" : "none";
       const focus = fly * Math.max(0, panels.length - 1);
       panels.forEach((panel, index) => {
         const distance = index - focus;
-        panel.style.transform = `translate(-50%, -50%) translate3d(0, ${distance * -110 + (1 - stepsIn) * 40}px, ${Math.max(0, distance) * -360}px)`;
-        // One step at a time: the outgoing card is gone by the midpoint, just as
-        // the next one appears. Leaving cards never scale past their rest size.
-        panel.style.opacity = String(stepsIn * (1 - span(Math.abs(distance), 0.36, 0.49)));
+        panel.style.transform = `translate(-50%, -50%) translate3d(0, ${distance * -110}px, ${distance * -360}px)`;
+        // One step at a time, with no gap: the next step shows the moment the
+        // current one leaves (-0.15), so the stage is never blank or doubled.
+        panel.style.opacity = distance <= -0.15 || distance > 0.85 ? "0" : String(1 - distance * 0.35);
       });
 
       const chapter = [0, clientsIn, stepsIn];
