@@ -615,7 +615,8 @@ main:focus {
   height: auto;
   object-fit: contain;
 }
-.client-frame.is-icacon-2026 img {
+.client-frame.is-icacon-2026 img,
+.client-frame.is-sushinaa img {
   max-width: 112px;
   max-height: 112px;
 }
@@ -2718,7 +2719,8 @@ legend {
     max-height: 44px;
     max-width: 100%;
   }
-  .client-frame.is-icacon-2026 img {
+  .client-frame.is-icacon-2026 img,
+  .client-frame.is-sushinaa img {
     max-height: 64px;
     max-width: 64px;
   }

@@ -153,7 +153,7 @@ export function HomeStudio({ locale }: { locale: Locale }) {
         back.style.transform = `translate3d(${rtl * pass * 56}px, 0, ${-4 - pass * 110}px)`;
       }
 
-      const clientsIn = span(progress, 0.26, 0.34) * (1 - span(progress, 0.5, 0.58));
+      const clientsIn = span(progress, 0.26, 0.34) * (1 - span(progress, 0.57, 0.63));
       clients.style.visibility = clientsIn > 0.02 ? "visible" : "hidden";
       clients.style.pointerEvents = clientsIn > 0.6 ? "auto" : "none";
       // Narrow screens arrange the marks in a two-column grid. Space it from the
@@ -183,14 +183,15 @@ export function HomeStudio({ locale }: { locale: Locale }) {
         card.style.opacity = String(clamp(clientsIn * local * 1.3));
       });
 
-      const stepsIn = span(progress, 0.6, 0.68);
+      const stepsIn = span(progress, 0.55, 0.63);
       path.style.visibility = stepsIn > 0.02 ? "visible" : "hidden";
       path.style.pointerEvents = stepsIn > 0.6 ? "auto" : "none";
       const focus = fly * Math.max(0, panels.length - 1);
       panels.forEach((panel, index) => {
         const distance = index - focus;
         panel.style.transform = `translate(-50%, -50%) translate3d(0, ${distance * -110}px, ${distance * -360}px)`;
-        panel.style.opacity = distance < -0.15 || distance > 0.42 ? "0" : String(1 - distance * 0.35);
+        // Adjacent steps overlap (-0.4..0.65) so one is always on screen.
+        panel.style.opacity = distance < -0.4 || distance > 0.65 ? "0" : String(Math.min(1, 1 - distance * 0.15));
       });
 
       const chapter = [0, clientsIn, stepsIn];
@@ -227,7 +228,19 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       schedule();
     });
     observer.observe(scene);
-    addEventListener("scroll", schedule, { passive: true });
+    // After a reload the browser restores the scroll position late. Until the
+    // visitor scrolls, snap to it instead of easing (which replayed the scene).
+    let restoring = true;
+    const userScrolled = () => (restoring = false);
+    const onScroll = () => (restoring ? remeasure() : schedule());
+    const onPageShow = () => {
+      restoring = true;
+      remeasure();
+    };
+    const inputs = ["wheel", "touchstart", "keydown", "pointerdown"];
+    for (const type of inputs) addEventListener(type, userScrolled, { passive: true });
+    addEventListener("pageshow", onPageShow);
+    addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onResize);
     motion.addEventListener("change", onChange);
     wide.addEventListener("change", onChange);
@@ -235,7 +248,9 @@ export function HomeStudio({ locale }: { locale: Locale }) {
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      removeEventListener("scroll", schedule);
+      removeEventListener("scroll", onScroll);
+      removeEventListener("pageshow", onPageShow);
+      for (const type of inputs) removeEventListener(type, userScrolled);
       removeEventListener("resize", onResize);
       motion.removeEventListener("change", onChange);
       wide.removeEventListener("change", onChange);
