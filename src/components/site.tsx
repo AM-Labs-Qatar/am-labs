@@ -22,6 +22,18 @@ export function Shell({
       </main>
       <footer className="site-footer">
         <div className="container footer-grid">
+          <div className="footer-cta">
+            <h2>{t.footerCta}</h2>
+            <a
+              className="footer-button"
+              href={whatsappLink()}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <WhatsAppIcon />
+              {t.whatsappShort}
+            </a>
+          </div>
           <div className="footer-brand">
             <a
               className="brand"
@@ -40,24 +52,23 @@ export function Shell({
             </p>
           </div>
           <nav
-            className="footer-nav"
+            className="footer-col"
             aria-label={locale === "ar" ? "روابط التذييل" : "Footer navigation"}
           >
-            {["services", "work", "about", "contact"].map((path, i) => (
+            <p className="footer-heading">{t.footerStudio}</p>
+            {["services", "work", "about"].map((path, i) => (
               <a href={pathFor(locale, path)} key={path}>
                 {t.nav[i + 1]}
               </a>
             ))}
           </nav>
-          <a
-            className="footer-contact"
-            href={whatsappLink()}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <WhatsAppIcon />
-            {t.whatsappShort}
-          </a>
+          <div className="footer-col">
+            <p className="footer-heading">{t.footerContact}</p>
+            <a href={whatsappLink()} target="_blank" rel="noopener noreferrer">
+              WhatsApp
+            </a>
+            <span>{t.footerCity}</span>
+          </div>
           <div className="footer-legal">
             <span dir="ltr">© {new Date().getFullYear()} AM Labs</span>
             <a href={pathFor(locale, "privacy")}>{t.privacy}</a>
