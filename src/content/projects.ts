@@ -43,8 +43,8 @@ export const projects: Project[] = [
     discipline: { en: "Conference app", ar: "تطبيق مؤتمر" },
     logo: {
       src: "/clients/icacon/icon.png",
-      width: 320,
-      height: 320,
+      width: 512,
+      height: 512,
       alt: { en: "ICACON 2026 app icon", ar: "أيقونة تطبيق ICACON 2026" },
     },
     poster: {
