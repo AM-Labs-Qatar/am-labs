@@ -620,6 +620,12 @@ main:focus {
   max-width: 112px;
   max-height: 112px;
 }
+/* iOS app-icon shape: continuous-corner squircle (~22.37% radius). */
+.client-frame.is-icacon-2026 img {
+  border-radius: 22.37%;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M0 22.37C0 7 7 0 22.37 0h55.26C93 0 100 7 100 22.37v55.26C100 93 93 100 77.63 100H22.37C7 100 0 93 0 77.63Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M0 22.37C0 7 7 0 22.37 0h55.26C93 0 100 7 100 22.37v55.26C100 93 93 100 77.63 100H22.37C7 100 0 93 0 77.63Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
 .client-meta strong {
   display: block;
   font-size: 20px;
@@ -639,15 +645,6 @@ main:focus {
   transition: transform var(--slow) var(--ease);
 }
 
-.art-index {
-  position: absolute;
-  top: 25px;
-  left: 28px;
-  font-size: 10px;
-  letter-spacing: 0.07em;
-  color: var(--muted);
-  direction: ltr;
-}
 .art-top-label {
   position: absolute;
   top: 29px;
@@ -2273,11 +2270,6 @@ legend {
     display: block;
     top: 22px;
     right: 22px;
-    font-size: 9px;
-  }
-  .art-index {
-    top: 22px;
-    left: 22px;
     font-size: 9px;
   }
   .art-bottom {
