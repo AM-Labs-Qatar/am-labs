@@ -14,10 +14,13 @@ const ease = (t: number) => t * t * (3 - 2 * t);
 
 // Clear path handoff, in units of one step (focus moves 1 per step).
 const STEP_HOLD = 0.1; // each side of a step's slot where it sits fully settled
-const STEP_IN_FROM = 0.35; // incoming step starts fading in this far into a handoff
-const STEP_OUT_BY = 0.58; // outgoing step is gone here (incoming is at ~30% by then)
-const STEP_SHIFT = 28; // px the cards travel vertically during a handoff
-const STEP_DEPTH = 120; // px a non-current card sits back, so cards never grow past rest
+const STEP_IN_FROM = 0.22; // incoming step starts to show this far into a handoff
+const STEP_IN_FULL = 0.72; // ...and is fully opaque here, well before it lands
+const STEP_OUT_BY = 0.42; // outgoing step is gone here (incoming is just past 30%)
+const STEP_IN_SCALE = 0.78; // incoming card starts this small, deep at the back (~0.85 when it shows)
+const STEP_IN_DROP = 48; // px below rest the incoming card starts
+const STEP_OUT_RISE = 56; // px the outgoing card lifts away
+const STEP_OUT_SCALE = 0.96; // outgoing card recedes slightly, never past rest size
 
 export function HomeStudio({ locale }: { locale: Locale }) {
   const t = copy[locale];
@@ -206,14 +209,18 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       for (let index = 0; index < panels.length; index++) {
         const panel = panels[index];
         const distance = index - focus;
-        // Incoming steps (distance > 0) come in from above and behind; outgoing
-        // ones fade out first, so two steps are never strong at once.
+        // Incoming steps (distance > 0) travel from small and low at the back up
+        // to rest; outgoing ones lift away and fade out first, so two steps are
+        // never strong at once. Opacity only supports the move.
         const shown =
           distance >= 0
-            ? ease(span(1 - distance, STEP_IN_FROM, 1))
+            ? ease(span(1 - distance, STEP_IN_FROM, STEP_IN_FULL))
             : 1 - ease(span(-distance, 0, STEP_OUT_BY));
-        const near = Math.max(-1, Math.min(1, distance));
-        panel.style.transform = `translate(-50%, -50%) translate3d(0, ${near * -STEP_SHIFT}px, ${Math.abs(near) * -STEP_DEPTH}px)`;
+        const toward = Math.max(0, Math.min(1, distance)); // 1 = far back, 0 = rest
+        const away = Math.max(0, Math.min(1, -distance)); // 0 = rest, 1 = gone
+        const scale = 1 - toward * (1 - STEP_IN_SCALE) - away * (1 - STEP_OUT_SCALE);
+        const y = toward * STEP_IN_DROP - away * STEP_OUT_RISE;
+        panel.style.transform = `translate(-50%, -50%) translate3d(0, ${y}px, 0) scale(${scale})`;
         panel.style.opacity = String(shown * ease(stepsIn));
       }
 
