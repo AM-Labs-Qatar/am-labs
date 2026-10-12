@@ -15,8 +15,8 @@ const descriptions: Record<string, Record<Locale, string>> = {
     ar: "تعرف على AM Labs، استوديو برمجيات مستقل في قطر. مواقع وتطبيقات متقنة، وتواصل واضح، واهتمام شخصي بالمشاريع الصغيرة.",
   },
   contact: {
-    en: "Tell AM Labs about your business and your next idea. Start a relaxed conversation about a website, web app, or mobile app on WhatsApp at +974 6644 3339.",
-    ar: "حدث AM Labs عن مشروعك وفكرتك القادمة. لنبدأ محادثة بسيطة حول موقع أو تطبيق ويب أو جوال عبر واتساب على ‎+974 6644 3339.",
+    en: "Tell AM Labs about your business and your next idea. Start a relaxed conversation about a website, web app, or mobile app on WhatsApp.",
+    ar: "حدث AM Labs عن مشروعك وفكرتك القادمة. لنبدأ محادثة بسيطة حول موقع أو تطبيق ويب أو جوال عبر واتساب.",
   },
   privacy: {
     en: "How AM Labs handles contact enquiries and website information. No tracking cookies, no analytics, and WhatsApp messages that stay with you until you send them.",

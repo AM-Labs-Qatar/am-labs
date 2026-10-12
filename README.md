@@ -27,7 +27,7 @@ The production site is generated in `out/`. The local preview includes the custo
 2. Import that repository into Vercel. Choose the Next.js preset and Node.js 22 or newer. Build with `pnpm build`; the static export is `out/`.
 3. Add `amlabs.com` as a custom domain and follow Vercel’s DNS instructions.
 
-The default domain is **https://amlabs.com**; override it with `NEXT_PUBLIC_SITE_URL` (see `.env.example`). All contact goes through WhatsApp at **+974 6644 3339** (`site.whatsapp` in `src/content/site.ts`). Rebuild after changes. No server, database, analytics, or third-party form service is needed. This project has not been published.
+The default domain is **https://amlabs.com**; override it with `NEXT_PUBLIC_SITE_URL` (see `.env.example`). All contact goes through a WhatsApp link (`site.whatsapp` in `src/content/site.ts`); the number itself is not displayed on the site. Rebuild after changes. No server, database, analytics, or third-party form service is needed. This project has not been published.
 
 ## Edit content
 

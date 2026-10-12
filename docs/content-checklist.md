@@ -1,6 +1,6 @@
 # Founder content handoff
 
-The website is ready to build and deploy. Contact is WhatsApp at +974 6644 3339 and the domain defaults to https://amlabs.com. Verify the domain and WhatsApp number before promoting the site.
+The website is ready to build and deploy. Contact is WhatsApp (wa.me link only; the number is not displayed) and the domain defaults to https://amlabs.com. Verify the domain and WhatsApp number before promoting the site.
 
 ## For each client
 

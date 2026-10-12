@@ -7,7 +7,6 @@ export const site = {
     "",
   ),
   whatsapp: "97466443339",
-  phone: "+974 6644 3339",
 };
 export const whatsappLink = (text?: string) =>
   `https://wa.me/${site.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
@@ -98,7 +97,8 @@ export const copy = {
     rights: "All rights reserved.",
     privacy: "Privacy",
     whatsappLabel: "Prefer a quick chat?",
-    whatsappCta: "Message us on WhatsApp",
+    whatsappCta: "Contact us on WhatsApp",
+    whatsappShort: "Contact us",
     servicePageTitle: "A useful next step\nfor your business.",
     servicePageIntro:
       "You don’t need every feature. You need the right ones, working beautifully together. We’ll help you get there.",
@@ -231,7 +231,8 @@ export const copy = {
     rights: "جميع الحقوق محفوظة.",
     privacy: "الخصوصية",
     whatsappLabel: "تفضل محادثة سريعة؟",
-    whatsappCta: "راسلنا عبر واتساب",
+    whatsappCta: "تواصل معنا عبر واتساب",
+    whatsappShort: "تواصل معنا",
     servicePageTitle: "خطوة مفيدة\nلمشروعك.",
     servicePageIntro:
       "لا تحتاج إلى كل المزايا. تحتاج إلى المزايا المناسبة، تعمل معاً بسلاسة. نساعدك على الوصول إليها.",

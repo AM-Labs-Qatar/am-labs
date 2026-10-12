@@ -37,7 +37,7 @@ if (failures.length) {
   console.error(failures.join("\n"));
   process.exitCode = 1;
 } else {
-  console.log(`Launch configuration ready: ${url} · WhatsApp +974 6644 3339`);
+  console.log(`Launch configuration ready: ${url} · WhatsApp contact link`);
   console.log(
     "Project stories are intentionally marked as previews. Publish only client-approved content.",
   );

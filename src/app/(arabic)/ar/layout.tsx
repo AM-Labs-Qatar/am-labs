@@ -27,7 +27,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               name: "AM Labs",
               url: site.url,
               logo: `${site.url}/brand/logo-mark.svg`,
-              telephone: site.phone,
               areaServed: { "@type": "Country", name: "Qatar" },
               description:
                 "A Qatar-based software studio for small businesses.",

@@ -1,6 +1,6 @@
 import { copy, services, pathFor, site, whatsappLink, type Locale } from "@/content/site";
 import { projects, type Project } from "@/content/projects";
-import { Icon, Mark } from "./icons";
+import { Icon, Mark, WhatsAppIcon } from "./icons";
 import { Navigation } from "./navigation";
 import { Journey } from "./journey";
 import { HomeStudio } from "./home-studio";
@@ -59,8 +59,8 @@ export function Shell({
               target="_blank"
               rel="noopener noreferrer"
             >
-              {locale === "ar" ? "واتساب" : "WhatsApp"} <span dir="ltr">{site.phone}</span>
-              <Icon name="diagonal" />
+              <WhatsAppIcon />
+              {t.whatsappShort}
             </a>
           </div>
           <div className="footer-bottom">
@@ -101,7 +101,8 @@ export function CTA({ locale }: { locale: Locale }) {
             target="_blank"
             rel="noopener noreferrer"
           >
-            {t.whatsappCta} · <span dir="ltr">{site.phone}</span>
+            <WhatsAppIcon />
+            {t.whatsappCta}
           </a>
         </div>
         <Mark className="cta-mark" />
@@ -491,19 +492,9 @@ export function ContactPage({ locale }: { locale: Locale }) {
             className="contact-whatsapp"
             target="_blank"
             rel="noopener noreferrer"
-            dir="ltr"
           >
-            {site.phone}
-            <Icon name="diagonal" />
-          </a>
-          <a
-            className="text-link"
-            href={whatsappLink()}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+            <WhatsAppIcon />
             {t.whatsappCta}
-            <Icon name="diagonal" />
           </a>
           <div className="next-steps">
             <h2>{t.contactNext}</h2>
@@ -641,10 +632,10 @@ export function PrivacyPage({ locale }: { locale: Locale }) {
         </h2>
         <p>
           {ar
-            ? "للاستفسار عن المعلومات التي شاركتها معنا أو لطلب حذفها، راسلنا عبر واتساب على"
-            : "To ask about information you have shared with us or request its deletion, message us on WhatsApp at"}{" "}
-          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" dir="ltr">
-            {site.phone}
+            ? "للاستفسار عن المعلومات التي شاركتها معنا أو لطلب حذفها،"
+            : "To ask about information you have shared with us or request its deletion,"}{" "}
+          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer">
+            {ar ? "تواصل معنا عبر واتساب" : "contact us on WhatsApp"}
           </a>
           .
         </p>

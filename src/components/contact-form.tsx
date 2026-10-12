@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { site, whatsappLink, type Locale } from "@/content/site";
+import { whatsappLink, type Locale } from "@/content/site";
 import { Icon } from "./icons";
 
 export function ContactForm({ locale }: { locale: Locale }) {
@@ -23,7 +23,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
           "تطبيق جوال",
           "شيء آخر",
         ],
-        ready: "فتحنا واتساب مع رسالتك. إذا لم يفتح، راسلنا مباشرة على",
+        ready: "فتحنا واتساب مع رسالتك. إذا لم يفتح،",
       }
     : {
         name: "Your name",
@@ -41,7 +41,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
           "A mobile app",
           "Something else",
         ],
-        ready: "WhatsApp should now be open with your message. If it didn’t open, message us directly at",
+        ready: "WhatsApp should now be open with your message. If it didn’t open,",
       };
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -98,10 +98,10 @@ export function ContactForm({ locale }: { locale: Locale }) {
       <noscript>
         <p>
           {ar
-            ? "لإرسال فكرتك، راسلنا عبر واتساب على"
-            : "To share your idea, message us on WhatsApp at"}{" "}
-          <a href={whatsappLink()} dir="ltr">
-            {site.phone}
+            ? "لإرسال فكرتك،"
+            : "To share your idea,"}{" "}
+          <a href={whatsappLink()}>
+            {ar ? "تواصل معنا عبر واتساب" : "contact us on WhatsApp"}
           </a>
           .
         </p>
@@ -111,8 +111,8 @@ export function ContactForm({ locale }: { locale: Locale }) {
         {status && (
           <>
             {status}{" "}
-            <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" dir="ltr">
-              {site.phone}
+            <a href={whatsappLink()} target="_blank" rel="noopener noreferrer">
+              {ar ? "تواصل معنا عبر واتساب" : "contact us on WhatsApp"}
             </a>
           </>
         )}
