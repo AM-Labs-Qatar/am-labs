@@ -1,7 +1,7 @@
 import { copy, services, pathFor, site, whatsappLink, type Locale } from "@/content/site";
 import { projects, type Project } from "@/content/projects";
 import { Icon, Mark, WhatsAppIcon } from "./icons";
-import { Navigation } from "./navigation";
+import { LanguageLink, Navigation } from "./navigation";
 import { Journey } from "./journey";
 import { HomeStudio } from "./home-studio";
 import { ContactForm } from "./contact-form";
@@ -21,58 +21,43 @@ export function Shell({
         {children}
       </main>
       <footer className="site-footer">
-        <div className="container">
-          <div className="footer-top">
-            <div>
-              <a
-                className="brand"
-                href={pathFor(locale)}
-                aria-label={
-                  locale === "ar" ? "AM Labs، الرئيسية" : "AM Labs home"
-                }
-              >
-                <Mark />
-                <span dir="ltr">
-                  AM Labs<span className="brand-dot">.</span>
-                </span>
-              </a>
-              <p>
-                {t.footerLine}
-                <br />
-                {t.footerPlace}
-              </p>
-            </div>
-            <nav
-              aria-label={
-                locale === "ar" ? "روابط التذييل" : "Footer navigation"
-              }
-            >
-              {["services", "work", "about", "contact"].map((path, i) => (
-                <a href={pathFor(locale, path)} key={path}>
-                  {t.nav[i + 1]}
-                </a>
-              ))}
-            </nav>
+        <div className="container footer-grid">
+          <div className="footer-brand">
             <a
-              className="footer-contact"
-              href={whatsappLink()}
-              target="_blank"
-              rel="noopener noreferrer"
+              className="brand"
+              href={pathFor(locale)}
+              aria-label={locale === "ar" ? "AM Labs، الرئيسية" : "AM Labs home"}
             >
-              <WhatsAppIcon />
-              {t.whatsappShort}
+              <Mark />
+              <span dir="ltr">
+                AM Labs<span className="brand-dot">.</span>
+              </span>
             </a>
+            <p>{t.footerLine}</p>
           </div>
-          <div className="footer-bottom">
-            <span>
-              © {new Date().getFullYear()} AM Labs. {t.rights}
-            </span>
+          <nav
+            className="footer-nav"
+            aria-label={locale === "ar" ? "روابط التذييل" : "Footer navigation"}
+          >
+            {["services", "work", "about", "contact"].map((path, i) => (
+              <a href={pathFor(locale, path)} key={path}>
+                {t.nav[i + 1]}
+              </a>
+            ))}
+          </nav>
+          <a
+            className="footer-contact"
+            href={whatsappLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <WhatsAppIcon />
+            {t.whatsappShort}
+          </a>
+          <div className="footer-legal">
+            <span dir="ltr">© {new Date().getFullYear()} AM Labs</span>
             <a href={pathFor(locale, "privacy")}>{t.privacy}</a>
-            <span className="footer-detail">
-              {locale === "en"
-                ? "Made with care, in Qatar."
-                : "صنع بعناية، في قطر."}
-            </span>
+            <LanguageLink locale={locale} className="footer-language" />
           </div>
         </div>
       </footer>
