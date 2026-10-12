@@ -1173,14 +1173,19 @@ main:focus {
 }
 /* Footer: hierarchy from size and weight only, space instead of rules. */
 .site-footer {
-  padding-block: var(--space-24) var(--space-12);
+  padding-block: var(--space-12) var(--space-8);
 }
 .footer-grid {
   display: grid;
   grid-template-columns: 1fr auto;
-  row-gap: var(--space-16);
+  row-gap: var(--space-8);
   column-gap: var(--space-12);
-  align-items: start;
+  align-items: end;
+}
+.footer-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
 }
 .footer-brand p {
   margin-top: var(--space-4);
@@ -1208,7 +1213,6 @@ main:focus {
   gap: var(--space-3);
   font-size: 16px;
   font-weight: 500;
-  justify-self: start;
 }
 .footer-contact .icon {
   width: 20px;
@@ -1235,11 +1239,16 @@ main:focus {
 }
 @media (max-width: 640px) {
   .site-footer {
-    padding-block: var(--space-16) var(--space-8);
+    padding-block: var(--space-8) var(--space-6);
   }
   .footer-grid {
     grid-template-columns: 1fr;
-    row-gap: var(--space-8);
+    row-gap: var(--space-6);
+  }
+  .footer-actions {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
   }
   /* One tight inline row: Services · Work · About · Contact. */
   .footer-nav {
