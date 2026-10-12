@@ -144,9 +144,7 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       plane.style.transform = `translate3d(${rtl * -1 * pass * 34}vw, 0, ${pass * 460}px) rotateX(${pass * 12}deg) rotateY(${rtl * pass * 68}deg) rotateZ(${rtl * pass * 9}deg)`;
       plane.style.opacity = String(1 - span(progress, 0.28, 0.4));
 
-      // The clients finish leaving (0.6) as step 01 arrives (stepsIn below).
-      const leave = span(progress, 0.52, 0.6);
-      const clientsIn = span(progress, 0.26, 0.34) * (1 - leave);
+      const clientsIn = span(progress, 0.26, 0.34) * (1 - span(progress, 0.5, 0.58));
       clients.style.visibility = clientsIn > 0.02 ? "visible" : "hidden";
       clients.style.pointerEvents = clientsIn > 0.6 ? "auto" : "none";
       // Narrow screens arrange the marks in a two-column grid. Space it from the
@@ -176,25 +174,20 @@ export function HomeStudio({ locale }: { locale: Locale }) {
         card.style.opacity = String(clamp(clientsIn * local * 1.3));
       });
 
-      // Morning (51bad70) step logic; only the reveal threshold (0.42 -> 0.85)
-      // and the start (0.6 -> 0.597) moved, so the stage is never blank.
-      const stepsIn = span(progress, 0.597, 0.677);
+      const stepsIn = span(progress, 0.6, 0.68);
       path.style.visibility = stepsIn > 0.02 ? "visible" : "hidden";
       path.style.pointerEvents = stepsIn > 0.6 ? "auto" : "none";
       const focus = fly * Math.max(0, panels.length - 1);
       panels.forEach((panel, index) => {
         const distance = index - focus;
         panel.style.transform = `translate(-50%, -50%) translate3d(0, ${distance * -110}px, ${distance * -360}px)`;
-        panel.style.opacity = distance < -0.15 || distance > 0.85 ? "0" : String(1 - distance * 0.35);
+        panel.style.opacity = distance < -0.15 || distance > 0.42 ? "0" : String(1 - distance * 0.35);
       });
 
-      // The steps title waits for the clients title to clear (0.6), so titles never stack.
-      const stepsTitle = span(progress, 0.6, 0.64);
-      for (let index = 0; index < titles.children.length; index++) {
-        const child = titles.children[index];
-        const shown = index === 1 ? clientsIn : index === 2 ? stepsTitle : 0;
-        if (child instanceof HTMLElement) child.style.opacity = String(shown);
-      }
+      const chapter = [0, clientsIn, stepsIn];
+      Array.from(titles.children).forEach((child, index) => {
+        if (child instanceof HTMLElement) child.style.opacity = String(chapter[index] ?? 0);
+      });
     };
 
     const schedule = () => {
