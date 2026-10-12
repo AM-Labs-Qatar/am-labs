@@ -48,19 +48,10 @@ export function HeroArt({ locale }: { locale: Locale }) {
         <path d="M441 343v22m-11-11h22" stroke="#B7ACA1" />
       </svg>
       <div className="art-bottom">
-        <span className="art-caption">
-          {ar ? (
-            <>
-              فكرة صغيرة.
-              <br />
-              وبداية لشيء جميل.
-            </>
-          ) : (
-            <>
-              A little idea.
-              <br />A lovely place to begin.
-            </>
-          )}
+        <span className="art-top-label">
+          {ar
+            ? "فكرة صغيرة. وبداية لشيء جميل."
+            : "A little idea. A lovely place to begin."}
         </span>
         <span className="art-stamp" aria-hidden="true">
           <svg viewBox="0 0 40 40" fill="none">

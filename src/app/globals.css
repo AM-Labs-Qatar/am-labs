@@ -646,11 +646,13 @@ main:focus {
 }
 
 .art-top-label {
+  font-size: 10px;
+  color: var(--muted);
+}
+.hero-art > .art-top-label {
   position: absolute;
   top: 29px;
   right: 28px;
-  font-size: 10px;
-  color: var(--muted);
 }
 .paper-composition {
   position: absolute;
@@ -668,11 +670,6 @@ main:focus {
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-3);
-}
-.art-caption {
-  font-size: 12px;
-  line-height: 1.7;
-  color: var(--muted);
 }
 .art-stamp {
   border: 1px solid #c9c1b6;
@@ -1938,7 +1935,7 @@ legend {
   .hero-art {
     min-height: 370px;
   }
-  .art-top-label {
+  .hero-art > .art-top-label {
     display: none;
   }
   .hero-actions {
@@ -1956,9 +1953,6 @@ legend {
   }
   .paper-composition {
     top: 18%;
-  }
-  .art-caption {
-    font-size: 10px;
   }
   .art-stamp {
     width: 40px;
@@ -2211,18 +2205,17 @@ legend {
     top: -5%;
   }
   .art-top-label {
+    font-size: 9px;
+  }
+  .hero-art > .art-top-label {
     display: block;
     top: 22px;
     right: 22px;
-    font-size: 9px;
   }
   .art-bottom {
     left: 22px;
     right: 22px;
     bottom: 20px;
-  }
-  .art-caption {
-    font-size: 11px;
   }
   .art-stamp {
     width: 38px;
