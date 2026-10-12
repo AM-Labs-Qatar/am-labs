@@ -33,7 +33,11 @@ export function Shell({
                 AM Labs<span className="brand-dot">.</span>
               </span>
             </a>
-            <p>{t.footerLine}</p>
+            <p>
+              {t.footerLine}
+              <br />
+              {t.footerPlace}
+            </p>
           </div>
           <nav
             className="footer-nav"
@@ -58,6 +62,11 @@ export function Shell({
             <span dir="ltr">© {new Date().getFullYear()} AM Labs</span>
             <a href={pathFor(locale, "privacy")}>{t.privacy}</a>
             <LanguageLink locale={locale} className="footer-language" />
+            <span className="footer-detail">
+              {locale === "en"
+                ? "Made with care, in Qatar."
+                : "صنع بعناية، في قطر."}
+            </span>
           </div>
         </div>
       </footer>

@@ -1184,7 +1184,8 @@ main:focus {
 }
 .footer-brand p {
   margin-top: var(--space-4);
-  font-size: 14px;
+  font-size: 12px;
+  line-height: 1.9;
   color: var(--muted);
 }
 .footer-nav {
@@ -1215,12 +1216,17 @@ main:focus {
   color: var(--accent);
 }
 .footer-legal {
-  justify-self: end;
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: var(--space-6);
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
   font-size: 12px;
   color: var(--muted);
+}
+.footer-detail {
+  margin-inline-start: auto;
 }
 .footer-nav a:hover,
 .footer-contact:hover,
@@ -1245,10 +1251,17 @@ main:focus {
     margin-inline-end: var(--space-3);
     color: var(--muted);
   }
+  .footer-brand p {
+    font-size: 11px;
+  }
   .footer-legal {
-    justify-self: start;
     flex-wrap: wrap;
     gap: 0 var(--space-6);
+    padding-top: var(--space-3);
+  }
+  .footer-detail {
+    width: 100%;
+    margin-inline-start: 0;
   }
 }
 
