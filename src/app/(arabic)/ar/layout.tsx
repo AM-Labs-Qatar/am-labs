@@ -1,6 +1,7 @@
 import "@/app/globals.css";
 import { Shell } from "@/components/site";
 import { site } from "@/content/site";
+import { Analytics } from "@vercel/analytics/next";
 import type { Viewport } from "next";
 export const viewport: Viewport = {
   width: "device-width",
@@ -36,6 +37,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <Shell locale="ar">{children}</Shell>
+        <Analytics />
       </body>
     </html>
   );

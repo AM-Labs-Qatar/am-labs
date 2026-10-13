@@ -599,8 +599,8 @@ export function PrivacyPage({ locale }: { locale: Locale }) {
         <h2>{ar ? "ملفات الارتباط والتحليلات" : "Cookies and analytics"}</h2>
         <p>
           {ar
-            ? "لا يضيف هذا الموقع ملفات ارتباط للتتبع أو أدوات تحليل. تتم استضافة الخطوط محلياً. قد يعالج مزود الاستضافة بيانات الطلبات المعتادة، مثل عنوان الإنترنت ووقت الطلب، لتقديم الموقع وحمايته."
-            : "This website does not add tracking cookies or analytics tools. Fonts are hosted locally. The hosting provider may process standard request information, such as IP addresses and request times, to deliver and protect the website."}
+            ? "لا يضيف هذا الموقع ملفات ارتباط للتتبع. تسجّل Vercel Web Analytics مشاهدات الصفحات بشكل مجهول، مثل الصفحات التي تُزار والمتصفح والبلد المستنتج من الطلب. يُعرَف الزائر ببصمة من الطلب تُستبدل كل يوم، ولا ترتبط هذه البصمة باسم أو حساب. تتم استضافة الخطوط محلياً. قد يعالج مزود الاستضافة بيانات الطلبات المعتادة، مثل عنوان الإنترنت ووقت الطلب، لتقديم الموقع وحمايته."
+            : "This website does not add tracking cookies. Vercel Web Analytics records anonymized page views, such as the pages visited and the browser and country derived from the request. A visitor is identified by a hash of the request that resets each day, and that hash is not tied to a name or account. Fonts are hosted locally. The hosting provider may process standard request information, such as IP addresses and request times, to deliver and protect the website."}
         </p>
         <h2>
           {ar ? "التواصل بخصوص معلوماتك" : "Questions about your information"}

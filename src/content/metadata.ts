@@ -19,8 +19,8 @@ const descriptions: Record<string, Record<Locale, string>> = {
     ar: "حدث AM Labs عن مشروعك وفكرتك القادمة. لنبدأ محادثة بسيطة حول موقع أو تطبيق ويب أو جوال عبر واتساب.",
   },
   privacy: {
-    en: "How AM Labs handles contact enquiries and website information. No tracking cookies, no analytics, and WhatsApp messages that stay with you until you send them.",
-    ar: "كيف يتعامل AM Labs مع استفساراتك ومعلومات الموقع. دون ملفات تتبع أو أدوات تحليل، ورسالة واتساب تبقى لديك حتى ترسلها.",
+    en: "How AM Labs handles contact enquiries and website information. No tracking cookies. Anonymized page views through Vercel Web Analytics, and WhatsApp messages that stay with you until you send them.",
+    ar: "كيف يتعامل AM Labs مع استفساراتك ومعلومات الموقع. دون ملفات تتبع. مشاهدات صفحات مجهولة عبر Vercel Web Analytics، ورسالة واتساب تبقى لديك حتى ترسلها.",
   },
 };
 
