@@ -7,15 +7,25 @@ import { HeroArt } from "./illustrations";
 import { Icon } from "./icons";
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
-// "A clear path" (progress 0.66 onwards) gets DWELL times the scroll distance
-// so each step can be read; everything before it keeps its original distance
-// because the scene's height grows by the same amount (see .studio.is-live).
+// "A clear path": once each step card has flown in (with its original scroll
+// length, so the motion is unchanged), the scene holds still for HOLD of the
+// original scroll range so the step can be read before the next one starts.
+// Holds sit where a card is exactly centred (focus = 0..STEPS-1, progress
+// 0.66..1). Everything before 0.66 keeps its scroll distance because the
+// scene grows by the same total (.studio.is-live: 480vh + STEPS * 90vh).
 const FLY_START = 0.66;
-const DWELL = 1.7;
-const STRETCH = FLY_START + (1 - FLY_START) * DWELL;
+const STEPS = 4;
+const HOLD = 90 / 380; // ~0.9 viewport heights of the original 380vh travel
+const STRETCH = 1 + STEPS * HOLD;
 const pace = (raw: number) => {
-  const u = raw * STRETCH;
-  return u <= FLY_START ? u : FLY_START + (u - FLY_START) / DWELL;
+  let u = raw * STRETCH;
+  for (let k = 0; k < STEPS; k++) {
+    const settled = FLY_START + ((1 - FLY_START) * k) / (STEPS - 1);
+    if (u <= settled) return u;
+    if (u <= settled + HOLD) return settled;
+    u -= HOLD;
+  }
+  return Math.min(1, u);
 };
 const span = (progress: number, start: number, end: number) =>
   clamp((progress - start) / (end - start));
