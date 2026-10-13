@@ -437,7 +437,8 @@ main:focus {
   display: contents;
 }
 .studio.is-live {
-  height: 480vh;
+  /* 480vh originally; +90vh slows "A clear path" ~1.7x (see pace()). */
+  height: 570vh;
 }
 .studio.is-live .studio-pin {
   position: sticky;

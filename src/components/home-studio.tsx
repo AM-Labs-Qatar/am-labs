@@ -7,6 +7,16 @@ import { HeroArt } from "./illustrations";
 import { Icon } from "./icons";
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
+// "A clear path" (progress 0.66 onwards) gets DWELL times the scroll distance
+// so each step can be read; everything before it keeps its original distance
+// because the scene's height grows by the same amount (see .studio.is-live).
+const FLY_START = 0.66;
+const DWELL = 1.7;
+const STRETCH = FLY_START + (1 - FLY_START) * DWELL;
+const pace = (raw: number) => {
+  const u = raw * STRETCH;
+  return u <= FLY_START ? u : FLY_START + (u - FLY_START) / DWELL;
+};
 const span = (progress: number, start: number, end: number) =>
   clamp((progress - start) / (end - start));
 
@@ -129,7 +139,8 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       render(shown);
     };
 
-    const render = (progress: number) => {
+    const render = (raw: number) => {
+      const progress = pace(raw);
       const narrow = !wide.matches;
       const pass = span(progress, 0.04, 0.32);
       const arrive = span(progress, 0.3, 0.5);
