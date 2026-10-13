@@ -252,6 +252,7 @@ main:focus {
   background: none;
   padding: 0;
   color: var(--ink);
+  transition: color var(--fast) var(--ease);
 }
 .text-link .icon {
   width: 18px;
@@ -360,6 +361,7 @@ main:focus {
   min-height: 44px;
   display: flex;
   align-items: center;
+  transition: color var(--fast) var(--ease);
 }
 .language-link:hover {
   color: var(--accent);
@@ -729,6 +731,7 @@ main:focus {
 .service-row h3 {
   font-size: 21px;
   max-width: 250px;
+  transition: color var(--fast) var(--ease);
 }
 .service-row p {
   font-size: 14px;
@@ -1470,6 +1473,7 @@ textarea {
   padding: var(--space-3) 14px;
   min-height: 48px;
   line-height: 1.7;
+  transition: border-color var(--fast) var(--ease);
 }
 textarea {
   resize: vertical;
@@ -1586,6 +1590,7 @@ legend {
   min-height: 44px;
   width: max-content;
   max-width: 100%;
+  transition: color var(--fast) var(--ease);
 }
 .contact-whatsapp:hover {
   color: var(--accent);
