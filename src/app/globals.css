@@ -2700,3 +2700,44 @@ legend {
   text-align: right;
   font-family: Manrope, sans-serif;
 }
+
+/* The aircraft lives outside the camera world, so the card can move away
+   while one continuous flight stays over the following chapters. */
+.studio-flight {
+  display: none;
+  position: fixed;
+  inset-inline: 0;
+  top: var(--header);
+  height: calc(100svh - var(--header));
+  z-index: 8;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout paint;
+}
+.studio.is-live.has-flight .studio-flight {
+  display: block;
+}
+.studio.is-live.has-flight .hero-art .hero-paper-plane {
+  visibility: hidden;
+}
+.flight-canvas {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.flight-guide {
+  stroke: var(--accent);
+  opacity: 0.12;
+}
+.flight-trail {
+  stroke: var(--accent);
+  opacity: 0.55;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio.is-live.has-flight .studio-flight {
+    display: none;
+  }
+  .studio.is-live.has-flight .hero-art .hero-paper-plane {
+    visibility: visible;
+  }
+}
