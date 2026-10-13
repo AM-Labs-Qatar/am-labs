@@ -7,6 +7,18 @@ import { HeroArt } from "./illustrations";
 import { Icon } from "./icons";
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
+// "A clear path" (progress 0.6 to 1: steps fade in, card 1 flies in, then
+// cards keep moving with no flat stretch) gets FLY_STRETCH times its original
+// scroll distance so the cards travel slowly. Everything before it keeps its
+// distance because the scene grows by the same amount
+// (.studio.is-live: 480vh + 0.4 * 380vh * 3 = 936vh).
+const FLY_START = 0.6;
+const FLY_STRETCH = 4;
+const STRETCH = FLY_START + (1 - FLY_START) * FLY_STRETCH;
+const pace = (raw: number) => {
+  const u = raw * STRETCH;
+  return u <= FLY_START ? u : FLY_START + (u - FLY_START) / FLY_STRETCH;
+};
 const span = (progress: number, start: number, end: number) =>
   clamp((progress - start) / (end - start));
 
@@ -129,11 +141,11 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       render(shown);
     };
 
-    const render = (progress: number) => {
+    const render = (raw: number) => {
+      const progress = pace(raw);
       const narrow = !wide.matches;
       const pass = span(progress, 0.04, 0.32);
       const arrive = span(progress, 0.3, 0.5);
-      const fly = span(progress, 0.66, 1);
 
       const tilt = span(progress, 0.22, 0.34) * (1 - span(progress, 0.4, 0.48));
       space.style.transform = `rotateX(${12 * tilt}deg) rotateY(${rtl * -8 * tilt}deg)`;
@@ -177,7 +189,12 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       const stepsIn = span(progress, 0.6, 0.68);
       path.style.visibility = stepsIn > 0.02 ? "visible" : "hidden";
       path.style.pointerEvents = stepsIn > 0.6 ? "auto" : "none";
-      const focus = fly * Math.max(0, panels.length - 1);
+      // Cards move one focus unit per `step` of progress from 0.66. Card 1 now
+      // flies in from the same back position (distance 0.42, where cards turn
+      // visible) as cards 2-4, just before 0.66, instead of starting centred.
+      const last = Math.max(0, panels.length - 1);
+      const step = 0.34 / Math.max(1, last);
+      const focus = Math.min(last, Math.max(-0.42, (progress - 0.66) / step));
       panels.forEach((panel, index) => {
         const distance = index - focus;
         panel.style.transform = `translate(-50%, -50%) translate3d(0, ${distance * -110}px, ${distance * -360}px)`;
