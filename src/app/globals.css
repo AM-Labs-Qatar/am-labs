@@ -437,8 +437,8 @@ main:focus {
   display: contents;
 }
 .studio.is-live {
-  /* 480vh originally; +130vh doubles "A clear path" card travel (see pace()). */
-  height: 610vh;
+  /* 480vh originally; +194vh gives "A clear path" 2.5x card travel (see pace()). */
+  height: 674vh;
 }
 .studio.is-live .studio-pin {
   position: sticky;

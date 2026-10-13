@@ -11,9 +11,9 @@ const clamp = (value: number) => Math.max(0, Math.min(1, value));
 // in from the back and out again with no flat stretch in between. That range
 // gets FLY_STRETCH times its original scroll distance so the cards travel
 // slowly. Everything before it keeps its distance because the scene grows by
-// the same amount (.studio.is-live: 480vh + 0.34 * 380vh = ~610vh).
+// the same amount (.studio.is-live: 480vh + 0.34 * 380vh * 1.5 = ~674vh).
 const FLY_START = 0.66;
-const FLY_STRETCH = 2;
+const FLY_STRETCH = 2.5;
 const STRETCH = FLY_START + (1 - FLY_START) * FLY_STRETCH;
 const pace = (raw: number) => {
   const u = raw * STRETCH;
