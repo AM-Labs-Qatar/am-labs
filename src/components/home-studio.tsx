@@ -5,6 +5,7 @@ import { copy, pathFor, type Locale } from "@/content/site";
 import { projects } from "@/content/projects";
 import { HeroArt } from "./illustrations";
 import { Icon } from "./icons";
+import { createPaperFlight, PaperFlight } from "./paper-flight";
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 // "A clear path" (progress 0.6 to 1: steps fade in, card 1 flies in, then
@@ -42,7 +43,8 @@ export function HomeStudio({ locale }: { locale: Locale }) {
     const clients = hall.current;
     const path = corridor.current;
     const titles = captions.current;
-    if (!scene || !space || !words || !plane || !clients || !path || !titles) return;
+    if (!scene || !space || !words || !plane || !clients || !path || !titles)
+      return;
 
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     // Wide screens use the side-by-side layout; narrow screens (phones, small
@@ -51,8 +53,13 @@ export function HomeStudio({ locale }: { locale: Locale }) {
     const pin = scene.querySelector<HTMLElement>(".studio-pin");
     const hero = scene.querySelector<HTMLElement>(".studio-hero");
     if (!pin || !hero) return;
-    const cards = cells.current.filter((node): node is HTMLAnchorElement => !!node);
-    const panels = steps.current.filter((node): node is HTMLLIElement => !!node);
+    const flight = createPaperFlight(scene);
+    const cards = cells.current.filter(
+      (node): node is HTMLAnchorElement => !!node,
+    );
+    const panels = steps.current.filter(
+      (node): node is HTMLLIElement => !!node,
+    );
     let frame = 0;
     let live = false;
     let visible = false;
@@ -101,6 +108,7 @@ export function HomeStudio({ locale }: { locale: Locale }) {
         scene.classList.toggle("is-live", live);
       }
       if (!live) {
+        flight.clear();
         clear(space);
         clear(words);
         clear(plane);
@@ -121,9 +129,26 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       rtl = getComputedStyle(scene).direction === "rtl" ? 1 : -1;
       cardW = cards[0]?.offsetWidth ?? 0;
       cardH = cards[0]?.offsetHeight ?? 0;
+      // Measure the original drawing without the camera transforms. Restore
+      // them synchronously so a resize never flashes the untransformed scene.
+      const cameraTransform = space.style.transform;
+      const sheetTransform = plane.style.transform;
+      space.style.transform = "none";
+      plane.style.transform = "none";
+      flight.measure(width, room, top, sceneTop, travel);
+      space.style.transform = cameraTransform;
+      plane.style.transform = sheetTransform;
     };
 
-    const target = () => clamp((window.scrollY + top - sceneTop) / travel);
+    // Continue beyond the pinned scene so the flight can land at services.
+    const target = () =>
+      Math.max(
+        0,
+        Math.min(
+          1 + (room * 2 + 200) / travel,
+          (window.scrollY + top - sceneTop) / travel,
+        ),
+      );
 
     const update = (now: number) => {
       frame = 0;
@@ -143,6 +168,7 @@ export function HomeStudio({ locale }: { locale: Locale }) {
 
     const render = (raw: number) => {
       const progress = pace(raw);
+      flight.render(raw, progress);
       const narrow = !wide.matches;
       const pass = span(progress, 0.04, 0.32);
       const arrive = span(progress, 0.3, 0.5);
@@ -156,7 +182,8 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       plane.style.transform = `translate3d(${rtl * -1 * pass * 34}vw, 0, ${pass * 460}px) rotateX(${pass * 12}deg) rotateY(${rtl * pass * 68}deg) rotateZ(${rtl * pass * 9}deg)`;
       plane.style.opacity = String(1 - span(progress, 0.28, 0.4));
 
-      const clientsIn = span(progress, 0.26, 0.34) * (1 - span(progress, 0.5, 0.58));
+      const clientsIn =
+        span(progress, 0.26, 0.34) * (1 - span(progress, 0.5, 0.58));
       clients.style.visibility = clientsIn > 0.02 ? "visible" : "hidden";
       clients.style.pointerEvents = clientsIn > 0.6 ? "auto" : "none";
       // Narrow screens arrange the marks in a two-column grid. Space it from the
@@ -198,12 +225,16 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       panels.forEach((panel, index) => {
         const distance = index - focus;
         panel.style.transform = `translate(-50%, -50%) translate3d(0, ${distance * -110}px, ${distance * -360}px)`;
-        panel.style.opacity = distance < -0.15 || distance > 0.42 ? "0" : String(1 - distance * 0.35);
+        panel.style.opacity =
+          distance < -0.15 || distance > 0.42
+            ? "0"
+            : String(1 - distance * 0.35);
       });
 
       const chapter = [0, clientsIn, stepsIn];
       Array.from(titles.children).forEach((child, index) => {
-        if (child instanceof HTMLElement) child.style.opacity = String(chapter[index] ?? 0);
+        if (child instanceof HTMLElement)
+          child.style.opacity = String(chapter[index] ?? 0);
       });
     };
 
@@ -224,10 +255,22 @@ export function HomeStudio({ locale }: { locale: Locale }) {
     };
     const onResize = () => remeasure();
     const onChange = () => remeasure(true);
-    // Only run the scroll loop while the scene is on screen.
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible && live) {
+    // Run through the services landing, then hide the fixed overlay.
+    const intersections = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) intersections.add(entry.target);
+        else intersections.delete(entry.target);
+      }
+      const wasVisible = visible;
+      visible = intersections.size > 0;
+      if (!visible) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        flight.hide();
+        return;
+      }
+      if (live && !wasVisible) {
         // Entering from elsewhere on the page: start where the scroll is.
         shown = target();
         render(shown);
@@ -235,6 +278,7 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       schedule();
     });
     observer.observe(scene);
+    if (scene.nextElementSibling) observer.observe(scene.nextElementSibling);
     // After a reload the browser restores the scroll position late. Until the
     // visitor scrolls, snap to it instead of easing (which replayed the scene).
     let restoring = true;
@@ -245,7 +289,8 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       remeasure();
     };
     const inputs = ["wheel", "touchstart", "keydown", "pointerdown"];
-    for (const type of inputs) addEventListener(type, userScrolled, { passive: true });
+    for (const type of inputs)
+      addEventListener(type, userScrolled, { passive: true });
     addEventListener("pageshow", onPageShow);
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onResize);
@@ -255,6 +300,7 @@ export function HomeStudio({ locale }: { locale: Locale }) {
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      flight.clear();
       removeEventListener("scroll", onScroll);
       removeEventListener("pageshow", onPageShow);
       for (const type of inputs) removeEventListener(type, userScrolled);
@@ -269,7 +315,9 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       <div className="studio-pin">
         <div className="studio-view">
           <div className="studio-captions" ref={captions} aria-hidden="true">
-            <p>{locale === "ar" ? "كل شيء يبدأ بفكرة" : "It starts with an idea"}</p>
+            <p>
+              {locale === "ar" ? "كل شيء يبدأ بفكرة" : "It starts with an idea"}
+            </p>
             <p>{t.workTitle.replace("\n", " ")}</p>
             <p>{t.processTitle.replace("\n", " ")}</p>
           </div>
@@ -325,7 +373,10 @@ export function HomeStudio({ locale }: { locale: Locale }) {
                         cells.current[index] = node;
                       }}
                     >
-                      <span className={`client-frame is-${project.slug}`} dir="ltr">
+                      <span
+                        className={`client-frame is-${project.slug}`}
+                        dir="ltr"
+                      >
                         <img
                           src={project.logo.src}
                           alt={project.logo.alt[locale]}
@@ -353,15 +404,28 @@ export function HomeStudio({ locale }: { locale: Locale }) {
                   <h2 id="process-title">{t.processTitle}</h2>
                   <p className="section-description">{t.processIntro}</p>
                   <span className="process-footnote">
-                    {locale === "en" ? "Your idea, in good hands." : "فكرتك في أيدٍ تهتم بها."}
+                    {locale === "en"
+                      ? "Your idea, in good hands."
+                      : "فكرتك في أيدٍ تهتم بها."}
                   </span>
                 </div>
                 <div className="journey">
                   <div className="journey-track" aria-hidden="true" />
-                  <svg className="journey-plane" viewBox="0 0 48 48" aria-hidden="true">
+                  <svg
+                    className="journey-plane"
+                    viewBox="0 0 48 48"
+                    aria-hidden="true"
+                  >
                     <circle cx="24" cy="24" r="23" fill="var(--paper)" />
-                    <path d="m12 14 27 9-27 12 7-12-7-9Z" fill="var(--accent)" />
-                    <path d="m19 23 20 0" stroke="var(--paper)" strokeWidth="1.2" />
+                    <path
+                      d="m12 14 27 9-27 12 7-12-7-9Z"
+                      fill="var(--accent)"
+                    />
+                    <path
+                      d="m19 23 20 0"
+                      stroke="var(--paper)"
+                      strokeWidth="1.2"
+                    />
                   </svg>
                   <ol>
                     {t.process.map((step, index) => (
@@ -387,6 +451,7 @@ export function HomeStudio({ locale }: { locale: Locale }) {
           </div>
         </div>
       </div>
+      <PaperFlight />
     </div>
   );
 }

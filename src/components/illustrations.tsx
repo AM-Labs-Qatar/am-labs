@@ -1,5 +1,29 @@
 import type { Locale } from "@/content/site";
 
+export function PaperPlane() {
+  return (
+    <>
+      <path
+        d="m104 166 331-76-183 223-30-89-118-58Z"
+        fill="#E4DCD6"
+        transform="translate(1 9)"
+        opacity=".45"
+      />
+      <path d="m104 166 331-76-213 134-118-58Z" fill="#FFFFFF" />
+      <path d="m222 224 213-134-183 223-30-89Z" fill="#E9E4DD" />
+      <path d="m222 224 213-134-196 159-17 49v-74Z" fill="#B5A79F" />
+      <path d="m239 249 13 64-30-15 17-49Z" fill="#CFC2B9" />
+      <path d="m104 166 331-76-183 223" stroke="#D6CFC5" strokeWidth=".8" />
+      <path
+        d="m300 143 54-17"
+        stroke="#753C50"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </>
+  );
+}
+
 export function HeroArt({ locale }: { locale: Locale }) {
   const ar = locale === "ar";
   return (
@@ -28,23 +52,9 @@ export function HeroArt({ locale }: { locale: Locale }) {
           strokeDasharray="3 7"
         />
         <circle cx="74" cy="342" r="4" fill="#753C50" />
-        <path
-          d="m104 166 331-76-183 223-30-89-118-58Z"
-          fill="#E4DCD6"
-          transform="translate(1 9)"
-          opacity=".45"
-        />
-        <path d="m104 166 331-76-213 134-118-58Z" fill="#FFFFFF" />
-        <path d="m222 224 213-134-183 223-30-89Z" fill="#E9E4DD" />
-        <path d="m222 224 213-134-196 159-17 49v-74Z" fill="#B5A79F" />
-        <path d="m239 249 13 64-30-15 17-49Z" fill="#CFC2B9" />
-        <path d="m104 166 331-76-183 223" stroke="#D6CFC5" strokeWidth=".8" />
-        <path
-          d="m300 143 54-17"
-          stroke="#753C50"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
+        <g className="hero-paper-plane">
+          <PaperPlane />
+        </g>
         <path d="M441 343v22m-11-11h22" stroke="#B7ACA1" />
       </svg>
       <div className="art-bottom">
