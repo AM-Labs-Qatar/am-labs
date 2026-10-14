@@ -1860,17 +1860,17 @@ legend {
   }
   /* Reserve an outer flight lane without changing the static layout. */
   .studio.is-live .client-cell {
-    width: min(260px, calc((100vw - 152px) / 2));
-    padding: 20px 12px;
+    width: min(260px, calc((100vw - 168px) / 2));
+    padding: 20px 8px;
   }
   .studio.is-live .client-meta strong {
-    font-size: 18px;
+    font-size: 16px;
   }
   .studio.is-live .client-frame {
     height: 96px;
   }
   .studio.is-live .studio-corridor li {
-    width: min(560px, calc(100vw - 128px));
+    width: min(560px, calc(100vw - 144px));
     padding: 28px 20px;
   }
 }
@@ -2730,10 +2730,6 @@ legend {
   height: 100%;
   overflow: visible;
 }
-.flight-guide {
-  stroke: var(--accent);
-  opacity: 0.12;
-}
 .flight-trail {
   stroke: var(--accent);
   opacity: 0.55;
@@ -2744,5 +2740,20 @@ legend {
   }
   .studio.is-live.has-flight .hero-art .hero-paper-plane {
     visibility: visible;
+  }
+}
+
+@media (max-width: 899px) {
+  .hero-art .paper-composition {
+    top: 28px;
+    left: 0;
+    width: 100%;
+    height: calc(100% - 104px);
+  }
+  .art-bottom {
+    align-items: center;
+  }
+  .art-stamp {
+    flex-shrink: 0;
   }
 }

@@ -16,12 +16,21 @@ type Curve = [Point, Point, Point, Point];
 export function flightLayout(width: number, room: number) {
   const narrow = width < 900;
   return {
-    edge: narrow ? 28 : Math.max(40, (width - 1200) / 2 - 20),
+    edge: narrow
+      ? 30
+      : Math.max(
+          80,
+          (width -
+            Math.min(width * 0.26, 340) * 2 -
+            Math.min(280, width * 0.24)) /
+            2 -
+            76,
+        ),
     top: narrow ? 78 : 108,
     bottom: room - (narrow ? 48 : 64),
-    contentInset: narrow ? 64 : 96,
+    contentInset: narrow ? 72 : 96,
     contentHeight: Math.max(160, room - (narrow ? 260 : 340)),
-    planeWidth: narrow ? 36 : 64,
+    planeWidth: narrow ? 48 : 104,
   };
 }
 
@@ -32,12 +41,16 @@ export function PaperFlight() {
       <svg className="flight-canvas" fill="none">
         <defs>
           <mask id={mask} maskUnits="userSpaceOnUse">
-            <path
-              className="flight-reveal"
-              fill="none"
-              stroke="white"
-              strokeWidth="5"
-            />
+            {[0.18, 0.5, 1].map((opacity) => (
+              <path
+                key={opacity}
+                className="flight-reveal"
+                fill="none"
+                stroke="white"
+                strokeWidth="5"
+                opacity={opacity}
+              />
+            ))}
           </mask>
         </defs>
         <g
@@ -46,7 +59,6 @@ export function PaperFlight() {
           strokeWidth="1.5"
           strokeDasharray="1 9"
         >
-          <path className="flight-guide" />
           <path className="flight-trail" mask={`url(#${mask})`} />
         </g>
         <g className="flight-aircraft">
@@ -94,9 +106,10 @@ export function createPaperFlight(scene: HTMLElement) {
   const canvas = layer.querySelector<SVGSVGElement>("svg")!;
   const aircraft = layer.querySelector<SVGGElement>(".flight-aircraft")!;
   const route = layer.querySelector<SVGGElement>(".flight-route")!;
-  const guide = route.querySelector<SVGPathElement>(".flight-guide")!;
   const trail = route.querySelector<SVGPathElement>(".flight-trail")!;
-  const reveal = layer.querySelector<SVGPathElement>(".flight-reveal")!;
+  const reveals = Array.from(
+    layer.querySelectorAll<SVGPathElement>(".flight-reveal"),
+  );
   const mask = layer.querySelector<SVGMaskElement>("mask")!;
   const illustration =
     scene.querySelector<SVGSVGElement>(".paper-composition")!;
@@ -111,6 +124,8 @@ export function createPaperFlight(scene: HTMLElement) {
   let landingDistance = 1;
   let landing: Point = { x: 0, y: 0 };
   let height = 1;
+  let tailLength = 240;
+  let tailGap = 12;
 
   return {
     measure(
@@ -139,7 +154,29 @@ export function createPaperFlight(scene: HTMLElement) {
       initialScale = Math.hypot(matrix.a, matrix.b);
       const layout = flightLayout(width, room);
       smallScale = layout.planeWidth / 331;
-      const { edge, top, bottom } = layout;
+      const { edge } = layout;
+      const cards = Array.from(
+        scene.querySelectorAll<HTMLElement>(".client-cell"),
+      );
+      const cardHeight = Math.max(...cards.map((card) => card.offsetHeight));
+      const rows = narrow ? Math.ceil(cards.length / 2) : 1;
+      const gridHeight = rows * cardHeight + (rows - 1) * 24;
+      const panelHeight = Math.max(...Array.from(
+        scene.querySelectorAll<HTMLElement>(".studio-corridor li"),
+        panel => panel.offsetHeight,
+      ));
+      const fittedHeight = Math.min(layout.contentHeight, Math.max(gridHeight, panelHeight));
+      const clearance = narrow ? 44 : 78;
+      const top = Math.max(
+        narrow ? 84 : 132,
+        (room - fittedHeight) / 2 - clearance,
+      );
+      const bottom = Math.min(
+        room - (narrow ? 38 : 68),
+        (room + fittedHeight) / 2 + clearance,
+      );
+      tailLength = narrow ? 180 : 300;
+      tailGap = layout.planeWidth * 0.4;
       const right = width - edge;
       const radius = narrow ? 44 : 88;
       const bend = radius * 0.55228475;
@@ -224,9 +261,7 @@ export function createPaperFlight(scene: HTMLElement) {
           .join(" ");
       const path = pathData(samples);
       trail.setAttribute("d", path);
-      reveal.setAttribute("d", path);
-      // Never leave the diagonal takeoff guide across later cards.
-      guide.setAttribute("d", pathData(samples.slice(48)));
+      for (const reveal of reveals) reveal.setAttribute("d", path);
       canvas.setAttribute("viewBox", `0 0 ${width} ${room}`);
       mask.setAttribute("x", "0");
       mask.setAttribute("y", "0");
@@ -284,19 +319,22 @@ export function createPaperFlight(scene: HTMLElement) {
         "transform",
         `translate(${x} ${y}) rotate(${angle}) scale(${scale}) translate(-269.5 -201.5)`,
       );
-      const erased = Math.min(
-        length,
-        takeoffLength * smooth((p - 0.12) / 0.14),
-      );
-      reveal.setAttribute(
-        "stroke-dasharray",
-        `${Math.max(0.001, length - erased)} ${total + 1}`,
-      );
-      reveal.setAttribute("stroke-dashoffset", String(-erased));
+      // A short, fading wake follows the aircraft everywhere. No persistent
+      // guide or completed lap remains behind the content.
+      const end = Math.max(0, length - tailGap);
+      const segment = tailLength / reveals.length;
+      reveals.forEach((reveal, index) => {
+        const stop = Math.max(0, end - segment * (reveals.length - 1 - index));
+        const start = Math.max(0, stop - segment);
+        reveal.setAttribute(
+          "stroke-dasharray",
+          `${Math.max(0.001, stop - start)} ${total + 1}`,
+        );
+        reveal.setAttribute("stroke-dashoffset", String(-start));
+      });
       // Once the pin releases, the route leaves with its cards rather than
       // remaining fixed where the outgoing card and incoming heading pass.
       route.setAttribute("transform", `translate(0 ${-beyond})`);
-      guide.style.opacity = String(0.12 * smooth((p - 0.3) / 0.08));
       route.style.opacity = String(smooth(p / 0.1) * (1 - dock));
       layer.style.visibility =
         y < -90 || y > height + 180 ? "hidden" : "visible";
