@@ -5,7 +5,7 @@ import { copy, pathFor, type Locale } from "@/content/site";
 import { projects } from "@/content/projects";
 import { HeroArt } from "./illustrations";
 import { Icon } from "./icons";
-import { createPaperFlight, PaperFlight } from "./paper-flight";
+import { createPaperFlight, flightLayout, PaperFlight } from "./paper-flight";
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 // "A clear path" (progress 0.6 to 1: steps fade in, card 1 flies in, then
@@ -73,6 +73,7 @@ export function HomeStudio({ locale }: { locale: Locale }) {
     let rtl = -1;
     let cardW = 0;
     let cardH = 0;
+    let panelHeight = 0;
     // The scene follows a smoothed copy of the scroll progress. Raw scrollY on
     // phones arrives in uneven steps (touch momentum, coalesced events), so
     // driving transforms from it directly reads as jitter, worst on fast flicks.
@@ -128,7 +129,8 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       travel = Math.max(1, scene.offsetHeight - room);
       rtl = getComputedStyle(scene).direction === "rtl" ? 1 : -1;
       cardW = cards[0]?.offsetWidth ?? 0;
-      cardH = cards[0]?.offsetHeight ?? 0;
+      cardH = Math.max(0, ...cards.map((card) => card.offsetHeight));
+      panelHeight = Math.max(0, ...panels.map((panel) => panel.offsetHeight));
       // Measure the original drawing without the camera transforms. Restore
       // them synchronously so a resize never flashes the untransformed scene.
       const cameraTransform = space.style.transform;
@@ -170,6 +172,7 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       const progress = pace(raw);
       flight.render(raw, progress);
       const narrow = !wide.matches;
+      const layout = flightLayout(width, room);
       const pass = span(progress, 0.04, 0.32);
       const arrive = span(progress, 0.3, 0.5);
 
@@ -194,10 +197,10 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       const fit = narrow
         ? Math.min(
             1,
-            (room - 72) / (rows * cardH + (rows - 1) * gap),
-            (width - 24) / (2 * cardW + gap),
+            layout.contentHeight / (rows * cardH + (rows - 1) * gap),
+            (width - layout.contentInset * 2) / (2 * cardW + gap),
           )
-        : 1;
+        : Math.min(1, layout.contentHeight / Math.max(1, cardH));
       const spread = narrow ? (cardW + gap) * fit : Math.min(width * 0.26, 340);
       const rise = narrow ? (cardH + gap) * fit : 0;
       cards.forEach((card, index) => {
@@ -222,9 +225,13 @@ export function HomeStudio({ locale }: { locale: Locale }) {
       const last = Math.max(0, panels.length - 1);
       const step = 0.34 / Math.max(1, last);
       const focus = Math.min(last, Math.max(-0.42, (progress - 0.66) / step));
+      const panelFit = Math.min(
+        1,
+        layout.contentHeight / Math.max(1, panelHeight),
+      );
       panels.forEach((panel, index) => {
         const distance = index - focus;
-        panel.style.transform = `translate(-50%, -50%) translate3d(0, ${distance * -110}px, ${distance * -360}px)`;
+        panel.style.transform = `translate(-50%, -50%) translate3d(0, ${distance * -110}px, ${distance * -360}px) scale(${panelFit})`;
         panel.style.opacity =
           distance < -0.15 || distance > 0.42
             ? "0"

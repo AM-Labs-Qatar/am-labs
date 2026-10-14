@@ -1858,15 +1858,20 @@ legend {
     margin: 0;
     aspect-ratio: auto;
   }
+  /* Reserve an outer flight lane without changing the static layout. */
   .studio.is-live .client-cell {
-    width: min(260px, 42vw);
+    width: min(260px, calc((100vw - 152px) / 2));
+    padding: 20px 12px;
+  }
+  .studio.is-live .client-meta strong {
+    font-size: 18px;
   }
   .studio.is-live .client-frame {
     height: 96px;
   }
   .studio.is-live .studio-corridor li {
-    width: min(560px, calc(100vw - 48px));
-    padding: 28px 24px;
+    width: min(560px, calc(100vw - 128px));
+    padding: 28px 20px;
   }
 }
 .not-found .error-ar {
