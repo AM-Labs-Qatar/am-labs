@@ -2758,13 +2758,20 @@ legend {
   }
 }
 
-/* Keep the fading wake legible on small, high-density screens. */
+/* Direct dotted paths keep mobile rendering independent of SVG masks. */
+.flight-mobile-tail {
+  display: none;
+  stroke: var(--accent);
+}
 @media (max-width: 899px) {
   .flight-route {
     stroke-width: 1.8;
     stroke-dasharray: 1.5 7;
   }
   .flight-trail {
-    opacity: 0.9;
+    display: none;
+  }
+  .flight-mobile-tail {
+    display: inline;
   }
 }

@@ -60,6 +60,15 @@ export function PaperFlight() {
           strokeDasharray="1 9"
         >
           <path className="flight-trail" mask={`url(#${mask})`} />
+          <g className="flight-mobile-tail">
+            {[0.25, 0.6, 1].map((opacity) => (
+              <path
+                key={opacity}
+                className="flight-tail-segment"
+                opacity={opacity}
+              />
+            ))}
+          </g>
         </g>
         <g className="flight-aircraft">
           <PaperPlane />
@@ -101,6 +110,42 @@ function sampleCurves(curves: Curve[]): Sample[] {
   return samples;
 }
 
+// Draw only the visible wake on mobile. Direct paths avoid SVG mask repaint
+// failures in mobile browsers while preserving the desktop renderer.
+function routeSlice(samples: Sample[], start: number, stop: number) {
+  if (stop - start < 0.5) return "";
+  const at = (distance: number) => {
+    let low = 0;
+    let high = samples.length - 1;
+    while (low < high) {
+      const middle = Math.floor((low + high) / 2);
+      if (samples[middle].length < distance) low = middle + 1;
+      else high = middle;
+    }
+    const next = samples[low];
+    const previous = samples[Math.max(0, low - 1)];
+    const mix = clamp(
+      (distance - previous.length) /
+        Math.max(0.001, next.length - previous.length),
+    );
+    return {
+      point: {
+        x: previous.x + (next.x - previous.x) * mix,
+        y: previous.y + (next.y - previous.y) * mix,
+      },
+      index: low,
+    };
+  };
+  const first = at(start);
+  const last = at(stop);
+  return [first.point, ...samples.slice(first.index, last.index), last.point]
+    .map(
+      (point, index) =>
+        `${index ? "L" : "M"}${point.x.toFixed(2)} ${point.y.toFixed(2)}`,
+    )
+    .join(" ");
+}
+
 export function createPaperFlight(scene: HTMLElement) {
   const layer = scene.querySelector<HTMLElement>(".studio-flight")!;
   const canvas = layer.querySelector<SVGSVGElement>("svg")!;
@@ -111,6 +156,10 @@ export function createPaperFlight(scene: HTMLElement) {
     layer.querySelectorAll<SVGPathElement>(".flight-reveal"),
   );
   const mask = layer.querySelector<SVGMaskElement>("mask")!;
+  const mobileSegments = Array.from(
+    layer.querySelectorAll<SVGPathElement>(".flight-tail-segment"),
+  );
+  let mobile = false;
   const illustration =
     scene.querySelector<SVGSVGElement>(".paper-composition")!;
   const pin = scene.querySelector<HTMLElement>(".studio-pin")!;
@@ -141,6 +190,7 @@ export function createPaperFlight(scene: HTMLElement) {
       height = room;
       travel = distance;
       const narrow = width < 900;
+      mobile = narrow;
       const rtl = getComputedStyle(scene).direction === "rtl";
       const x = (value: number) => (rtl ? width - value : value);
       const start = {
@@ -161,11 +211,16 @@ export function createPaperFlight(scene: HTMLElement) {
       const cardHeight = Math.max(...cards.map((card) => card.offsetHeight));
       const rows = narrow ? Math.ceil(cards.length / 2) : 1;
       const gridHeight = rows * cardHeight + (rows - 1) * 24;
-      const panelHeight = Math.max(...Array.from(
-        scene.querySelectorAll<HTMLElement>(".studio-corridor li"),
-        panel => panel.offsetHeight,
-      ));
-      const fittedHeight = Math.min(layout.contentHeight, Math.max(gridHeight, panelHeight));
+      const panelHeight = Math.max(
+        ...Array.from(
+          scene.querySelectorAll<HTMLElement>(".studio-corridor li"),
+          (panel) => panel.offsetHeight,
+        ),
+      );
+      const fittedHeight = Math.min(
+        layout.contentHeight,
+        Math.max(gridHeight, panelHeight),
+      );
       const clearance = narrow ? 44 : 78;
       const top = Math.max(
         narrow ? 84 : 132,
@@ -326,6 +381,13 @@ export function createPaperFlight(scene: HTMLElement) {
       reveals.forEach((reveal, index) => {
         const stop = Math.max(0, end - segment * (reveals.length - 1 - index));
         const start = Math.max(0, stop - segment);
+        if (mobile) {
+          mobileSegments[index].setAttribute(
+            "d",
+            routeSlice(samples, start, stop),
+          );
+          return;
+        }
         reveal.setAttribute(
           "stroke-dasharray",
           `${Math.max(0.001, stop - start)} ${total + 1}`,
