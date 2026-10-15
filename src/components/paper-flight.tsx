@@ -175,7 +175,7 @@ export function createPaperFlight(scene: HTMLElement) {
         room - (narrow ? 38 : 68),
         (room + fittedHeight) / 2 + clearance,
       );
-      tailLength = narrow ? 180 : 300;
+      tailLength = narrow ? 240 : 300;
       tailGap = layout.planeWidth * 0.4;
       const right = width - edge;
       const radius = narrow ? 44 : 88;
