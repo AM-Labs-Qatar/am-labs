@@ -629,7 +629,9 @@ main:focus {
 }
 
 .art-top-label {
-  font-size: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
   color: var(--muted);
 }
 .hero-art > .art-top-label {
@@ -2287,7 +2289,7 @@ legend {
     top: -5%;
   }
   .art-top-label {
-    font-size: 9px;
+    font-size: 12px;
   }
   .hero-art > .art-top-label {
     display: block;
