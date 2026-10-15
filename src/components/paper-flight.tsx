@@ -8,6 +8,10 @@ const smooth = (value: number) => {
   const t = clamp(value);
   return t * t * (3 - 2 * t);
 };
+const mobileFade = Array.from({ length: 24 }, (_, index) =>
+  smooth((index + 0.5) / 24),
+);
+
 type Point = { x: number; y: number };
 type Sample = Point & { length: number; angle: number };
 type Curve = [Point, Point, Point, Point];
@@ -61,7 +65,7 @@ export function PaperFlight() {
         >
           <path className="flight-trail" mask={`url(#${mask})`} />
           <g className="flight-mobile-tail">
-            {[0.25, 0.6, 1].map((opacity) => (
+            {mobileFade.map((opacity) => (
               <path
                 key={opacity}
                 className="flight-tail-segment"
@@ -377,15 +381,18 @@ export function createPaperFlight(scene: HTMLElement) {
       // A short, fading wake follows the aircraft everywhere. No persistent
       // guide or completed lap remains behind the content.
       const end = Math.max(0, length - tailGap);
-      const segment = tailLength / reveals.length;
-      reveals.forEach((reveal, index) => {
-        const stop = Math.max(0, end - segment * (reveals.length - 1 - index));
+      const targets = mobile ? mobileSegments : reveals;
+      const segment = tailLength / targets.length;
+      targets.forEach((reveal, index) => {
+        const stop = Math.max(0, end - segment * (targets.length - 1 - index));
         const start = Math.max(0, stop - segment);
         if (mobile) {
-          mobileSegments[index].setAttribute(
+          reveal.setAttribute(
             "d",
             routeSlice(samples, start, stop),
           );
+          // Preserve dot spacing across the short fade segments.
+          reveal.setAttribute("stroke-dashoffset", String(start % 8.5));
           return;
         }
         reveal.setAttribute(
