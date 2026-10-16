@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 
 export function CopyEmail({ email }: { email: string }) {
   const [message, setMessage] = useState("Copy email");
   return (
-    <button
+    <Button
       type="button"
-      className="admin-quiet"
+      variant="outline"
+      size="sm"
       onClick={() => {
         void navigator.clipboard.writeText(email).then(
           () => setMessage("Copied"),
@@ -16,6 +18,6 @@ export function CopyEmail({ email }: { email: string }) {
       }}
     >
       {message}
-    </button>
+    </Button>
   );
 }

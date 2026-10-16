@@ -6,8 +6,14 @@ import {
   savePaymentAction,
   saveProjectAction,
 } from "@/app/admin/actions";
+import { AdminSelect } from "@/components/admin/admin-select";
 import { AdminForm } from "@/components/admin/form";
 import { Desk } from "@/components/admin/desk";
+import { ManageSheet } from "@/components/admin/manage-sheet";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { adminHref } from "@/server/admin/format";
 import { loadDesk, searchFrom } from "@/server/admin/load";
 import { getNote, getPayment, getProject } from "@/server/admin/repository";
 
@@ -36,11 +42,19 @@ export default async function Page({
   const clientId = params.get("client") ?? desk.selected?.id ?? "";
   const id = params.get("id") ?? "";
   const client = kind === "client" && mode !== "new" ? desk.selected : clientId ? desk.selected : null;
+  const backHref = adminHref({
+    q: desk.query.q || undefined,
+    paid: desk.query.paidStatus || undefined,
+    page: desk.query.page > 1 ? String(desk.query.page) : undefined,
+    client: client?.id,
+    tab: desk.tab !== "overview" ? desk.tab : undefined,
+  });
   if (kind !== "client" && !client) {
     return (
       <Desk {...desk} pane="client">
-        <h1>Choose a client first</h1>
-        <p>Open a client, then add a {kind}.</p>
+        <ManageSheet title="Choose a client first" description={`Open a client, then add a ${kind}.`} backHref="/admin/">
+          <p>Open a client, then add a {kind}.</p>
+        </ManageSheet>
       </Desk>
     );
   }
@@ -59,9 +73,10 @@ export default async function Page({
         ? `Edit ${kind}`
         : `New ${kind}`;
 
+  const heading = title[0].toUpperCase() + title.slice(1);
   return (
     <Desk {...desk} pane="client" selected={client ?? desk.selected}>
-      <h1>{title[0].toUpperCase() + title.slice(1)}</h1>
+      <ManageSheet title={heading} description={heading} backHref={backHref}>
       {mode === "delete" ? (
         <AdminForm action={deleteRecordAction} submitLabel={`Delete ${kind}`} pendingLabel="Deleting" danger>
           <input type="hidden" name="csrf" value={desk.session.csrf} />
@@ -139,10 +154,10 @@ export default async function Page({
             ]}
           />
           <Field label="Due date" name="dueDate" type="date" defaultValue={payment?.dueDate ?? ""} />
-          <label className="admin-field" htmlFor="note">
-            <span>Note</span>
-            <textarea id="note" name="note" rows={4} defaultValue={payment?.note ?? ""} />
-          </label>
+          <div className="grid gap-2">
+            <Label htmlFor="note">Note</Label>
+            <Textarea id="note" name="note" rows={4} defaultValue={payment?.note ?? ""} />
+          </div>
         </AdminForm>
       ) : null}
       {mode !== "delete" && kind === "note" ? (
@@ -150,12 +165,13 @@ export default async function Page({
           <input type="hidden" name="csrf" value={desk.session.csrf} />
           <input type="hidden" name="clientId" value={clientId} />
           {note ? <input type="hidden" name="id" value={note.id} /> : null}
-          <label className="admin-field" htmlFor="body">
-            <span>Note</span>
-            <textarea id="body" name="body" rows={6} required defaultValue={note?.body ?? ""} />
-          </label>
+          <div className="grid gap-2">
+            <Label htmlFor="body">Note</Label>
+            <Textarea id="body" name="body" rows={6} required defaultValue={note?.body ?? ""} />
+          </div>
         </AdminForm>
       ) : null}
+      </ManageSheet>
     </Desk>
   );
 }
@@ -176,10 +192,10 @@ function Field({
   inputMode?: "decimal" | "email" | "tel" | "url";
 }) {
   return (
-    <label className="admin-field" htmlFor={name}>
-      <span>{label}</span>
-      <input id={name} name={name} type={type} defaultValue={defaultValue} required={required} inputMode={inputMode} />
-    </label>
+    <div className="grid gap-2">
+      <Label htmlFor={name}>{label}</Label>
+      <Input id={name} name={name} type={type} defaultValue={defaultValue} required={required} inputMode={inputMode} />
+    </div>
   );
 }
 
@@ -194,16 +210,5 @@ function Select({
   defaultValue: string;
   options: [string, string][];
 }) {
-  return (
-    <label className="admin-field" htmlFor={name}>
-      <span>{label}</span>
-      <select id={name} name={name} defaultValue={defaultValue}>
-        {options.map(([value, text]) => (
-          <option key={value} value={value}>
-            {text}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
+  return <AdminSelect label={label} name={name} defaultValue={defaultValue} options={options} />;
 }
