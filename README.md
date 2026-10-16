@@ -27,7 +27,11 @@ pnpm preview
 2. Import that repository into Vercel. Choose the Next.js preset and Node.js 22 or newer. Build with `pnpm build`.
 3. Add `amlabs.com` as a custom domain and follow Vercel’s DNS instructions.
 
-The default domain is **https://amlabs.com**; override it with `NEXT_PUBLIC_SITE_URL` (see `.env.example`). All contact goes through a WhatsApp link (`site.whatsapp` in `src/content/site.ts`); the number itself is not displayed on the site. Rebuild after changes. No database or third-party form service is needed. Page views are recorded with Vercel Web Analytics. This project has not been published.
+The default domain is **https://amlabs.com**; override it with `NEXT_PUBLIC_SITE_URL` (see `.env.example`). All contact goes through a WhatsApp link (`site.whatsapp` in `src/content/site.ts`); the number itself is not displayed on the site. Rebuild after changes. The public pages do not need a database or a third-party form service. Page views are recorded with Vercel Web Analytics. This project has not been published.
+
+## Admin desk
+
+`/admin/` is a password-gated desk for client records. It uses Turso and is not part of the public site. Setup, the migration, and the agent API are in [docs/admin-api.md](docs/admin-api.md).
 
 ## Edit content
 
