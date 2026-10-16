@@ -41,12 +41,14 @@ export function AdminForm({
   submitLabel,
   pendingLabel = "Saving",
   danger = false,
+  returnTo,
   children,
 }: {
   action: (state: FormState, form: FormData) => Promise<FormState>;
   submitLabel: string;
   pendingLabel?: string;
   danger?: boolean;
+  returnTo?: string;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -65,6 +67,7 @@ export function AdminForm({
   const fieldErrors = Object.entries(state.fields);
   return (
     <form action={formAction} className="admin-form">
+      {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
       {children}
       {state.error || fieldErrors.length > 0 ? (
         <div role="alert" className="rounded-md bg-accent px-3 py-2 text-sm">

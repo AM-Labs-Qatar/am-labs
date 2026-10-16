@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { adminHref } from "@/server/admin/format";
+import { adminPath } from "@/server/admin/format";
 import { csrfOk, loginCsrfOk, requirePageSession, secureCookie } from "@/server/admin/guard";
 import type { ClientInput, FormState, PaymentInput, ProjectInput } from "@/server/admin/model";
 import { emptyForm } from "@/server/admin/model";
@@ -60,8 +60,12 @@ async function signedIn(form: FormData) {
   return session;
 }
 
-function destination(clientId: string, tab?: string): FormState {
-  return { error: "", fields: {}, next: adminHref({ client: clientId, tab }) };
+function deskPath(form: FormData) {
+  return form.get("returnTo") === "clients" ? "/admin/clients/" : "/admin/";
+}
+
+function destination(form: FormData, clientId: string, tab?: string): FormState {
+  return { error: "", fields: {}, next: adminPath(deskPath(form), { client: clientId || undefined, tab }) };
 }
 
 export type PaidResult = { ok: true } | { ok: false; notice: "expired" | "missing" | "amount" | "save" };
@@ -122,7 +126,8 @@ export async function saveClientAction(_state: FormState, form: FormData): Promi
     const saved = id ? await updateClient(id, parsed.value as ClientInput) : await createClient(parsed.value as ClientInput);
     if (!saved) return failed("That client was not found.");
     revalidatePath("/admin");
-    return destination(saved.id);
+    if (id) return { error: "", fields: {}, next: adminPath("/admin/clients/", { client: saved.id }) };
+    return destination(form, saved.id);
   } catch (error) {
     rethrowRedirect(error);
     console.error(error instanceof Error ? error.message : "Could not save the client.");
@@ -145,7 +150,7 @@ export async function saveProjectAction(_state: FormState, form: FormData): Prom
       : await createProject(clientId, parsed.value as ProjectInput);
     if (!saved) return failed("That record was not found.");
     revalidatePath("/admin");
-    return destination(clientId, "projects");
+    return destination(form, clientId, "projects");
   } catch (error) {
     rethrowRedirect(error);
     console.error(error instanceof Error ? error.message : "Could not save the project.");
@@ -168,7 +173,7 @@ export async function savePaymentAction(_state: FormState, form: FormData): Prom
       : await createPayment(clientId, parsed.value as PaymentInput);
     if (!saved) return failed("That record was not found.");
     revalidatePath("/admin");
-    return destination(clientId, "payments");
+    return destination(form, clientId, "payments");
   } catch (error) {
     rethrowRedirect(error);
     console.error(error instanceof Error ? error.message : "Could not save the payment.");
@@ -187,7 +192,7 @@ export async function saveNoteAction(_state: FormState, form: FormData): Promise
     const saved = id ? await updateNote(clientId, id, parsed.value.body) : await createNote(clientId, parsed.value.body);
     if (!saved) return failed("That record was not found.");
     revalidatePath("/admin");
-    return destination(clientId, "notes");
+    return destination(form, clientId, "notes");
   } catch (error) {
     rethrowRedirect(error);
     console.error(error instanceof Error ? error.message : "Could not save the note.");
@@ -214,8 +219,8 @@ export async function deleteRecordAction(_state: FormState, form: FormData): Pro
               : false;
     if (!removed) return failed("That record was not found.");
     revalidatePath("/admin");
-    if (kind === "client") return { error: "", fields: {}, next: "/admin/" };
-    return destination(clientId, kind === "project" ? "projects" : kind === "payment" ? "payments" : "notes");
+    if (kind === "client") return { error: "", fields: {}, next: "/admin/clients/" };
+    return destination(form, clientId, kind === "project" ? "projects" : kind === "payment" ? "payments" : "notes");
   } catch (error) {
     rethrowRedirect(error);
     console.error(error instanceof Error ? error.message : "Could not delete the record.");
@@ -245,6 +250,6 @@ export async function markPaidAction(form: FormData): Promise<PaidResult> {
 export async function markPaidFormAction(form: FormData): Promise<void> {
   const clientId = String(form.get("clientId") ?? "");
   const result = await markPaidAction(form);
-  if (!result.ok) redirect(adminHref({ client: clientId, notice: result.notice }));
-  redirect(adminHref({ client: clientId, tab: "overview" }));
+  if (!result.ok) redirect(adminPath(deskPath(form), { client: clientId, notice: result.notice }));
+  redirect(adminPath(deskPath(form), { client: clientId, tab: "overview" }));
 }
