@@ -1,8 +1,9 @@
-import { markPaidFormAction } from "@/app/admin/actions";
+import { markPaidFormAction, saveClientAction } from "@/app/admin/actions";
 import { AccountMenu } from "@/components/admin/account-menu";
+import { AdminSelect } from "@/components/admin/admin-select";
 import { ClientSearch } from "@/components/admin/client-search";
 import { ClientSheet } from "@/components/admin/client-sheet";
-import { CopyEmail } from "@/components/admin/copy-email";
+import { AdminForm } from "@/components/admin/form";
 import { NoticeToast } from "@/components/admin/notice-toast";
 import { PaidFilter } from "@/components/admin/paid-filter";
 import { PaymentsChart } from "@/components/admin/payments-chart";
@@ -14,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Sidebar,
   SidebarContent,
@@ -31,7 +33,7 @@ import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { LayoutDashboard, Users } from "lucide-react";
 import Link from "next/link";
-import { adminPath, formatMoney, formatWhen, whatsappHref } from "@/server/admin/format";
+import { adminPath, formatMoney, formatWhen } from "@/server/admin/format";
 import type { Client, ClientStats, Note, Payment, Project } from "@/server/admin/model";
 import { greeting, type PeriodChange } from "@/server/admin/overview";
 import type { ProjectLink, StudioOverview } from "@/server/admin/repository";
@@ -409,7 +411,7 @@ export function Desk({
                         <RowMenu
                           name={client.name}
                           openHref={here({ client: client.id, tab })}
-                          editHref={manageHref(path, { mode: "edit", kind: "client", client: client.id, id: client.id })}
+                          editHref={here({ client: client.id })}
                           deleteHref={manageHref(path, { mode: "delete", kind: "client", client: client.id, id: client.id })}
                         />
                       </div>
@@ -452,7 +454,7 @@ export function Desk({
                             <RowMenu
                               name={client.name}
                               openHref={here({ client: client.id, tab })}
-                              editHref={manageHref(path, { mode: "edit", kind: "client", client: client.id, id: client.id })}
+                              editHref={here({ client: client.id })}
                               deleteHref={manageHref(path, { mode: "delete", kind: "client", client: client.id, id: client.id })}
                             />
                           </TableCell>
@@ -557,15 +559,31 @@ function ClientDetail({
       <SheetHeader className="h-14 flex-row items-center gap-3 border-b px-4 py-0 pe-14">
         <SheetTitle className="min-w-0 flex-1 truncate text-base">{selected.name}</SheetTitle>
         <StatusBadge status={selected.paidStatus} />
-        <Button variant="outline" size="sm" asChild>
-          <a href={manageHref(path, { mode: "edit", kind: "client", client: selected.id, id: selected.id })}>Edit</a>
-        </Button>
       </SheetHeader>
       <SheetDescription className="sr-only">Contact, projects, payments, and notes for {selected.name}.</SheetDescription>
       <div className="grid gap-4 p-4">
         <SectionTabs tab={tab} links={tabLinks} />
         {tab === "overview" ? (
-          <section aria-label="Overview" className="grid gap-4 sm:grid-cols-2">
+          <section aria-label="Overview" className="grid gap-4">
+            <AdminForm action={saveClientAction} submitLabel="Save client">
+              <input type="hidden" name="csrf" value={session.csrf} />
+              <input type="hidden" name="id" value={selected.id} />
+              <ClientField label="Name" name="name" defaultValue={selected.name} required />
+              <ClientField label="Contact name" name="contactName" defaultValue={selected.contactName} />
+              <ClientField label="Email" name="email" type="email" defaultValue={selected.email} />
+              <ClientField label="Phone or WhatsApp" name="phone" type="tel" defaultValue={selected.phone} />
+              <AdminSelect
+                label="Paid status"
+                name="paidStatus"
+                defaultValue={selected.paidStatus}
+                options={[
+                  ["unpaid", "Unpaid"],
+                  ["paid", "Paid"],
+                  ["overdue", "Overdue"],
+                ]}
+              />
+            </AdminForm>
+            <div className="grid gap-4 sm:grid-cols-2">
             <Card className="gap-2 py-4 shadow-none">
               <CardHeader className="px-4">
                 <CardTitle className="text-sm font-medium text-muted-foreground">Total paid</CardTitle>
@@ -582,6 +600,29 @@ function ClientDetail({
                 <MoneyLines rows={stats.outstanding} empty="Nothing outstanding" />
               </CardContent>
             </Card>
+            </div>
+            {selected.paidStatus === "paid" ? (
+              <p>This client is marked paid.</p>
+            ) : (
+              <form action={markPaidFormAction} className="grid gap-2">
+                <input type="hidden" name="csrf" value={session.csrf} />
+                <input type="hidden" name="clientId" value={selected.id} />
+                {path === "/admin/clients/" ? <input type="hidden" name="returnTo" value="clients" /> : null}
+                <label className="text-sm font-medium" htmlFor="amount-paid">
+                  Amount
+                </label>
+                <div className="flex items-center gap-2">
+                  <Input id="amount-paid" name="amount" inputMode="decimal" autoComplete="off" required aria-describedby="amount-paid-currency" />
+                  <span id="amount-paid-currency" className="text-sm text-muted-foreground">
+                    QAR
+                  </span>
+                </div>
+                <Button type="submit" className="w-fit">Mark paid</Button>
+              </form>
+            )}
+            <Button variant="outline" className="w-fit text-primary" asChild>
+              <a href={manageHref(path, { mode: "delete", kind: "client", client: selected.id, id: selected.id })}>Delete client</a>
+            </Button>
           </section>
         ) : null}
         {tab === "projects" ? (
@@ -674,56 +715,28 @@ function ClientDetail({
             </ul>
           </section>
         ) : null}
-        <section aria-label="Contact" className="grid gap-3 rounded-xl border p-4 text-sm">
-          <h2 className="text-sm">Contact</h2>
-          <p>{selected.contactName || "No contact name"}</p>
-          {selected.email ? (
-            <p className="flex flex-wrap items-center gap-2">
-              <a className="break-all text-primary" href={`mailto:${selected.email}`}>
-                {selected.email}
-              </a>
-              <CopyEmail email={selected.email} />
-            </p>
-          ) : (
-            <p className="text-muted-foreground">No email</p>
-          )}
-          {selected.phone ? (
-            <p>
-              {whatsappHref(selected.phone) ? (
-                <a className="text-primary" href={whatsappHref(selected.phone) ?? undefined} rel="noopener noreferrer">
-                  WhatsApp {selected.phone}
-                </a>
-              ) : (
-                selected.phone
-              )}
-            </p>
-          ) : (
-            <p className="text-muted-foreground">No phone</p>
-          )}
-          {selected.paidStatus === "paid" ? (
-            <p>This client is marked paid.</p>
-          ) : (
-            <form action={markPaidFormAction} className="grid gap-2">
-              <input type="hidden" name="csrf" value={session.csrf} />
-              <input type="hidden" name="clientId" value={selected.id} />
-              {path === "/admin/clients/" ? <input type="hidden" name="returnTo" value="clients" /> : null}
-              <label className="text-sm font-medium" htmlFor="amount-paid">
-                Amount
-              </label>
-              <div className="flex items-center gap-2">
-                <Input id="amount-paid" name="amount" inputMode="decimal" autoComplete="off" required aria-describedby="amount-paid-currency" />
-                <span id="amount-paid-currency" className="text-sm text-muted-foreground">
-                  QAR
-                </span>
-              </div>
-              <Button type="submit">Mark paid</Button>
-            </form>
-          )}
-          <Button variant="outline" className="w-fit text-primary" asChild>
-            <a href={manageHref(path, { mode: "delete", kind: "client", client: selected.id, id: selected.id })}>Delete client</a>
-          </Button>
-        </section>
       </div>
     </>
+  );
+}
+
+function ClientField({
+  label,
+  name,
+  defaultValue,
+  type = "text",
+  required = false,
+}: {
+  label: string;
+  name: string;
+  defaultValue: string;
+  type?: string;
+  required?: boolean;
+}) {
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={name}>{label}</Label>
+      <Input id={name} name={name} type={type} defaultValue={defaultValue} required={required} />
+    </div>
   );
 }

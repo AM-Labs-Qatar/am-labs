@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   deleteRecordAction,
   saveClientAction,
@@ -54,6 +54,11 @@ export default async function Page({
   const section = onClients ? "clients" : "dashboard";
   const returnTo = onClients ? "clients" : undefined;
   if (!modes.includes(mode as Mode) || !kinds.includes(kind as Kind)) notFound();
+  if (kind === "client" && mode === "edit") {
+    const clientId = one(raw.client) ?? one(raw.id);
+    if (!clientId) notFound();
+    redirect(`/admin/clients/?client=${encodeURIComponent(clientId)}`);
+  }
   const desk = await loadDesk(params);
   const clientId = params.get("client") ?? desk.selected?.id ?? "";
   const id = params.get("id") ?? "";
