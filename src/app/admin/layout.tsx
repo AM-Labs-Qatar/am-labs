@@ -3,7 +3,10 @@ import "@/app/globals.css";
 import "@/app/admin/admin.css";
 
 export const metadata: Metadata = {
-  title: "Admin | AM Labs",
+  title: {
+    default: "Clients · AM Labs Admin",
+    template: "%s · AM Labs Admin",
+  },
   robots: { index: false, follow: false },
 };
 

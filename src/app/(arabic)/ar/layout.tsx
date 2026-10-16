@@ -2,7 +2,15 @@ import "@/app/globals.css";
 import { Shell } from "@/components/site";
 import { site } from "@/content/site";
 import { Analytics } from "@vercel/analytics/next";
-import type { Viewport } from "next";
+import type { Metadata, Viewport } from "next";
+
+export const metadata: Metadata = {
+  title: {
+    default: "AM Labs",
+    template: "%s · AM Labs",
+  },
+};
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
