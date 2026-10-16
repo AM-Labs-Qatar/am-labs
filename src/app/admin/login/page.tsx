@@ -3,7 +3,10 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { headers } from "next/headers";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Sign in | AM Labs" };
+export const metadata = {
+  title: "Sign in",
+  robots: { index: false, follow: false },
+};
 
 export default async function Page() {
   const headerList = await headers();
