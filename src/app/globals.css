@@ -629,7 +629,9 @@ main:focus {
 }
 
 .art-top-label {
-  font-size: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
   color: var(--muted);
 }
 .hero-art > .art-top-label {
@@ -1858,15 +1860,20 @@ legend {
     margin: 0;
     aspect-ratio: auto;
   }
+  /* Reserve an outer flight lane without changing the static layout. */
   .studio.is-live .client-cell {
-    width: min(260px, 42vw);
+    width: min(260px, calc((100vw - 168px) / 2));
+    padding: 20px 8px;
+  }
+  .studio.is-live .client-meta strong {
+    font-size: 16px;
   }
   .studio.is-live .client-frame {
     height: 96px;
   }
   .studio.is-live .studio-corridor li {
-    width: min(560px, calc(100vw - 48px));
-    padding: 28px 24px;
+    width: min(560px, calc(100vw - 144px));
+    padding: 28px 20px;
   }
 }
 .not-found .error-ar {
@@ -2282,7 +2289,7 @@ legend {
     top: -5%;
   }
   .art-top-label {
-    font-size: 9px;
+    font-size: 12px;
   }
   .hero-art > .art-top-label {
     display: block;
@@ -2725,10 +2732,6 @@ legend {
   height: 100%;
   overflow: visible;
 }
-.flight-guide {
-  stroke: var(--accent);
-  opacity: 0.12;
-}
 .flight-trail {
   stroke: var(--accent);
   opacity: 0.55;
@@ -2739,5 +2742,38 @@ legend {
   }
   .studio.is-live.has-flight .hero-art .hero-paper-plane {
     visibility: visible;
+  }
+}
+
+@media (max-width: 899px) {
+  .hero-art .paper-composition {
+    top: 28px;
+    left: 0;
+    width: 100%;
+    height: calc(100% - 104px);
+  }
+  .art-bottom {
+    align-items: center;
+  }
+  .art-stamp {
+    flex-shrink: 0;
+  }
+}
+
+/* Direct dotted paths keep mobile rendering independent of SVG masks. */
+.flight-mobile-tail {
+  display: none;
+  stroke: var(--accent);
+}
+@media (max-width: 899px) {
+  .flight-route {
+    stroke-width: 1.8;
+    stroke-dasharray: 1.5 7;
+  }
+  .flight-trail {
+    display: none;
+  }
+  .flight-mobile-tail {
+    display: inline;
   }
 }
