@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
+
 const config: NextConfig = {
-  output: "export",
+  // pathFor and the canonical URLs already end in a slash. The server keeps that shape.
   trailingSlash: true,
   poweredByHeader: false,
-  images: { unoptimized: true },
   experimental: { globalNotFound: true },
 };
+
 export default config;

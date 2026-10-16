@@ -10,7 +10,7 @@
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "typecheck": "tsc --noEmit",
-    "preview": "node scripts/preview.mjs",
+    "preview": "next start --hostname 127.0.0.1",
     "check:launch": "node scripts/check-launch.mjs && node scripts/check-export.mjs"
   },
   "dependencies": {
