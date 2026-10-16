@@ -69,6 +69,11 @@ describe("admin data", () => {
     const after = await clientStats(client.id);
     expect(after.paid).toEqual([{ currency: "QAR", amount: 150000 }]);
     expect(after.lastPayment?.currency).toBe("QAR");
+    const recorded = await markClientPaid(client.id, { amount: 25000, currency: "QAR" });
+    expect(recorded?.paidStatus).toBe("paid");
+    const withReceipt = await clientStats(client.id);
+    expect(withReceipt.paid).toEqual([{ currency: "QAR", amount: 175000 }]);
+    expect(withReceipt.lastPayment?.amount).toBe(25000);
     expect(await deleteClient(client.id)).toBe(true);
     expect(await listProjects(client.id)).toEqual([]);
   });

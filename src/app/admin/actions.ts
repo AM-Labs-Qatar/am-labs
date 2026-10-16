@@ -32,7 +32,7 @@ import {
   signSession,
   sessionSecret,
 } from "@/server/admin/session";
-import { clientFromForm, noteFromForm, paymentFromForm, projectFromForm } from "@/server/admin/validate";
+import { clientFromForm, noteFromForm, paymentFromForm, projectFromForm, validatePayment } from "@/server/admin/validate";
 
 function failed(error: string, fields: FormState["fields"] = {}): FormState {
   return { error, fields };
@@ -228,8 +228,14 @@ export async function markPaidAction(form: FormData) {
     redirect(adminHref({ client: clientId, notice: "expired" }));
   }
   const clientId = String(form.get("clientId") ?? "");
+  const raw = String(form.get("amount") ?? "").trim();
+  const minor = /^\d+(\.\d{1,2})?$/.test(raw) ? Math.round(Number(raw) * 100) : Number.NaN;
+  const parsed = validatePayment({ amount: minor, currency: "QAR", status: "paid", dueDate: null, note: "" });
+  if (!parsed.value?.amount || parsed.value.amount <= 0) {
+    redirect(adminHref({ client: clientId, notice: "amount" }));
+  }
   try {
-    const saved = await markClientPaid(clientId);
+    const saved = await markClientPaid(clientId, { amount: parsed.value.amount, currency: "QAR" });
     if (!saved) redirect(adminHref({ notice: "missing" }));
     revalidatePath("/admin");
   } catch (error) {
