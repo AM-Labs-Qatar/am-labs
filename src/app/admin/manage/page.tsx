@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   deleteRecordAction,
@@ -27,6 +28,19 @@ function one(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
 
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const raw = await searchParams;
+  const mode = one(raw.mode);
+  const kind = one(raw.kind);
+  const title =
+    mode === "delete" ? `Delete ${kind ?? "record"}` : mode === "edit" ? `Edit ${kind ?? "record"}` : `New ${kind ?? "record"}`;
+  return { title: title[0].toUpperCase() + title.slice(1) };
+}
+
 export default async function Page({
   searchParams,
 }: {
@@ -36,16 +50,23 @@ export default async function Page({
   const params = searchFrom(raw);
   const mode = one(raw.mode);
   const kind = one(raw.kind);
+  const onClients = one(raw.from) === "clients" || (kind === "client" && mode !== "new");
+  const section = onClients ? "clients" : "dashboard";
+  const returnTo = onClients ? "clients" : undefined;
   if (!modes.includes(mode as Mode) || !kinds.includes(kind as Kind)) notFound();
   const desk = await loadDesk(params);
   const clientId = params.get("client") ?? desk.selected?.id ?? "";
   const id = params.get("id") ?? "";
   const client = kind === "client" && mode !== "new" ? desk.selected : clientId ? desk.selected : null;
-  const backHref = deskHref(desk.query, { client: client?.id, tab: desk.tab });
+  const backHref = deskHref(desk.query, {
+    path: onClients ? "/admin/clients/" : "/admin/",
+    client: client?.id,
+    tab: desk.tab,
+  });
   if (kind !== "client" && !client) {
     return (
-      <Desk {...desk} pane="client">
-        <ManageSheet title="Choose a client first" description={`Open a client, then add a ${kind}.`} backHref="/admin/">
+      <Desk {...desk} section={section} pane="client">
+        <ManageSheet title="Choose a client first" description={`Open a client, then add a ${kind}.`} backHref={onClients ? "/admin/clients/" : "/admin/"}>
           <p>Open a client, then add a {kind}.</p>
         </ManageSheet>
       </Desk>
@@ -68,10 +89,10 @@ export default async function Page({
 
   const heading = title[0].toUpperCase() + title.slice(1);
   return (
-    <Desk {...desk} pane="client" selected={client ?? desk.selected}>
+    <Desk {...desk} section={section} pane="client" selected={client ?? desk.selected}>
       <ManageSheet title={heading} description={heading} backHref={backHref}>
       {mode === "delete" ? (
-        <AdminForm action={deleteRecordAction} submitLabel={`Delete ${kind}`} pendingLabel="Deleting" danger>
+        <AdminForm action={deleteRecordAction} submitLabel={`Delete ${kind}`} pendingLabel="Deleting" danger returnTo={returnTo}>
           <input type="hidden" name="csrf" value={desk.session.csrf} />
           <input type="hidden" name="kind" value={kind} />
           <input type="hidden" name="clientId" value={clientId} />
@@ -84,7 +105,7 @@ export default async function Page({
         </AdminForm>
       ) : null}
       {mode !== "delete" && kind === "client" ? (
-        <AdminForm action={saveClientAction} submitLabel={mode === "edit" ? "Save client" : "Add client"}>
+        <AdminForm action={saveClientAction} submitLabel={mode === "edit" ? "Save client" : "Add client"} returnTo={returnTo}>
           <input type="hidden" name="csrf" value={desk.session.csrf} />
           {mode === "edit" ? <input type="hidden" name="id" value={client?.id} /> : null}
           <Field label="Name" name="name" defaultValue={client?.name} required />
@@ -104,7 +125,7 @@ export default async function Page({
         </AdminForm>
       ) : null}
       {mode !== "delete" && kind === "project" ? (
-        <AdminForm action={saveProjectAction} submitLabel={mode === "edit" ? "Save project" : "Add project"}>
+        <AdminForm action={saveProjectAction} submitLabel={mode === "edit" ? "Save project" : "Add project"} returnTo={returnTo}>
           <input type="hidden" name="csrf" value={desk.session.csrf} />
           <input type="hidden" name="clientId" value={clientId} />
           {project ? <input type="hidden" name="id" value={project.id} /> : null}
@@ -124,7 +145,7 @@ export default async function Page({
         </AdminForm>
       ) : null}
       {mode !== "delete" && kind === "payment" ? (
-        <AdminForm action={savePaymentAction} submitLabel={mode === "edit" ? "Save payment" : "Add payment"}>
+        <AdminForm action={savePaymentAction} submitLabel={mode === "edit" ? "Save payment" : "Add payment"} returnTo={returnTo}>
           <input type="hidden" name="csrf" value={desk.session.csrf} />
           <input type="hidden" name="clientId" value={clientId} />
           {payment ? <input type="hidden" name="id" value={payment.id} /> : null}
@@ -154,7 +175,7 @@ export default async function Page({
         </AdminForm>
       ) : null}
       {mode !== "delete" && kind === "note" ? (
-        <AdminForm action={saveNoteAction} submitLabel={mode === "edit" ? "Save note" : "Add note"}>
+        <AdminForm action={saveNoteAction} submitLabel={mode === "edit" ? "Save note" : "Add note"} returnTo={returnTo}>
           <input type="hidden" name="csrf" value={desk.session.csrf} />
           <input type="hidden" name="clientId" value={clientId} />
           {note ? <input type="hidden" name="id" value={note.id} /> : null}

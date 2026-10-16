@@ -96,6 +96,20 @@ export function deskHref(
   });
 }
 
+function manageHref(
+  path: string,
+  query: { mode: "new" | "edit" | "delete"; kind: "client" | "project" | "payment" | "note"; client?: string; id?: string },
+) {
+  const stay = path === "/admin/clients/" || (query.kind === "client" && query.mode !== "new");
+  return adminPath("/admin/manage/", {
+    mode: query.mode,
+    kind: query.kind,
+    client: query.client,
+    id: query.id,
+    from: stay ? "clients" : undefined,
+  });
+}
+
 function noticeText(notice: string) {
   if (notice === "expired") return "The form expired. Reload and try again.";
   if (notice === "missing") return "That record was not found.";
@@ -328,7 +342,7 @@ export function Desk({
               <p className="text-sm text-muted-foreground">{summary(overview)}</p>
             </div>
             <Button asChild>
-              <a href="/admin/manage/?mode=new&kind=client">New client</a>
+              <a href={manageHref(path, { mode: "new", kind: "client" })}>New client</a>
             </Button>
           </div>
           {dashboard ? (
@@ -395,8 +409,8 @@ export function Desk({
                         <RowMenu
                           name={client.name}
                           openHref={here({ client: client.id, tab })}
-                          editHref={`/admin/manage/?mode=edit&kind=client&client=${client.id}&id=${client.id}`}
-                          deleteHref={`/admin/manage/?mode=delete&kind=client&client=${client.id}&id=${client.id}`}
+                          editHref={manageHref(path, { mode: "edit", kind: "client", client: client.id, id: client.id })}
+                          deleteHref={manageHref(path, { mode: "delete", kind: "client", client: client.id, id: client.id })}
                         />
                       </div>
                       <ProjectLinks links={labels.get(client.id)} />
@@ -438,8 +452,8 @@ export function Desk({
                             <RowMenu
                               name={client.name}
                               openHref={here({ client: client.id, tab })}
-                              editHref={`/admin/manage/?mode=edit&kind=client&client=${client.id}&id=${client.id}`}
-                              deleteHref={`/admin/manage/?mode=delete&kind=client&client=${client.id}&id=${client.id}`}
+                              editHref={manageHref(path, { mode: "edit", kind: "client", client: client.id, id: client.id })}
+                              deleteHref={manageHref(path, { mode: "delete", kind: "client", client: client.id, id: client.id })}
                             />
                           </TableCell>
                         </TableRow>
@@ -544,7 +558,7 @@ function ClientDetail({
         <SheetTitle className="min-w-0 flex-1 truncate text-base">{selected.name}</SheetTitle>
         <StatusBadge status={selected.paidStatus} />
         <Button variant="outline" size="sm" asChild>
-          <a href={`/admin/manage/?mode=edit&kind=client&client=${selected.id}&id=${selected.id}`}>Edit</a>
+          <a href={manageHref(path, { mode: "edit", kind: "client", client: selected.id, id: selected.id })}>Edit</a>
         </Button>
       </SheetHeader>
       <SheetDescription className="sr-only">Contact, projects, payments, and notes for {selected.name}.</SheetDescription>
@@ -573,7 +587,7 @@ function ClientDetail({
         {tab === "projects" ? (
           <section className="grid gap-3" aria-label="Projects">
             <Button size="sm" className="w-fit" asChild>
-              <a href={`/admin/manage/?mode=new&kind=project&client=${selected.id}`}>Add project</a>
+              <a href={manageHref(path, { mode: "new", kind: "project", client: selected.id })}>Add project</a>
             </Button>
             {projects.length === 0 ? <p className="text-sm text-muted-foreground">No projects yet.</p> : null}
             <ul className="grid gap-3">
@@ -592,10 +606,10 @@ function ClientDetail({
                   </div>
                   <div className="flex gap-2">
                     <Button variant="outline" size="sm" asChild>
-                      <a href={`/admin/manage/?mode=edit&kind=project&client=${selected.id}&id=${project.id}`}>Edit</a>
+                      <a href={manageHref(path, { mode: "edit", kind: "project", client: selected.id, id: project.id })}>Edit</a>
                     </Button>
                     <Button variant="outline" size="sm" asChild>
-                      <a href={`/admin/manage/?mode=delete&kind=project&client=${selected.id}&id=${project.id}`}>Delete</a>
+                      <a href={manageHref(path, { mode: "delete", kind: "project", client: selected.id, id: project.id })}>Delete</a>
                     </Button>
                   </div>
                 </li>
@@ -606,7 +620,7 @@ function ClientDetail({
         {tab === "payments" ? (
           <section className="grid gap-3" aria-label="Payments">
             <Button size="sm" className="w-fit" asChild>
-              <a href={`/admin/manage/?mode=new&kind=payment&client=${selected.id}`}>Add payment</a>
+              <a href={manageHref(path, { mode: "new", kind: "payment", client: selected.id })}>Add payment</a>
             </Button>
             {payments.length === 0 ? <p className="text-sm text-muted-foreground">No payments yet.</p> : null}
             <ul className="grid gap-3">
@@ -623,10 +637,10 @@ function ClientDetail({
                   </div>
                   <div className="flex gap-2">
                     <Button variant="outline" size="sm" asChild>
-                      <a href={`/admin/manage/?mode=edit&kind=payment&client=${selected.id}&id=${payment.id}`}>Edit</a>
+                      <a href={manageHref(path, { mode: "edit", kind: "payment", client: selected.id, id: payment.id })}>Edit</a>
                     </Button>
                     <Button variant="outline" size="sm" asChild>
-                      <a href={`/admin/manage/?mode=delete&kind=payment&client=${selected.id}&id=${payment.id}`}>Delete</a>
+                      <a href={manageHref(path, { mode: "delete", kind: "payment", client: selected.id, id: payment.id })}>Delete</a>
                     </Button>
                   </div>
                 </li>
@@ -637,7 +651,7 @@ function ClientDetail({
         {tab === "notes" ? (
           <section className="grid gap-3" aria-label="Notes">
             <Button size="sm" className="w-fit" asChild>
-              <a href={`/admin/manage/?mode=new&kind=note&client=${selected.id}`}>Add note</a>
+              <a href={manageHref(path, { mode: "new", kind: "note", client: selected.id })}>Add note</a>
             </Button>
             {notes.length === 0 ? <p className="text-sm text-muted-foreground">No notes yet.</p> : null}
             <ul className="grid gap-3">
@@ -649,10 +663,10 @@ function ClientDetail({
                   </div>
                   <div className="flex gap-2">
                     <Button variant="outline" size="sm" asChild>
-                      <a href={`/admin/manage/?mode=edit&kind=note&client=${selected.id}&id=${note.id}`}>Edit</a>
+                      <a href={manageHref(path, { mode: "edit", kind: "note", client: selected.id, id: note.id })}>Edit</a>
                     </Button>
                     <Button variant="outline" size="sm" asChild>
-                      <a href={`/admin/manage/?mode=delete&kind=note&client=${selected.id}&id=${note.id}`}>Delete</a>
+                      <a href={manageHref(path, { mode: "delete", kind: "note", client: selected.id, id: note.id })}>Delete</a>
                     </Button>
                   </div>
                 </li>
@@ -692,6 +706,7 @@ function ClientDetail({
             <form action={markPaidFormAction} className="grid gap-2">
               <input type="hidden" name="csrf" value={session.csrf} />
               <input type="hidden" name="clientId" value={selected.id} />
+              {path === "/admin/clients/" ? <input type="hidden" name="returnTo" value="clients" /> : null}
               <label className="text-sm font-medium" htmlFor="amount-paid">
                 Amount
               </label>
@@ -705,7 +720,7 @@ function ClientDetail({
             </form>
           )}
           <Button variant="outline" className="w-fit text-primary" asChild>
-            <a href={`/admin/manage/?mode=delete&kind=client&client=${selected.id}&id=${selected.id}`}>Delete client</a>
+            <a href={manageHref(path, { mode: "delete", kind: "client", client: selected.id, id: selected.id })}>Delete client</a>
           </Button>
         </section>
       </div>
