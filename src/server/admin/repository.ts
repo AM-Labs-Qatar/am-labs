@@ -165,24 +165,24 @@ export async function listClients(query: {
   return { clients: rows.rows.map(mapClient), total: integer(total.rows[0], "count") };
 }
 
+export type ProjectLink = { name: string; url: string };
+
 export async function projectLabels(ids: string[]) {
-  const labels = new Map<string, string>();
+  const labels = new Map<string, ProjectLink[]>();
   if (ids.length === 0) return labels;
   const client = await database();
   const rows = await client.execute({
-    sql: `SELECT client_id, name FROM projects
+    sql: `SELECT client_id, name, url FROM projects
           WHERE client_id IN (${ids.map(() => "?").join(", ")})
           ORDER BY name COLLATE NOCASE ASC, id ASC`,
     args: ids,
   });
-  const grouped = new Map<string, string[]>();
   for (const row of rows.rows) {
     const id = text(row, "client_id");
-    const names = grouped.get(id) ?? [];
-    names.push(text(row, "name"));
-    grouped.set(id, names);
+    const links = labels.get(id) ?? [];
+    links.push({ name: text(row, "name"), url: text(row, "url") });
+    labels.set(id, links);
   }
-  for (const [id, names] of grouped) labels.set(id, names.join(", "));
   return labels;
 }
 

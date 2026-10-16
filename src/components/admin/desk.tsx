@@ -29,11 +29,12 @@ import {
 } from "@/components/ui/sidebar";
 import { SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { CreditCard, Settings, Users } from "lucide-react";
-import { adminHref, formatMoney, formatWhen, whatsappHref } from "@/server/admin/format";
+import { LayoutDashboard, Users } from "lucide-react";
+import Link from "next/link";
+import { adminPath, formatMoney, formatWhen, whatsappHref } from "@/server/admin/format";
 import type { Client, ClientStats, Note, Payment, Project } from "@/server/admin/model";
 import { greeting, type PeriodChange } from "@/server/admin/overview";
-import type { StudioOverview } from "@/server/admin/repository";
+import type { ProjectLink, StudioOverview } from "@/server/admin/repository";
 import type { Session } from "@/server/admin/session";
 import type { ReactNode } from "react";
 
@@ -74,6 +75,7 @@ export function deskHref(
     dir?: "asc" | "desc";
     paid?: string;
     q?: string;
+    path?: string;
   } = {},
 ) {
   const page = extra.page ?? query.page;
@@ -82,7 +84,7 @@ export function deskHref(
   const dir = extra.dir ?? query.dir;
   const paid = extra.paid === undefined ? query.paidStatus : extra.paid;
   const q = extra.q === undefined ? query.q : extra.q;
-  return adminHref({
+  return adminPath(extra.path ?? "/admin/", {
     q: q || undefined,
     paid: paid || undefined,
     page: page > 1 ? String(page) : undefined,
@@ -191,6 +193,26 @@ function summary(overview: StudioOverview) {
   return `${clients}. ${open}.`;
 }
 
+function ProjectLinks({ links }: { links: ProjectLink[] | undefined }) {
+  if (!links?.length) return <span className="text-muted-foreground">No project</span>;
+  return (
+    <ul className="grid gap-2">
+      {links.map((link) => (
+        <li key={`${link.name}\u0000${link.url}`} className="grid min-w-0 gap-0.5">
+          <span className="text-sm font-medium">{link.name}</span>
+          {link.url ? (
+            <a className="text-sm break-all text-primary" href={link.url} target="_blank" rel="noopener noreferrer">
+              {link.url}
+            </a>
+          ) : (
+            <span className="text-sm text-muted-foreground">No live link</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const headerRow = "flex h-14 shrink-0 items-center gap-3 border-b px-4";
 
 export function Desk({
@@ -207,6 +229,7 @@ export function Desk({
   overview,
   labels,
   notice,
+  section = "dashboard",
   children,
 }: {
   session: Session;
@@ -220,16 +243,20 @@ export function Desk({
   payments: Payment[];
   notes: Note[];
   overview: StudioOverview;
-  labels: Map<string, string>;
+  labels: Map<string, ProjectLink[]>;
   notice?: string;
   pane?: "list" | "client";
+  section?: "dashboard" | "clients";
   children?: ReactNode;
 }) {
   const pages = Math.max(1, Math.ceil(total / query.limit));
   const from = total === 0 ? 0 : query.offset + 1;
   const to = Math.min(query.offset + clients.length, total);
-  const perLinks = Object.fromEntries([5, 10, 25, 50].map((size) => [String(size), deskHref(query, { per: size, page: 1 })]));
+  const path = section === "clients" ? "/admin/clients/" : "/admin/";
+  const here = (extra: Parameters<typeof deskHref>[1] = {}) => deskHref(query, { ...extra, path });
+  const perLinks = Object.fromEntries([5, 10, 25, 50].map((size) => [String(size), here({ per: size, page: 1 })]));
   const hello = `${greeting()}, Abubaker`;
+  const dashboard = section === "dashboard";
 
   return (
     <SidebarProvider className="min-h-dvh pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
@@ -245,25 +272,19 @@ export function Desk({
           <SidebarGroup>
             <SidebarMenu aria-label="Sections">
               <SidebarMenuItem>
-                <SidebarMenuButton asChild isActive>
-                  <a href="/admin/" aria-current="page">
+                <SidebarMenuButton asChild isActive={dashboard}>
+                  <Link href="/admin/" aria-current={dashboard ? "page" : undefined}>
+                    <LayoutDashboard />
+                    <span>Dashboard</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton asChild isActive={!dashboard}>
+                  <Link href="/admin/clients/" aria-current={dashboard ? undefined : "page"}>
                     <Users />
                     <span>Clients</span>
-                  </a>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton disabled aria-disabled="true">
-                  <CreditCard />
-                  <span>Payments</span>
-                  <span className="sr-only">Not available yet</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton disabled aria-disabled="true">
-                  <Settings />
-                  <span>Settings</span>
-                  <span className="sr-only">Not available yet</span>
+                  </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
@@ -276,10 +297,23 @@ export function Desk({
       <SidebarInset id="main" className="min-w-0 bg-background">
         <header className={headerRow}>
           <SidebarTrigger />
-          <p className="hidden text-sm font-medium sm:block">Clients</p>
-          <div className="ms-auto flex min-w-0 flex-1 items-center justify-end gap-2 sm:max-w-sm sm:flex-none">
-            <ClientSearch q={query.q} paid={query.paidStatus} client={selected?.id} tab={tab} per={query.per} sort={query.sort} dir={query.dir} />
-          </div>
+          <p className="hidden text-sm font-medium sm:block">{dashboard ? "Dashboard" : "Clients"}</p>
+          {dashboard ? (
+            <div className="ms-auto" />
+          ) : (
+            <div className="ms-auto flex min-w-0 flex-1 items-center justify-end gap-2 sm:max-w-sm sm:flex-none">
+              <ClientSearch
+                q={query.q}
+                paid={query.paidStatus}
+                client={selected?.id}
+                tab={tab}
+                per={query.per}
+                sort={query.sort}
+                dir={query.dir}
+                path={path}
+              />
+            </div>
+          )}
           <AccountMenu csrf={session.csrf} compact />
         </header>
         <div className="grid gap-4 p-4 md:p-6">
@@ -290,13 +324,15 @@ export function Desk({
           ) : null}
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="grid gap-1">
-              <h1>{hello}</h1>
+              <h1>{dashboard ? hello : "Clients"}</h1>
               <p className="text-sm text-muted-foreground">{summary(overview)}</p>
             </div>
             <Button asChild>
               <a href="/admin/manage/?mode=new&kind=client">New client</a>
             </Button>
           </div>
+          {dashboard ? (
+          <>
           <section aria-label="Studio totals" className="grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               label="Total paid"
@@ -327,10 +363,21 @@ export function Desk({
               </div>
             </CardContent>
           </Card>
+          </>
+          ) : (
           <Card className="gap-0 py-0 shadow-none">
             <CardHeader className="gap-3 border-b px-4 py-4">
-              <CardTitle>Clients</CardTitle>
-              <PaidFilter q={query.q} paid={query.paidStatus} client={selected?.id} tab={tab} per={query.per} sort={query.sort} dir={query.dir} />
+              <CardTitle>Live sites</CardTitle>
+              <PaidFilter
+                q={query.q}
+                paid={query.paidStatus}
+                client={selected?.id}
+                tab={tab}
+                per={query.per}
+                sort={query.sort}
+                dir={query.dir}
+                path={path}
+              />
             </CardHeader>
             {clients.length === 0 ? (
               <p className="px-4 py-8 text-sm text-muted-foreground">
@@ -342,17 +389,17 @@ export function Desk({
                   {clients.map((client) => (
                     <li key={client.id} className="grid gap-2 rounded-xl border p-4">
                       <div className="flex items-start justify-between gap-2">
-                        <a className="min-w-0 font-[550] break-words" href={deskHref(query, { client: client.id, tab })}>
+                        <a className="min-w-0 font-[550] break-words" href={here({ client: client.id, tab })}>
                           {client.name}
                         </a>
                         <RowMenu
                           name={client.name}
-                          openHref={deskHref(query, { client: client.id, tab })}
+                          openHref={here({ client: client.id, tab })}
                           editHref={`/admin/manage/?mode=edit&kind=client&client=${client.id}&id=${client.id}`}
                           deleteHref={`/admin/manage/?mode=delete&kind=client&client=${client.id}&id=${client.id}`}
                         />
                       </div>
-                      <p className="text-sm break-words">{labels.get(client.id) || "No project"}</p>
+                      <ProjectLinks links={labels.get(client.id)} />
                       <StatusBadge status={client.paidStatus} />
                       <p className="text-sm break-words">{client.contactName || client.email || "No contact"}</p>
                       <p className="text-sm text-muted-foreground">{formatWhen(client.updatedAt)}</p>
@@ -363,11 +410,11 @@ export function Desk({
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <SortHead query={query} column="name" label="Client" />
-                        <TableHead>Project</TableHead>
-                        <SortHead query={query} column="paid" label="Paid" />
-                        <SortHead query={query} column="contact" label="Contact" />
-                        <SortHead query={query} column="updated" label="Last updated" />
+                        <SortHead query={query} path={path} column="name" label="Client" />
+                        <TableHead>Live site</TableHead>
+                        <SortHead query={query} path={path} column="paid" label="Paid" />
+                        <SortHead query={query} path={path} column="contact" label="Contact" />
+                        <SortHead query={query} path={path} column="updated" label="Last updated" />
                         <TableHead className="w-14">
                           <span className="sr-only">Actions</span>
                         </TableHead>
@@ -376,10 +423,12 @@ export function Desk({
                     <TableBody>
                       {clients.map((client) => (
                         <TableRow key={client.id}>
-                          <TableCell className="max-w-48 truncate font-[550]">
-                            <a href={deskHref(query, { client: client.id, tab })}>{client.name}</a>
+                          <TableCell className="max-w-48 truncate align-top font-[550]">
+                            <a href={here({ client: client.id, tab })}>{client.name}</a>
                           </TableCell>
-                          <TableCell className="max-w-48 truncate">{labels.get(client.id) || "No project"}</TableCell>
+                          <TableCell className="max-w-md align-top whitespace-normal">
+                            <ProjectLinks links={labels.get(client.id)} />
+                          </TableCell>
                           <TableCell>
                             <StatusBadge status={client.paidStatus} />
                           </TableCell>
@@ -388,7 +437,7 @@ export function Desk({
                           <TableCell>
                             <RowMenu
                               name={client.name}
-                              openHref={deskHref(query, { client: client.id, tab })}
+                              openHref={here({ client: client.id, tab })}
                               editHref={`/admin/manage/?mode=edit&kind=client&client=${client.id}&id=${client.id}`}
                               deleteHref={`/admin/manage/?mode=delete&kind=client&client=${client.id}&id=${client.id}`}
                             />
@@ -408,7 +457,7 @@ export function Desk({
               <nav className="flex items-center gap-2" aria-label="Pages">
                 {query.page > 1 ? (
                   <Button variant="outline" size="sm" asChild>
-                    <a href={deskHref(query, { page: query.page - 1 })}>Previous</a>
+                    <a href={here({ page: query.page - 1 })}>Previous</a>
                   </Button>
                 ) : (
                   <Button variant="outline" size="sm" disabled>
@@ -417,7 +466,7 @@ export function Desk({
                 )}
                 {query.page < pages ? (
                   <Button variant="outline" size="sm" asChild>
-                    <a href={deskHref(query, { page: query.page + 1 })}>Next</a>
+                    <a href={here({ page: query.page + 1 })}>Next</a>
                   </Button>
                 ) : (
                   <Button variant="outline" size="sm" disabled>
@@ -427,13 +476,15 @@ export function Desk({
               </nav>
             </div>
           </Card>
+          )}
         </div>
       </SidebarInset>
       {selected && stats && !children ? (
-        <ClientSheet closeHref={deskHref(query)}>
+        <ClientSheet closeHref={here()}>
           <ClientDetail
             session={session}
             query={query}
+            path={path}
             selected={selected}
             tab={tab}
             stats={stats}
@@ -448,13 +499,13 @@ export function Desk({
   );
 }
 
-function SortHead({ query, column, label }: { query: DeskQuery; column: DeskSort; label: string }) {
+function SortHead({ query, path, column, label }: { query: DeskQuery; path: string; column: DeskSort; label: string }) {
   const active = query.sort === column || (column === "name" && query.sort === "");
   const nextDir = active && query.dir === "asc" && (query.sort === column || column === "name") ? "desc" : "asc";
   const described = !query.sort && column === "name" ? "asc" : query.sort === column ? query.dir : "";
   return (
     <TableHead aria-sort={described === "desc" ? "descending" : described === "asc" ? "ascending" : "none"}>
-      <a className="inline-flex max-md:min-h-11 items-center" href={deskHref(query, { sort: column, dir: nextDir, page: 1 })}>
+      <a className="inline-flex max-md:min-h-11 items-center" href={deskHref(query, { path, sort: column, dir: nextDir, page: 1 })}>
         {label}
       </a>
     </TableHead>
@@ -464,6 +515,7 @@ function SortHead({ query, column, label }: { query: DeskQuery; column: DeskSort
 function ClientDetail({
   session,
   query,
+  path,
   selected,
   tab,
   stats,
@@ -473,6 +525,7 @@ function ClientDetail({
 }: {
   session: Session;
   query: DeskQuery;
+  path: string;
   selected: Client;
   tab: AdminTab;
   stats: ClientStats;
@@ -483,7 +536,7 @@ function ClientDetail({
   const tabLinks = tabs.map((item) => ({
     value: item,
     label: item === "overview" ? "Overview" : item === "projects" ? "Projects" : item === "payments" ? "Payments" : "Notes",
-    href: deskHref(query, { client: selected.id, tab: item }),
+    href: deskHref(query, { path, client: selected.id, tab: item }),
   }));
   return (
     <>
@@ -530,10 +583,12 @@ function ClientDetail({
                     <h2 className="text-base">{project.name}</h2>
                     <p className="text-sm text-muted-foreground">{projectLabel[project.status]}</p>
                     {project.url ? (
-                      <a className="text-sm break-all text-primary" href={project.url} rel="noopener noreferrer">
-                        Live site
+                      <a className="text-sm break-all text-primary" href={project.url} target="_blank" rel="noopener noreferrer">
+                        {project.url}
                       </a>
-                    ) : null}
+                    ) : (
+                      <p className="text-sm text-muted-foreground">No live link</p>
+                    )}
                   </div>
                   <div className="flex gap-2">
                     <Button variant="outline" size="sm" asChild>
