@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "@/app/globals.css";
 import "@/app/admin/shadcn.css";
 import "@/app/admin/admin.css";
+import { DeskLive } from "@/components/admin/desk-live";
 import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
@@ -30,7 +31,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        {children}
+        <DeskLive>{children}</DeskLive>
         <Toaster position="top-center" theme="light" />
       </body>
     </html>

@@ -60,9 +60,11 @@ async function signedIn(form: FormData) {
   return session;
 }
 
-function back(clientId: string, tab?: string) {
-  redirect(adminHref({ client: clientId, tab }));
+function destination(clientId: string, tab?: string): FormState {
+  return { error: "", fields: {}, next: adminHref({ client: clientId, tab }) };
 }
+
+export type PaidResult = { ok: true } | { ok: false; notice: "expired" | "missing" | "amount" | "save" };
 
 export async function loginAction(_state: FormState, form: FormData): Promise<FormState> {
   if (!(await loginCsrfOk(form))) return failed("The form expired. Reload and try again.");
@@ -120,7 +122,7 @@ export async function saveClientAction(_state: FormState, form: FormData): Promi
     const saved = id ? await updateClient(id, parsed.value as ClientInput) : await createClient(parsed.value as ClientInput);
     if (!saved) return failed("That client was not found.");
     revalidatePath("/admin");
-    back(saved.id);
+    return destination(saved.id);
   } catch (error) {
     rethrowRedirect(error);
     console.error(error instanceof Error ? error.message : "Could not save the client.");
@@ -143,7 +145,7 @@ export async function saveProjectAction(_state: FormState, form: FormData): Prom
       : await createProject(clientId, parsed.value as ProjectInput);
     if (!saved) return failed("That record was not found.");
     revalidatePath("/admin");
-    back(clientId, "projects");
+    return destination(clientId, "projects");
   } catch (error) {
     rethrowRedirect(error);
     console.error(error instanceof Error ? error.message : "Could not save the project.");
@@ -166,7 +168,7 @@ export async function savePaymentAction(_state: FormState, form: FormData): Prom
       : await createPayment(clientId, parsed.value as PaymentInput);
     if (!saved) return failed("That record was not found.");
     revalidatePath("/admin");
-    back(clientId, "payments");
+    return destination(clientId, "payments");
   } catch (error) {
     rethrowRedirect(error);
     console.error(error instanceof Error ? error.message : "Could not save the payment.");
@@ -185,7 +187,7 @@ export async function saveNoteAction(_state: FormState, form: FormData): Promise
     const saved = id ? await updateNote(clientId, id, parsed.value.body) : await createNote(clientId, parsed.value.body);
     if (!saved) return failed("That record was not found.");
     revalidatePath("/admin");
-    back(clientId, "notes");
+    return destination(clientId, "notes");
   } catch (error) {
     rethrowRedirect(error);
     console.error(error instanceof Error ? error.message : "Could not save the note.");
@@ -212,8 +214,8 @@ export async function deleteRecordAction(_state: FormState, form: FormData): Pro
               : false;
     if (!removed) return failed("That record was not found.");
     revalidatePath("/admin");
-    if (kind === "client") redirect("/admin/");
-    back(clientId, kind === "project" ? "projects" : kind === "payment" ? "payments" : "notes");
+    if (kind === "client") return { error: "", fields: {}, next: "/admin/" };
+    return destination(clientId, kind === "project" ? "projects" : kind === "payment" ? "payments" : "notes");
   } catch (error) {
     rethrowRedirect(error);
     console.error(error instanceof Error ? error.message : "Could not delete the record.");
@@ -222,25 +224,20 @@ export async function deleteRecordAction(_state: FormState, form: FormData): Pro
   return emptyForm;
 }
 
-export async function markPaidAction(form: FormData) {
-  if (!(await signedIn(form))) {
-    const clientId = String(form.get("clientId") ?? "");
-    redirect(adminHref({ client: clientId, notice: "expired" }));
-  }
+export async function markPaidAction(form: FormData): Promise<PaidResult> {
+  if (!(await signedIn(form))) return { ok: false, notice: "expired" };
   const clientId = String(form.get("clientId") ?? "");
   const raw = String(form.get("amount") ?? "").trim();
   const minor = /^\d+(\.\d{1,2})?$/.test(raw) ? Math.round(Number(raw) * 100) : Number.NaN;
   const parsed = validatePayment({ amount: minor, currency: "QAR", status: "paid", dueDate: null, note: "" });
-  if (!parsed.value?.amount || parsed.value.amount <= 0) {
-    redirect(adminHref({ client: clientId, notice: "amount" }));
-  }
+  if (!parsed.value?.amount || parsed.value.amount <= 0) return { ok: false, notice: "amount" };
   try {
     const saved = await markClientPaid(clientId, { amount: parsed.value.amount, currency: "QAR" });
-    if (!saved) redirect(adminHref({ notice: "missing" }));
+    if (!saved) return { ok: false, notice: "missing" };
     revalidatePath("/admin");
   } catch (error) {
     console.error(error instanceof Error ? error.message : "Could not mark the client paid.");
-    redirect(adminHref({ client: clientId, notice: "save" }));
+    return { ok: false, notice: "save" };
   }
-  back(clientId, "overview");
+  return { ok: true };
 }

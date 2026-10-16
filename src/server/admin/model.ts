@@ -78,7 +78,7 @@ export type ClientStats = {
 };
 
 export type FieldErrors = Record<string, string>;
-export type FormState = { error: string; fields: FieldErrors };
+export type FormState = { error: string; fields: FieldErrors; next?: string };
 export const emptyForm: FormState = { error: "", fields: {} };
 
 export function isPaidStatus(value: unknown): value is PaidStatus {

@@ -1,12 +1,10 @@
 import { createClient, type Client, type InValue, type Row } from "@libsql/client";
 
 let singleton: Client | undefined;
-let ready: Promise<void> | undefined;
 
 export function resetDbForTests() {
   singleton?.close();
   singleton = undefined;
-  ready = undefined;
 }
 
 export function db(): Client {
@@ -22,15 +20,12 @@ export function db(): Client {
       concurrency: local ? 1 : undefined,
       timeout: local ? 5000 : undefined,
     });
-    ready = singleton.execute("PRAGMA foreign_keys = ON").then(() => undefined);
   }
   return singleton;
 }
 
 export async function database(): Promise<Client> {
-  const client = db();
-  await ready;
-  return client;
+  return db();
 }
 
 export function text(row: Row, key: string): string {
