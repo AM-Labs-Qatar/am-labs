@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "@/app/globals.css";
+import "@/app/admin/shadcn.css";
 import "@/app/admin/admin.css";
+import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
   title: "Admin | AM Labs",
@@ -26,6 +28,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           Skip to content
         </a>
         {children}
+        <Toaster position="top-center" theme="light" />
       </body>
     </html>
   );

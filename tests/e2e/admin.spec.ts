@@ -37,7 +37,7 @@ test("gates the desk, then signs in, adds a client, marks paid, and logs out", a
   await page.getByRole("button", { name: "Add client" }).click();
   await expect(page.getByRole("heading", { name: "Sushinaa" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Payments" }).click();
+  await page.getByRole("tab", { name: "Payments" }).click();
   await page.getByRole("link", { name: "Add payment" }).click();
   await page.getByLabel("Amount").fill("1500");
   await page.getByRole("button", { name: "Add payment" }).click();
@@ -57,7 +57,8 @@ test("gates the desk, then signs in, adds a client, marks paid, and logs out", a
   await page.screenshot({ path: "docs/admin/mobile-after.png", fullPage: true });
   await page.setViewportSize({ width: 1280, height: 800 });
 
-  await page.getByRole("button", { name: "Log out" }).click();
+  await page.getByRole("button", { name: "Account" }).click();
+  await page.getByRole("menuitem", { name: "Log out" }).click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   const again = await page.request.get("/admin/", { maxRedirects: 0 });
   expect(again.status()).toBe(307);

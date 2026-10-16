@@ -1,5 +1,27 @@
-import { logoutAction, markPaidAction } from "@/app/admin/actions";
+import { markPaidAction } from "@/app/admin/actions";
+import { AccountMenu } from "@/components/admin/account-menu";
+import { ClientSearch } from "@/components/admin/client-search";
 import { CopyEmail } from "@/components/admin/copy-email";
+import { NoticeToast } from "@/components/admin/notice-toast";
+import { PaidFilter } from "@/components/admin/paid-filter";
+import { SectionTabs } from "@/components/admin/section-tabs";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
 import { adminHref, formatMoney, formatWhen, whatsappHref } from "@/server/admin/format";
 import type { Client, ClientStats, Note, Payment, Project } from "@/server/admin/model";
 import type { Session } from "@/server/admin/session";
@@ -23,16 +45,37 @@ function href(query: DeskQuery, extra: { client?: string; tab?: string; page?: n
   });
 }
 
+function countLabel(total: number) {
+  return total === 1 ? "1 client" : `${total} clients`;
+}
+
+function StatusBadge({ status }: { status: keyof typeof paidLabel }) {
+  const variant = status === "paid" ? "default" : "outline";
+  return (
+    <Badge variant={variant} className={status === "overdue" ? "border-primary bg-accent text-primary" : undefined}>
+      {paidLabel[status]}
+    </Badge>
+  );
+}
+
 function MoneyLines({ rows, empty }: { rows: { currency: string; amount: number }[]; empty: string }) {
   if (rows.length === 0) return <p>{empty}</p>;
   return (
-    <ul>
+    <ul className="grid gap-1">
       {rows.map((row) => (
         <li key={row.currency}>{formatMoney(row.amount, row.currency)}</li>
       ))}
     </ul>
   );
 }
+
+function noticeText(notice: string) {
+  if (notice === "expired") return "The form expired. Reload and try again.";
+  if (notice === "missing") return "That record was not found.";
+  return "Could not save that change.";
+}
+
+const headerRow = "flex min-h-14 shrink-0 items-center gap-3 border-b px-4";
 
 export function Desk({
   session,
@@ -66,176 +109,194 @@ export function Desk({
   const pages = Math.max(1, Math.ceil(total / query.limit));
   const from = total === 0 ? 0 : query.offset + 1;
   const to = Math.min(query.offset + clients.length, total);
-  const filters = [
-    ["", "All"],
-    ["paid", "Paid"],
-    ["unpaid", "Unpaid"],
-    ["overdue", "Overdue"],
-  ] as const;
+  const tabLinks = tabs.map((item) => ({
+    value: item,
+    label: item === "overview" ? "Overview" : item === "projects" ? "Projects" : item === "payments" ? "Payments" : "Notes",
+    href: selected ? href(query, { client: selected.id, tab: item }) : "/admin/",
+  }));
 
   return (
-    <div className={`admin-shell is-${pane}`}>
-      <aside className="admin-list" aria-label="Clients">
-        <div className="admin-list-head">
-          <p className="admin-kicker">AM Labs</p>
-          <a className="admin-button" href="/admin/manage/?mode=new&kind=client">
-            New client
-          </a>
-          <form action={logoutAction}>
-            <input type="hidden" name="csrf" value={session.csrf} />
-            <button className="admin-quiet" type="submit">
-              Log out
-            </button>
-          </form>
-        </div>
-        <form className="admin-search" action="/admin/" method="get">
-          <label htmlFor="q">Search clients</label>
-          <input id="q" name="q" type="search" defaultValue={query.q} placeholder="Name, contact, or email" />
-          {query.paidStatus ? <input type="hidden" name="paid" value={query.paidStatus} /> : null}
-          <button className="admin-quiet" type="submit">
-            Search
-          </button>
-        </form>
-        <div className="admin-filters" role="group" aria-label="Paid status">
-          {filters.map(([value, label]) => (
-            <a
-              key={label}
-              href={href({ ...query, paidStatus: value, page: 1 }, { client: selected?.id, tab })}
-              aria-current={query.paidStatus === value ? "true" : undefined}
-            >
-              {label}
-            </a>
-          ))}
-        </div>
-        {clients.length === 0 ? (
-          <p className="admin-empty">{query.q || query.paidStatus ? "No clients match this search." : "No clients yet."}</p>
-        ) : (
-          <nav aria-label="Client list">
-            {clients.map((client) => (
-              <a
-                key={client.id}
-                href={href(query, { client: client.id, tab })}
-                aria-current={client.id === selected?.id ? "page" : undefined}
-              >
-                <span>{client.name}</span>
-                <span className={`admin-pill is-${client.paidStatus}`}>{paidLabel[client.paidStatus]}</span>
-              </a>
-            ))}
-          </nav>
-        )}
-        <p className="admin-count">
-          {total === 0 ? "0 clients" : `${from}–${to} of ${total}`}
-        </p>
-        {pages > 1 ? (
-          <nav className="admin-pager" aria-label="Pages">
-            {query.page > 1 ? (
-              <a href={href(query, { page: query.page - 1, client: selected?.id, tab })}>Previous</a>
-            ) : (
-              <span>Previous</span>
-            )}
-            <span>
-              Page {query.page} of {pages}
-            </span>
-            {query.page < pages ? (
-              <a href={href(query, { page: query.page + 1, client: selected?.id, tab })}>Next</a>
-            ) : (
-              <span>Next</span>
-            )}
-          </nav>
-        ) : null}
-      </aside>
-      <div className="admin-stage">
-        {children ? (
-          <div className="admin-main" id="main">
-            <a className="admin-back" href={selected ? href(query, { client: selected.id, tab }) : "/admin/"}>
-              Back
-            </a>
-            {children}
+    <SidebarProvider className="h-dvh min-h-0 overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+      <NoticeToast notice={notice} />
+      <Sidebar
+        collapsible="offcanvas"
+        pageMobile
+        className={pane === "client" ? "max-md:hidden" : undefined}
+        aria-label="Clients"
+      >
+        <SidebarHeader className="gap-0 p-0">
+          <div className={headerRow}>
+            <div className="flex min-w-0 flex-1 items-baseline gap-2">
+              {selected ? (
+                <p className="text-base font-[550]">Clients</p>
+              ) : (
+                <h1 className="text-base font-[550]">Clients</h1>
+              )}
+              <p className="text-xs text-muted-foreground">{countLabel(total)}</p>
+            </div>
+            <Button variant="default" size="sm" asChild>
+              <a href="/admin/manage/?mode=new&kind=client">New client</a>
+            </Button>
           </div>
-        ) : selected && stats ? (
-          <>
-            <header className="admin-client-head">
-              <a className="admin-back" href="/admin/">
-                All clients
-              </a>
-              <div>
-                <h1>{selected.name}</h1>
-                <p className={`admin-pill is-${selected.paidStatus}`}>{paidLabel[selected.paidStatus]}</p>
-              </div>
-              <a className="admin-quiet" href={`/admin/manage/?mode=edit&kind=client&client=${selected.id}&id=${selected.id}`}>
-                Edit client
-              </a>
-            </header>
-            <div className="admin-stage-body">
-              <div className="admin-main" id="main">
+          <div className="grid gap-3 px-4 py-3">
+            <ClientSearch q={query.q} paid={query.paidStatus} client={selected?.id} tab={tab} />
+            <PaidFilter q={query.q} paid={query.paidStatus} client={selected?.id} tab={tab} />
+          </div>
+        </SidebarHeader>
+        <SidebarContent className="overflow-hidden">
+          <ScrollArea className="h-full">
+            <SidebarGroup className="p-2 pt-0">
+              {clients.length === 0 ? (
+                <p className="px-2 py-6 text-sm text-muted-foreground">
+                  {query.q || query.paidStatus ? "No clients match this search." : "No clients yet."}
+                </p>
+              ) : (
+                <SidebarMenu aria-label="Client list">
+                  {clients.map((client) => (
+                    <SidebarMenuItem key={client.id}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={client.id === selected?.id}
+                        className="h-auto min-h-8 [&>span:last-child]:overflow-visible"
+                      >
+                        <a href={href(query, { client: client.id, tab })} aria-current={client.id === selected?.id ? "page" : undefined}>
+                          <span className="min-w-0 flex-1 truncate">{client.name}</span>
+                          <StatusBadge status={client.paidStatus} />
+                        </a>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              )}
+            </SidebarGroup>
+          </ScrollArea>
+        </SidebarContent>
+        <SidebarFooter className="gap-3 border-t p-4">
+          <p className="text-xs text-muted-foreground">{total === 0 ? "0 clients" : `${from}–${to} of ${total}`}</p>
+          {pages > 1 ? (
+            <nav className="flex items-center justify-between gap-2 text-sm" aria-label="Pages">
+              {query.page > 1 ? (
+                <Button variant="outline" size="sm" asChild>
+                  <a href={href(query, { page: query.page - 1, client: selected?.id, tab })}>Previous</a>
+                </Button>
+              ) : (
+                <Button variant="outline" size="sm" disabled>
+                  Previous
+                </Button>
+              )}
+              <span>
+                Page {query.page} of {pages}
+              </span>
+              {query.page < pages ? (
+                <Button variant="outline" size="sm" asChild>
+                  <a href={href(query, { page: query.page + 1, client: selected?.id, tab })}>Next</a>
+                </Button>
+              ) : (
+                <Button variant="outline" size="sm" disabled>
+                  Next
+                </Button>
+              )}
+            </nav>
+          ) : null}
+          <AccountMenu csrf={session.csrf} />
+        </SidebarFooter>
+      </Sidebar>
+      <div className={`flex min-h-0 min-w-0 flex-1 flex-col overflow-auto md:flex-row md:overflow-hidden ${pane === "list" ? "max-md:hidden" : ""}`}>
+        <SidebarInset id="main" className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background max-md:flex-none max-md:overflow-visible">
+          {selected && stats ? (
+            <>
+              <header className={headerRow}>
+                <SidebarTrigger className="hidden md:inline-flex" />
+                <Button variant="ghost" size="sm" className="md:hidden" asChild>
+                  <a href={href(query)}>Back</a>
+                </Button>
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  <h1 className="truncate text-xl font-[550]">{selected.name}</h1>
+                  <StatusBadge status={selected.paidStatus} />
+                </div>
+                <Button variant="outline" size="sm" asChild>
+                  <a href={`/admin/manage/?mode=edit&kind=client&client=${selected.id}&id=${selected.id}`}>Edit client</a>
+                </Button>
+              </header>
+              <div className="min-h-0 flex-1 overflow-auto overscroll-contain p-4 max-md:overflow-visible">
                 {notice ? (
-                  <p role="status" className="admin-alert">
-                    {notice === "expired"
-                      ? "The form expired. Reload and try again."
-                      : notice === "missing"
-                        ? "That record was not found."
-                        : "Could not save that change."}
+                  <p role="status" className="mb-4 rounded-md bg-accent px-3 py-2 text-sm">
+                    {noticeText(notice)}
                   </p>
                 ) : null}
-                <nav className="admin-tabs" aria-label="Client sections">
-                  {tabs.map((item) => (
-                    <a key={item} href={href(query, { client: selected.id, tab: item })} aria-current={tab === item ? "page" : undefined}>
-                      {item === "overview" ? "Overview" : item === "projects" ? "Projects" : item === "payments" ? "Payments" : "Notes"}
-                    </a>
-                  ))}
-                </nav>
+                <SectionTabs tab={tab} links={tabLinks} />
                 {tab === "overview" ? (
-                  <section className="admin-panel" aria-label="Overview">
-                    <div className="admin-stats">
-                      <article>
-                        <h2>Total paid</h2>
-                        <MoneyLines rows={stats.paid} empty="No payments yet" />
-                      </article>
-                      <article>
-                        <h2>Outstanding</h2>
-                        <MoneyLines rows={stats.outstanding} empty="Nothing outstanding" />
-                      </article>
-                      <article>
-                        <h2>Active projects</h2>
-                        <p>{stats.activeProjects}</p>
-                      </article>
-                      <article>
-                        <h2>Last payment</h2>
-                        <p>
-                          {stats.lastPayment
-                            ? `${formatMoney(stats.lastPayment.amount, stats.lastPayment.currency)} · ${formatWhen(stats.lastPayment.paidAt)}`
-                            : "No payment yet"}
-                        </p>
-                      </article>
+                  <section className="mt-4" aria-label="Overview">
+                    <div className="grid auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                      <Card className="h-full gap-2 py-4 shadow-none">
+                        <CardHeader className="px-4">
+                          <CardTitle className="text-sm font-medium text-muted-foreground">Total paid</CardTitle>
+                        </CardHeader>
+                        <CardContent className="px-4 text-xl font-[550]">
+                          <MoneyLines rows={stats.paid} empty="No payments yet" />
+                        </CardContent>
+                      </Card>
+                      <Card className="h-full gap-2 py-4 shadow-none">
+                        <CardHeader className="px-4">
+                          <CardTitle className="text-sm font-medium text-muted-foreground">Outstanding</CardTitle>
+                        </CardHeader>
+                        <CardContent className="px-4 text-xl font-[550]">
+                          <MoneyLines rows={stats.outstanding} empty="Nothing outstanding" />
+                        </CardContent>
+                      </Card>
+                      <Card className="h-full gap-2 py-4 shadow-none">
+                        <CardHeader className="px-4">
+                          <CardTitle className="text-sm font-medium text-muted-foreground">Active projects</CardTitle>
+                        </CardHeader>
+                        <CardContent className="px-4 text-xl font-[550]">
+                          <p>{stats.activeProjects}</p>
+                        </CardContent>
+                      </Card>
+                      <Card className="h-full gap-2 py-4 shadow-none">
+                        <CardHeader className="px-4">
+                          <CardTitle className="text-sm font-medium text-muted-foreground">Last payment</CardTitle>
+                        </CardHeader>
+                        <CardContent className="px-4 text-xl font-[550]">
+                          <p>
+                            {stats.lastPayment
+                              ? `${formatMoney(stats.lastPayment.amount, stats.lastPayment.currency)} · ${formatWhen(stats.lastPayment.paidAt)}`
+                              : "No payment yet"}
+                          </p>
+                        </CardContent>
+                      </Card>
                     </div>
                   </section>
                 ) : null}
                 {tab === "projects" ? (
-                  <section className="admin-panel" aria-label="Projects">
-                    <a className="admin-button" href={`/admin/manage/?mode=new&kind=project&client=${selected.id}`}>
-                      Add project
-                    </a>
-                    {projects.length === 0 ? <p className="admin-empty">No projects yet.</p> : null}
-                    <ul className="admin-records">
+                  <section className="mt-4 grid gap-3" aria-label="Projects">
+                    <Button size="sm" className="w-fit" asChild>
+                      <a href={`/admin/manage/?mode=new&kind=project&client=${selected.id}`}>Add project</a>
+                    </Button>
+                    {projects.length === 0 ? <p className="text-sm text-muted-foreground">No projects yet.</p> : null}
+                    <ul className="grid gap-3">
                       {projects.map((project) => (
-                        <li key={project.id}>
-                          <div>
-                            <h2>{project.name}</h2>
-                            <p>{projectLabel[project.status]}</p>
+                        <li key={project.id} className="flex flex-wrap items-start justify-between gap-3 rounded-xl border p-4">
+                          <div className="grid gap-1">
+                            <h2 className="text-base font-[550]">{project.name}</h2>
+                            <p className="text-sm text-muted-foreground">{projectLabel[project.status]}</p>
                             {project.url ? (
-                              <a href={project.url} rel="noopener noreferrer">
+                              <a className="text-sm text-primary" href={project.url} rel="noopener noreferrer">
                                 Live site
                               </a>
                             ) : null}
                             {project.repoUrl ? (
-                              <a href={project.repoUrl} rel="noopener noreferrer">
+                              <a className="text-sm text-primary" href={project.repoUrl} rel="noopener noreferrer">
                                 Repository
                               </a>
                             ) : null}
                           </div>
-                          <div className="admin-record-actions">
-                            <a href={`/admin/manage/?mode=edit&kind=project&client=${selected.id}&id=${project.id}`}>Edit</a>
-                            <a href={`/admin/manage/?mode=delete&kind=project&client=${selected.id}&id=${project.id}`}>Delete</a>
+                          <div className="flex gap-2">
+                            <Button variant="outline" size="sm" asChild>
+                              <a href={`/admin/manage/?mode=edit&kind=project&client=${selected.id}&id=${project.id}`}>Edit</a>
+                            </Button>
+                            <Button variant="outline" size="sm" asChild>
+                              <a href={`/admin/manage/?mode=delete&kind=project&client=${selected.id}&id=${project.id}`}>Delete</a>
+                            </Button>
                           </div>
                         </li>
                       ))}
@@ -243,27 +304,31 @@ export function Desk({
                   </section>
                 ) : null}
                 {tab === "payments" ? (
-                  <section className="admin-panel" aria-label="Payments">
-                    <a className="admin-button" href={`/admin/manage/?mode=new&kind=payment&client=${selected.id}`}>
-                      Add payment
-                    </a>
-                    {payments.length === 0 ? <p className="admin-empty">No payments yet.</p> : null}
-                    <ul className="admin-records">
+                  <section className="mt-4 grid gap-3" aria-label="Payments">
+                    <Button size="sm" className="w-fit" asChild>
+                      <a href={`/admin/manage/?mode=new&kind=payment&client=${selected.id}`}>Add payment</a>
+                    </Button>
+                    {payments.length === 0 ? <p className="text-sm text-muted-foreground">No payments yet.</p> : null}
+                    <ul className="grid gap-3">
                       {payments.map((payment) => (
-                        <li key={payment.id}>
-                          <div>
-                            <h2>
+                        <li key={payment.id} className="flex flex-wrap items-start justify-between gap-3 rounded-xl border p-4">
+                          <div className="grid gap-1">
+                            <h2 className="text-base font-[550]">
                               {formatMoney(payment.amount, payment.currency)} · {paidLabel[payment.status]}
                             </h2>
-                            <p>
+                            <p className="text-sm text-muted-foreground">
                               {payment.dueDate ? `Due ${payment.dueDate}` : "No due date"}
                               {payment.paidAt ? ` · Paid ${formatWhen(payment.paidAt)}` : ""}
                             </p>
-                            {payment.note ? <p>{payment.note}</p> : null}
+                            {payment.note ? <p className="text-sm">{payment.note}</p> : null}
                           </div>
-                          <div className="admin-record-actions">
-                            <a href={`/admin/manage/?mode=edit&kind=payment&client=${selected.id}&id=${payment.id}`}>Edit</a>
-                            <a href={`/admin/manage/?mode=delete&kind=payment&client=${selected.id}&id=${payment.id}`}>Delete</a>
+                          <div className="flex gap-2">
+                            <Button variant="outline" size="sm" asChild>
+                              <a href={`/admin/manage/?mode=edit&kind=payment&client=${selected.id}&id=${payment.id}`}>Edit</a>
+                            </Button>
+                            <Button variant="outline" size="sm" asChild>
+                              <a href={`/admin/manage/?mode=delete&kind=payment&client=${selected.id}&id=${payment.id}`}>Delete</a>
+                            </Button>
                           </div>
                         </li>
                       ))}
@@ -271,21 +336,25 @@ export function Desk({
                   </section>
                 ) : null}
                 {tab === "notes" ? (
-                  <section className="admin-panel" aria-label="Notes">
-                    <a className="admin-button" href={`/admin/manage/?mode=new&kind=note&client=${selected.id}`}>
-                      Add note
-                    </a>
-                    {notes.length === 0 ? <p className="admin-empty">No notes yet.</p> : null}
-                    <ul className="admin-records">
+                  <section className="mt-4 grid gap-3" aria-label="Notes">
+                    <Button size="sm" className="w-fit" asChild>
+                      <a href={`/admin/manage/?mode=new&kind=note&client=${selected.id}`}>Add note</a>
+                    </Button>
+                    {notes.length === 0 ? <p className="text-sm text-muted-foreground">No notes yet.</p> : null}
+                    <ul className="grid gap-3">
                       {notes.map((note) => (
-                        <li key={note.id}>
-                          <div>
+                        <li key={note.id} className="flex flex-wrap items-start justify-between gap-3 rounded-xl border p-4">
+                          <div className="grid gap-1">
                             <p>{note.body}</p>
-                            <p>{formatWhen(note.createdAt)}</p>
+                            <p className="text-sm text-muted-foreground">{formatWhen(note.createdAt)}</p>
                           </div>
-                          <div className="admin-record-actions">
-                            <a href={`/admin/manage/?mode=edit&kind=note&client=${selected.id}&id=${note.id}`}>Edit</a>
-                            <a href={`/admin/manage/?mode=delete&kind=note&client=${selected.id}&id=${note.id}`}>Delete</a>
+                          <div className="flex gap-2">
+                            <Button variant="outline" size="sm" asChild>
+                              <a href={`/admin/manage/?mode=edit&kind=note&client=${selected.id}&id=${note.id}`}>Edit</a>
+                            </Button>
+                            <Button variant="outline" size="sm" asChild>
+                              <a href={`/admin/manage/?mode=delete&kind=note&client=${selected.id}&id=${note.id}`}>Delete</a>
+                            </Button>
                           </div>
                         </li>
                       ))}
@@ -293,57 +362,72 @@ export function Desk({
                   </section>
                 ) : null}
               </div>
-              <aside className="admin-contact" aria-label="Contact">
-                <h2>Contact</h2>
-                <p>{selected.contactName || "No contact name"}</p>
-                {selected.email ? (
-                  <p>
-                    <a href={`mailto:${selected.email}`}>{selected.email}</a>
-                    <CopyEmail email={selected.email} />
-                  </p>
-                ) : (
-                  <p>No email</p>
-                )}
-                {selected.phone ? (
-                  <p>
-                    {whatsappHref(selected.phone) ? (
-                      <a href={whatsappHref(selected.phone) ?? undefined} rel="noopener noreferrer">
-                        WhatsApp {selected.phone}
-                      </a>
-                    ) : (
-                      selected.phone
-                    )}
-                  </p>
-                ) : (
-                  <p>No phone</p>
-                )}
-                <p className={`admin-pill is-${selected.paidStatus}`}>{paidLabel[selected.paidStatus]}</p>
-                {selected.paidStatus === "paid" ? (
-                  <p>This client is marked paid.</p>
-                ) : (
-                  <form action={markPaidAction}>
-                    <input type="hidden" name="csrf" value={session.csrf} />
-                    <input type="hidden" name="clientId" value={selected.id} />
-                    <button className="admin-button" type="submit">
-                      Mark paid
-                    </button>
-                  </form>
-                )}
+            </>
+          ) : (
+            <>
+              <header className={headerRow}>
+                <SidebarTrigger className="hidden md:inline-flex" />
+                <p className="text-sm text-muted-foreground">Select a client, or add the first one.</p>
+              </header>
+              <div className="grid content-start gap-4 p-4">
+                <Button className="w-fit" asChild>
+                  <a href="/admin/manage/?mode=new&kind=client">Add client</a>
+                </Button>
+              </div>
+            </>
+          )}
+        </SidebarInset>
+        <aside aria-label="Contact" className="flex w-full shrink-0 flex-col border-t bg-card md:w-72 md:overflow-auto md:border-t-0 md:border-l">
+          <header className={headerRow}>
+            <h2 className="text-sm font-[550]">Contact</h2>
+          </header>
+          {selected ? (
+            <div className="grid gap-3 p-4 text-sm">
+              <p>{selected.contactName || "No contact name"}</p>
+              {selected.email ? (
+                <p className="flex flex-wrap items-center gap-2">
+                  <a className="break-all text-primary" href={`mailto:${selected.email}`}>
+                    {selected.email}
+                  </a>
+                  <CopyEmail email={selected.email} />
+                </p>
+              ) : (
+                <p className="text-muted-foreground">No email</p>
+              )}
+              {selected.phone ? (
+                <p>
+                  {whatsappHref(selected.phone) ? (
+                    <a className="text-primary" href={whatsappHref(selected.phone) ?? undefined} rel="noopener noreferrer">
+                      WhatsApp {selected.phone}
+                    </a>
+                  ) : (
+                    selected.phone
+                  )}
+                </p>
+              ) : (
+                <p className="text-muted-foreground">No phone</p>
+              )}
+              <StatusBadge status={selected.paidStatus} />
+              {selected.paidStatus === "paid" ? (
+                <p>This client is marked paid.</p>
+              ) : (
+                <form action={markPaidAction}>
+                  <input type="hidden" name="csrf" value={session.csrf} />
+                  <input type="hidden" name="clientId" value={selected.id} />
+                  <Button type="submit">Mark paid</Button>
+                </form>
+              )}
+              <Button variant="outline" className="w-fit text-primary" asChild>
                 <a href={`/admin/manage/?mode=delete&kind=client&client=${selected.id}&id=${selected.id}`}>Delete client</a>
-              </aside>
+              </Button>
             </div>
-          </>
-        ) : (
-          <div className="admin-main" id="main">
-            <h1>Clients</h1>
-            <p className="admin-empty">Select a client, or add the first one.</p>
-            <a className="admin-button" href="/admin/manage/?mode=new&kind=client">
-              Add client
-            </a>
-          </div>
-        )}
+          ) : (
+            <p className="p-4 text-sm text-muted-foreground">Select a client to see contact details.</p>
+          )}
+        </aside>
       </div>
-    </div>
+      {children}
+    </SidebarProvider>
   );
 }
 

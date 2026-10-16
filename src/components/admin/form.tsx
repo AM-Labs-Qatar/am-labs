@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
 import type { FormState } from "@/server/admin/model";
 
 const fieldLabel: Record<string, string> = {
@@ -39,7 +40,7 @@ export function AdminForm({
     <form action={formAction} className="admin-form">
       {children}
       {state.error || fieldErrors.length > 0 ? (
-        <div role="alert" className="admin-alert">
+        <div role="alert" className="rounded-md bg-accent px-3 py-2 text-sm">
           {state.error ? <p>{state.error}</p> : null}
           {fieldErrors.length > 0 ? (
             <ul>
@@ -52,9 +53,9 @@ export function AdminForm({
           ) : null}
         </div>
       ) : null}
-      <button className={danger ? "admin-button is-danger" : "admin-button"} disabled={pending} type="submit">
+      <Button className={danger ? "text-primary" : undefined} variant={danger ? "outline" : "default"} disabled={pending} type="submit">
         {pending ? pendingLabel : submitLabel}
-      </button>
+      </Button>
     </form>
   );
 }
