@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { logoutAction } from "@/app/admin/actions";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,18 +12,19 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export function AccountMenu({ csrf }: { csrf: string }) {
+export function AccountMenu({ csrf, compact = false }: { csrf: string; compact?: boolean }) {
+  const formId = useId();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className="w-full justify-between">
+        <Button variant="outline" size="sm" className={compact ? undefined : "w-full justify-between"} aria-label="Account">
           Account
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-56">
+      <DropdownMenuContent align={compact ? "end" : "start"} className="w-56">
         <DropdownMenuLabel>AM Labs</DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <form id="admin-logout" action={logoutAction}>
+        <form id={formId} action={logoutAction}>
           <input type="hidden" name="csrf" value={csrf} />
           <DropdownMenuItem asChild>
             <button type="submit" className="w-full">

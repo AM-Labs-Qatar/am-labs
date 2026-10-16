@@ -96,13 +96,41 @@
   .admin-body [data-slot="tabs-trigger"],
   .admin-body [data-slot="toggle-group-item"],
   .admin-body [data-slot="sidebar-menu-button"],
-  .admin-body [data-slot="select-trigger"] {
+  .admin-body [data-slot="dropdown-menu-item"],
+  .admin-body [data-slot="select-trigger"],
+  .admin-body [data-slot="command-input-wrapper"] {
     min-height: 44px;
   }
 
   .admin-body [data-slot="input"],
   .admin-body [data-slot="textarea"],
-  .admin-body [data-slot="select-trigger"] {
+  .admin-body [data-slot="select-trigger"],
+  .admin-body [data-slot="command-input"] {
     font-size: 16px;
   }
+}
+
+.admin-body {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.admin-body button,
+.admin-body a,
+.admin-body [role="button"] {
+  touch-action: manipulation;
+}
+
+/* Dark uses the same paper, ink, line, and mulberry values with their roles swapped. */
+html.dark {
+  --paper: #292925;
+  --ink: #faf9f6;
+  --surface: #65645f;
+  --white: #292925;
+  --muted: #dddad3;
+  --line: #65645f;
+  --tint: #603042;
+  --color-primary-foreground: #faf9f6;
+  --color-sidebar-primary-foreground: #faf9f6;
+  --color-destructive-foreground: #faf9f6;
+  color-scheme: dark;
 }

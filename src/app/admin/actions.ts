@@ -241,3 +241,10 @@ export async function markPaidAction(form: FormData): Promise<PaidResult> {
   }
   return { ok: true };
 }
+
+export async function markPaidFormAction(form: FormData): Promise<void> {
+  const clientId = String(form.get("clientId") ?? "");
+  const result = await markPaidAction(form);
+  if (!result.ok) redirect(adminHref({ client: clientId, notice: result.notice }));
+  redirect(adminHref({ client: clientId, tab: "overview" }));
+}
