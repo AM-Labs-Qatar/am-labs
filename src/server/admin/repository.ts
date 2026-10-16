@@ -11,7 +11,21 @@ import {
   type Project,
   type ProjectInput,
 } from "./model";
+import { last30Days, monthBounds, percentChange, qatarKey, type DayPoint, type PeriodChange } from "./overview";
 import { likeContains } from "./validate";
+
+export type StudioOverview = {
+  paid: { currency: string; amount: number }[];
+  outstanding: { currency: string; amount: number }[];
+  paidChange: PeriodChange;
+  activeProjects: number;
+  activeChange: PeriodChange;
+  clients: number;
+  clientChange: PeriodChange;
+  unpaidClients: number;
+  series: DayPoint[];
+  seriesTotal: number;
+};
 
 function nowIso(now?: string) {
   return now ?? new Date().toISOString();
@@ -68,6 +82,15 @@ function mapNote(row: Parameters<typeof text>[0]): Note {
   };
 }
 
+function clientOrder(sort?: string, dir?: "asc" | "desc") {
+  const direction = dir === "desc" ? "DESC" : "ASC";
+  if (sort === "updated") return `updated_at ${direction}, id ASC`;
+  if (sort === "contact") return `contact_name COLLATE NOCASE ${direction}, id ASC`;
+  if (sort === "paid") return `paid_status ${direction}, name COLLATE NOCASE ASC, id ASC`;
+  if (sort === "name") return `name COLLATE NOCASE ${direction}, id ASC`;
+  return "name COLLATE NOCASE ASC, id ASC";
+}
+
 const clientWhere = `WHERE (? = '' OR paid_status = ?)
     AND (? = '' OR name LIKE ? ESCAPE '\\' OR contact_name LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\')`;
 
@@ -115,7 +138,14 @@ function mapStats(sums: { rows: Parameters<typeof text>[0][] }, active: { rows: 
   };
 }
 
-export async function listClients(query: { q: string; paidStatus: string; limit: number; offset: number }) {
+export async function listClients(query: {
+  q: string;
+  paidStatus: string;
+  limit: number;
+  offset: number;
+  sort?: string;
+  dir?: "asc" | "desc";
+}) {
   const client = await database();
   const pattern = query.q ? likeContains(query.q) : "";
   const args: SqlValue[] = [query.paidStatus, query.paidStatus, query.q, pattern, pattern, pattern];
@@ -125,7 +155,7 @@ export async function listClients(query: { q: string; paidStatus: string; limit:
       {
         sql: `SELECT ${clientColumns}
           FROM clients ${clientWhere}
-          ORDER BY name COLLATE NOCASE ASC, id ASC
+          ORDER BY ${clientOrder(query.sort, query.dir)}
           LIMIT ? OFFSET ?`,
         args: [...args, query.limit, query.offset],
       },
@@ -133,6 +163,27 @@ export async function listClients(query: { q: string; paidStatus: string; limit:
     "read",
   );
   return { clients: rows.rows.map(mapClient), total: integer(total.rows[0], "count") };
+}
+
+export async function projectLabels(ids: string[]) {
+  const labels = new Map<string, string>();
+  if (ids.length === 0) return labels;
+  const client = await database();
+  const rows = await client.execute({
+    sql: `SELECT client_id, name FROM projects
+          WHERE client_id IN (${ids.map(() => "?").join(", ")})
+          ORDER BY name COLLATE NOCASE ASC, id ASC`,
+    args: ids,
+  });
+  const grouped = new Map<string, string[]>();
+  for (const row of rows.rows) {
+    const id = text(row, "client_id");
+    const names = grouped.get(id) ?? [];
+    names.push(text(row, "name"));
+    grouped.set(id, names);
+  }
+  for (const [id, names] of grouped) labels.set(id, names.join(", "));
+  return labels;
 }
 
 export async function getClient(id: string) {
@@ -396,6 +447,74 @@ export async function loadClientDetail(clientId: string) {
     projects: projects.rows.map(mapProject),
     payments: payments.rows.map(mapPayment),
     notes: notes.rows.map(mapNote),
+  };
+}
+
+function moneyRows(rows: { currency: string; amount: number }[]) {
+  const listed = rows.filter((row) => row.amount > 0);
+  if (listed.some((row) => row.currency === "QAR")) return listed;
+  return [{ currency: "QAR", amount: 0 }, ...listed];
+}
+
+async function sumPayments(statusSql: string, from?: string, to?: string) {
+  const client = await database();
+  const ranged = from != null && to != null;
+  const result = await client.execute({
+    sql: `SELECT currency, COALESCE(SUM(amount), 0) AS amount FROM payments
+          WHERE ${statusSql} ${ranged ? "AND paid_at >= ? AND paid_at < ?" : ""}
+          GROUP BY currency ORDER BY currency`,
+    args: ranged ? [from, to] : [],
+  });
+  return result.rows.map((row) => ({ currency: text(row, "currency"), amount: integer(row, "amount") }));
+}
+
+async function countOf(sql: string, args: SqlValue[] = []) {
+  const client = await database();
+  const result = await client.execute({ sql, args });
+  return integer(result.rows[0], "count");
+}
+
+export async function studioOverview(now = new Date()): Promise<StudioOverview> {
+  const months = monthBounds(now);
+  const window = last30Days(now);
+  const [paid, outstanding, paidThis, paidLast, activeProjects, activeBefore, clients, clientsBefore, unpaidClients, seriesRows] =
+    await Promise.all([
+      sumPayments("status = 'paid'"),
+      sumPayments("status != 'paid'"),
+      sumPayments("status = 'paid' AND currency = 'QAR'", months.thisStart, months.nextStart),
+      sumPayments("status = 'paid' AND currency = 'QAR'", months.previousStart, months.thisStart),
+      countOf("SELECT COUNT(*) AS count FROM projects WHERE status = 'active'"),
+      countOf("SELECT COUNT(*) AS count FROM projects WHERE status = 'active' AND created_at < ?", [months.thisStart]),
+      countOf("SELECT COUNT(*) AS count FROM clients"),
+      countOf("SELECT COUNT(*) AS count FROM clients WHERE created_at < ?", [months.thisStart]),
+      countOf("SELECT COUNT(*) AS count FROM clients WHERE paid_status != 'paid'"),
+      database().then((client) =>
+        client.execute({
+          sql: `SELECT paid_at, amount FROM payments
+                WHERE status = 'paid' AND currency = 'QAR' AND paid_at >= ? AND paid_at < ?`,
+          args: [window.from, window.to],
+        }),
+      ),
+    ]);
+  const series = window.days.map((day) => ({ ...day }));
+  const byDate = new Map(series.map((day) => [day.date, day]));
+  for (const row of seriesRows.rows) {
+    const point = byDate.get(qatarKey(text(row, "paid_at")));
+    if (point) point.amount += integer(row, "amount");
+  }
+  const paidNow = paidThis.find((row) => row.currency === "QAR")?.amount ?? 0;
+  const paidThen = paidLast.find((row) => row.currency === "QAR")?.amount ?? 0;
+  return {
+    paid: moneyRows(paid),
+    outstanding: moneyRows(outstanding),
+    paidChange: { current: paidNow, previous: paidThen, percent: percentChange(paidNow, paidThen) },
+    activeProjects,
+    activeChange: { current: activeProjects, previous: activeBefore, percent: percentChange(activeProjects, activeBefore) },
+    clients,
+    clientChange: { current: clients, previous: clientsBefore, percent: percentChange(clients, clientsBefore) },
+    unpaidClients,
+    series,
+    seriesTotal: series.reduce((sum, day) => sum + day.amount, 0),
   };
 }
 

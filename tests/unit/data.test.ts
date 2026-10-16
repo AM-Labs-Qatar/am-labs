@@ -10,6 +10,7 @@ import {
   listClients,
   listProjects,
   markClientPaid,
+  studioOverview,
 } from "@/server/admin/repository";
 import { useTestDb } from "./helpers";
 
@@ -43,6 +44,10 @@ describe("admin data", () => {
     expect(found.clients.map((client) => client.name)).toEqual(["Client 07"]);
     const injected = await listClients({ q: "%' OR 1=1 --", paidStatus: "", limit: 20, offset: 0 });
     expect(injected.total).toBe(0);
+    const named = await listClients({ q: "", paidStatus: "", limit: 1, offset: 0, sort: "name", dir: "desc" });
+    expect(named.clients[0]?.name).toBe("Client 44");
+    const plain = await listClients({ q: "", paidStatus: "", limit: 1, offset: 0 });
+    expect(plain.clients[0]?.name).toBe("Client 00");
   });
 
   it("keeps payment stats and removes child rows with the client", async () => {
@@ -76,5 +81,43 @@ describe("admin data", () => {
     expect(withReceipt.lastPayment?.amount).toBe(25000);
     expect(await deleteClient(client.id)).toBe(true);
     expect(await listProjects(client.id)).toEqual([]);
+  });
+
+  it("compares this month with the previous month from real payment rows", async () => {
+    const earlier = await createClient(
+      { name: "Earlier", contactName: "", email: "", phone: "", paidStatus: "paid" },
+      "2026-09-01T00:00:00.000Z",
+    );
+    const current = await createClient(
+      { name: "Current", contactName: "", email: "", phone: "", paidStatus: "unpaid" },
+      "2026-10-02T00:00:00.000Z",
+    );
+    await createProject(earlier.id, { name: "Site", url: "", repoUrl: "", status: "active" }, "2026-09-02T00:00:00.000Z");
+    await createPayment(
+      earlier.id,
+      { amount: 10000, currency: "QAR", status: "paid", dueDate: null, note: "" },
+      "2026-09-15T12:00:00.000Z",
+    );
+    await createPayment(
+      current.id,
+      { amount: 20000, currency: "QAR", status: "paid", dueDate: null, note: "" },
+      "2026-10-10T12:00:00.000Z",
+    );
+    await createPayment(
+      current.id,
+      { amount: 5000, currency: "QAR", status: "unpaid", dueDate: "2026-11-01", note: "" },
+      "2026-10-11T12:00:00.000Z",
+    );
+    const overview = await studioOverview(new Date("2026-10-16T10:00:00.000Z"));
+    expect(overview.paidChange).toEqual({ current: 20000, previous: 10000, percent: 100 });
+    expect(overview.outstanding).toEqual([{ currency: "QAR", amount: 5000 }]);
+    expect(overview.series).toHaveLength(30);
+    expect(overview.series.find((day) => day.date === "2026-10-10")?.amount).toBe(20000);
+    expect(overview.series.reduce((sum, day) => sum + day.amount, 0)).toBe(20000);
+    expect(overview.clients).toBe(2);
+    expect(overview.clientChange).toEqual({ current: 2, previous: 1, percent: 100 });
+    expect(overview.activeProjects).toBe(1);
+    expect(overview.activeChange.previous).toBe(1);
+    expect(overview.unpaidClients).toBe(1);
   });
 });

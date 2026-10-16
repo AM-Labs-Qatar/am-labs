@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#FAF9F6"/><g transform="translate(4 4)"><path d="M5 31 19 7l16 24-16-8L5 31Z" fill="#753C50"/><path d="m19 7 1 16 15 8" fill="none" stroke="#FAF9F6" stroke-width="1.5" stroke-linejoin="round"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <style>
+    .tile { fill: #FAF9F6; }
+    .cut { stroke: #FAF9F6; }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #292925; }
+      .cut { stroke: #292925; }
+    }
+  </style>
+  <rect class="tile" width="48" height="48" rx="12"/>
+  <g transform="translate(4 4)">
+    <path d="M5 31 19 7l16 24-16-8L5 31Z" fill="#753C50"/>
+    <path class="cut" d="m19 7 1 16 15 8" fill="none" stroke-width="1.5" stroke-linejoin="round"/>
+  </g>
+</svg>

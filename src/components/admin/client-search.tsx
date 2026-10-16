@@ -9,11 +9,17 @@ export function ClientSearch({
   paid,
   client,
   tab,
+  per = 10,
+  sort = "",
+  dir = "asc",
 }: {
   q: string;
   paid: string;
   client?: string;
   tab?: string;
+  per?: number;
+  sort?: string;
+  dir?: "asc" | "desc";
 }) {
   const router = useRouter();
   const [value, setValue] = useState(q);
@@ -36,16 +42,20 @@ export function ClientSearch({
       const params = new URLSearchParams();
       if (value) params.set("q", value);
       if (paid) params.set("paid", paid);
+      if (per !== 10) params.set("per", String(per));
+      if (sort) params.set("sort", sort);
+      if (sort && dir === "desc") params.set("dir", "desc");
       if (client) params.set("client", client);
       if (tab && tab !== "overview") params.set("tab", tab);
       const search = params.toString();
       router.replace(search ? `/admin/?${search}` : "/admin/");
     }, 200);
     return () => window.clearTimeout(timer);
-  }, [client, paid, q, router, tab, value]);
+  }, [client, dir, paid, per, q, router, sort, tab, value]);
 
   return (
-    <Command shouldFilter={false} className="rounded-md border bg-background **:data-[slot=command-input-wrapper]:border-0 **:data-[slot=command-input-wrapper]:px-2">
+    <div className="relative min-w-0 flex-1">
+    <Command shouldFilter={false} className="rounded-md border bg-background **:data-[slot=command-input-wrapper]:border-0 **:data-[slot=command-input-wrapper]:pe-10 **:data-[slot=command-input-wrapper]:px-2">
       <CommandInput
         ref={inputRef}
         id="q"
@@ -53,8 +63,13 @@ export function ClientSearch({
         onValueChange={setValue}
         placeholder="Name, contact, or email"
         aria-label="Search clients"
+        aria-keyshortcuts="Meta+K"
         className="h-9 text-base"
       />
     </Command>
+    <kbd className="pointer-events-none absolute end-3 top-1/2 hidden -translate-y-1/2 text-xs text-muted-foreground md:block" aria-hidden="true">
+      ⌘K
+    </kbd>
+    </div>
   );
 }

@@ -21,7 +21,7 @@ test("gates the desk, then signs in, adds a client, marks paid, and logs out", a
 
   await page.getByLabel("Password").fill(env.E2E_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: "Clients" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /, Abubaker$/ })).toBeVisible();
 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.screenshot({ path: "docs/admin/desktop-before.png", fullPage: true });
@@ -40,7 +40,7 @@ test("gates the desk, then signs in, adds a client, marks paid, and logs out", a
   await page.getByLabel("Amount").fill("1500");
   await page.getByRole("button", { name: "Mark paid" }).click();
   await expect(page.getByText("This client is marked paid.")).toBeVisible();
-  await expect(page.getByText("QAR 1,500.00", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Overview" }).getByText("QAR 1,500.00", { exact: true })).toBeVisible();
   await page.getByRole("tab", { name: "Payments" }).click();
   await expect(page.getByRole("heading", { name: /1,500\.00/ })).toBeVisible();
 
@@ -57,7 +57,8 @@ test("gates the desk, then signs in, adds a client, marks paid, and logs out", a
   await page.screenshot({ path: "docs/admin/mobile-after.png", fullPage: true });
   await page.setViewportSize({ width: 1280, height: 800 });
 
-  await page.getByRole("button", { name: "Account" }).click();
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.locator("header").getByRole("button", { name: "Account" }).click();
   await page.getByRole("menuitem", { name: "Log out" }).click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   const again = await page.request.get("/admin/", { maxRedirects: 0 });

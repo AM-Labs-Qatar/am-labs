@@ -16,11 +16,17 @@ export function PaidFilter({
   paid,
   client,
   tab,
+  per = 10,
+  sort = "",
+  dir = "asc",
 }: {
   q: string;
   paid: string;
   client?: string;
   tab?: string;
+  per?: number;
+  sort?: string;
+  dir?: "asc" | "desc";
 }) {
   const router = useRouter();
   return (
@@ -38,6 +44,9 @@ export function PaidFilter({
           adminHref({
             q: q || undefined,
             paid: value || undefined,
+            per: per !== 10 ? String(per) : undefined,
+            sort: sort || undefined,
+            dir: sort && dir === "desc" ? "desc" : undefined,
             client,
             tab: tab && tab !== "overview" ? tab : undefined,
           }),
