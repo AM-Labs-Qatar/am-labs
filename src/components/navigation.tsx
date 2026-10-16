@@ -9,12 +9,14 @@ export function Navigation({ locale }: { locale: Locale }) {
   const t = copy[locale];
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (pathname !== menuPath) {
+    setMenuPath(pathname);
+    setOpen(false);
+  }
   const toggle = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
   const current = pathname.replace(/^\/ar(?=\/|$)/, "").replace(/^\/|\/$/g, "");
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
   useEffect(() => {
     if (!open) return;
     header.current?.querySelector<HTMLAnchorElement>("nav a")?.focus();

@@ -1,0 +1,90 @@
+export const paidStatuses = ["paid", "unpaid", "overdue"] as const;
+export const projectStatuses = ["active", "paused", "archived"] as const;
+
+export type PaidStatus = (typeof paidStatuses)[number];
+export type ProjectStatus = (typeof projectStatuses)[number];
+
+export type Client = {
+  id: string;
+  name: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  paidStatus: PaidStatus;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type Project = {
+  id: string;
+  clientId: string;
+  name: string;
+  url: string;
+  repoUrl: string;
+  status: ProjectStatus;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type Payment = {
+  id: string;
+  clientId: string;
+  amount: number;
+  currency: string;
+  status: PaidStatus;
+  dueDate: string | null;
+  paidAt: string | null;
+  note: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type Note = {
+  id: string;
+  clientId: string;
+  body: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type ClientInput = {
+  name: string;
+  contactName: string;
+  email: string;
+  phone: string;
+  paidStatus: PaidStatus;
+};
+
+export type ProjectInput = {
+  name: string;
+  url: string;
+  repoUrl: string;
+  status: ProjectStatus;
+};
+
+export type PaymentInput = {
+  amount: number;
+  currency: string;
+  status: PaidStatus;
+  dueDate: string | null;
+  note: string;
+};
+
+export type ClientStats = {
+  paid: { currency: string; amount: number }[];
+  outstanding: { currency: string; amount: number }[];
+  activeProjects: number;
+  lastPayment: { paidAt: string; amount: number; currency: string } | null;
+};
+
+export type FieldErrors = Record<string, string>;
+export type FormState = { error: string; fields: FieldErrors };
+export const emptyForm: FormState = { error: "", fields: {} };
+
+export function isPaidStatus(value: unknown): value is PaidStatus {
+  return typeof value === "string" && paidStatuses.includes(value as PaidStatus);
+}
+
+export function isProjectStatus(value: unknown): value is ProjectStatus {
+  return typeof value === "string" && projectStatuses.includes(value as ProjectStatus);
+}
