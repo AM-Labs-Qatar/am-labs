@@ -10,19 +10,29 @@
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
     "typecheck": "tsc --noEmit",
-    "preview": "node scripts/preview.mjs",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "migrate": "node --experimental-strip-types scripts/migrate.ts",
+    "hash-admin-password": "node --experimental-strip-types scripts/hash-admin-password.ts",
+    "preview": "next start --hostname 127.0.0.1",
     "check:launch": "node scripts/check-launch.mjs && node scripts/check-export.mjs"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "@vercel/analytics": "^2.0.1",
     "next": "16.4.0",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.64.1",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "typescript": "^5.9.0"
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.1",
+    "typescript": "^5.9.0",
+    "vitest": "^5.0.4"
   }
 }

@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
+
 const url = process.env.NEXT_PUBLIC_SITE_URL || "https://amlabs.com";
 const failures = [];
 if (!/^https:\/\/[^/]+\.[^/]+\/?$/.test(url) || /example|localhost/.test(url))
@@ -16,23 +17,8 @@ for (const file of [
 ]) {
   if (!existsSync(file)) failures.push(`Missing asset: ${file}`);
 }
-for (const path of [
-  "index.html",
-  "ar/index.html",
-  "contact/index.html",
-  "ar/contact/index.html",
-  "404.html",
-  "sitemap.xml",
-  "robots.txt",
-]) {
-  if (!existsSync(`out/${path}`))
-    failures.push(`Build before launch: out/${path} is missing.`);
-}
-if (existsSync("out/ar/index.html")) {
-  const html = readFileSync("out/ar/index.html", "utf8");
-  if (!/<html[^>]+lang="ar"[^>]+dir="rtl"/.test(html))
-    failures.push("Arabic document language/direction is incorrect.");
-}
+if (!existsSync(".next/BUILD_ID"))
+  failures.push("Build before launch: .next/BUILD_ID is missing.");
 if (failures.length) {
   console.error(failures.join("\n"));
   process.exitCode = 1;

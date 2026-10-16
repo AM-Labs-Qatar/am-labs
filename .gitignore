@@ -4,5 +4,8 @@ out/
 .vercel/
 .env*
 !.env.example
+tests/.data/
+test-results/
+playwright-report/
 *.tsbuildinfo
 .DS_Store
