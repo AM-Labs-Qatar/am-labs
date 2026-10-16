@@ -22,11 +22,15 @@ export function whatsappHref(phone: string) {
   return `https://wa.me/${digits}`;
 }
 
-export function adminHref(query: Record<string, string | undefined>) {
+export function adminPath(path: string, query: Record<string, string | undefined>) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
     if (value) params.set(key, value);
   }
   const search = params.toString();
-  return search ? `/admin/?${search}` : "/admin/";
+  return search ? `${path}?${search}` : path;
+}
+
+export function adminHref(query: Record<string, string | undefined>) {
+  return adminPath("/admin/", query);
 }

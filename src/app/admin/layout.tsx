@@ -8,7 +8,7 @@ import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
   title: {
-    default: "Clients · AM Labs Admin",
+    default: "Dashboard · AM Labs Admin",
     template: "%s · AM Labs Admin",
   },
   robots: { index: false, follow: false, noarchive: true },

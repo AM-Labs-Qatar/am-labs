@@ -12,6 +12,7 @@ export function ClientSearch({
   per = 10,
   sort = "",
   dir = "asc",
+  path = "/admin/",
 }: {
   q: string;
   paid: string;
@@ -20,6 +21,7 @@ export function ClientSearch({
   per?: number;
   sort?: string;
   dir?: "asc" | "desc";
+  path?: string;
 }) {
   const router = useRouter();
   const [value, setValue] = useState(q);
@@ -48,10 +50,10 @@ export function ClientSearch({
       if (client) params.set("client", client);
       if (tab && tab !== "overview") params.set("tab", tab);
       const search = params.toString();
-      router.replace(search ? `/admin/?${search}` : "/admin/");
+      router.replace(search ? `${path}?${search}` : path);
     }, 200);
     return () => window.clearTimeout(timer);
-  }, [client, dir, paid, per, q, router, sort, tab, value]);
+  }, [client, dir, paid, path, per, q, router, sort, tab, value]);
 
   return (
     <div className="relative min-w-0 flex-1">

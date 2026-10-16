@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { adminHref } from "@/server/admin/format";
+import { adminPath } from "@/server/admin/format";
 
 const options = [
   ["", "All"],
@@ -19,6 +19,7 @@ export function PaidFilter({
   per = 10,
   sort = "",
   dir = "asc",
+  path = "/admin/",
 }: {
   q: string;
   paid: string;
@@ -27,6 +28,7 @@ export function PaidFilter({
   per?: number;
   sort?: string;
   dir?: "asc" | "desc";
+  path?: string;
 }) {
   const router = useRouter();
   return (
@@ -41,7 +43,7 @@ export function PaidFilter({
         if (!next) return;
         const value = next === "all" ? "" : next;
         router.push(
-          adminHref({
+          adminPath(path, {
             q: q || undefined,
             paid: value || undefined,
             per: per !== 10 ? String(per) : undefined,
