@@ -68,30 +68,77 @@ function mapNote(row: Parameters<typeof text>[0]): Note {
   };
 }
 
+const clientWhere = `WHERE (? = '' OR paid_status = ?)
+    AND (? = '' OR name LIKE ? ESCAPE '\\' OR contact_name LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\')`;
+
+const clientColumns = "id, name, contact_name, email, phone, paid_status, created_at, updated_at";
+
+const projectColumns = "id, client_id, name, url, repo_url, status, created_at, updated_at";
+
+const paymentColumns = "id, client_id, amount, currency, status, due_date, paid_at, note, created_at, updated_at";
+
+const statsSumsSql = `SELECT currency,
+            SUM(CASE WHEN status = 'paid' THEN amount ELSE 0 END) AS paid_minor,
+            SUM(CASE WHEN status != 'paid' THEN amount ELSE 0 END) AS outstanding_minor
+          FROM payments WHERE client_id = ? GROUP BY currency ORDER BY currency`;
+
+const activeProjectsSql = "SELECT COUNT(*) AS count FROM projects WHERE client_id = ? AND status = 'active'";
+
+const lastPaymentSql = `SELECT paid_at, amount, currency FROM payments
+          WHERE client_id = ? AND paid_at IS NOT NULL
+          ORDER BY paid_at DESC LIMIT 1`;
+
+const projectsSql = `SELECT ${projectColumns}
+          FROM projects WHERE client_id = ? ORDER BY name COLLATE NOCASE ASC, id ASC`;
+
+const paymentsSql = `SELECT ${paymentColumns}
+          FROM payments WHERE client_id = ? ORDER BY due_date IS NULL, due_date ASC, created_at DESC`;
+
+const notesSql = "SELECT id, client_id, body, created_at, updated_at FROM notes WHERE client_id = ? ORDER BY created_at DESC, id DESC";
+
+function mapStats(sums: { rows: Parameters<typeof text>[0][] }, active: { rows: Parameters<typeof text>[0][] }, last: { rows: Parameters<typeof text>[0][] }): ClientStats {
+  return {
+    paid: sums.rows
+      .map((row) => ({ currency: text(row, "currency"), amount: integer(row, "paid_minor") }))
+      .filter((row) => row.amount > 0),
+    outstanding: sums.rows
+      .map((row) => ({ currency: text(row, "currency"), amount: integer(row, "outstanding_minor") }))
+      .filter((row) => row.amount > 0),
+    activeProjects: integer(active.rows[0], "count"),
+    lastPayment: last.rows[0]
+      ? {
+          paidAt: text(last.rows[0], "paid_at"),
+          amount: integer(last.rows[0], "amount"),
+          currency: text(last.rows[0], "currency"),
+        }
+      : null,
+  };
+}
+
 export async function listClients(query: { q: string; paidStatus: string; limit: number; offset: number }) {
   const client = await database();
-  const where = `WHERE (? = '' OR paid_status = ?)
-    AND (? = '' OR name LIKE ? ESCAPE '\\' OR contact_name LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\')`;
   const pattern = query.q ? likeContains(query.q) : "";
   const args: SqlValue[] = [query.paidStatus, query.paidStatus, query.q, pattern, pattern, pattern];
-  const total = await client.execute({
-    sql: `SELECT COUNT(*) AS count FROM clients ${where}`,
-    args,
-  });
-  const rows = await client.execute({
-    sql: `SELECT id, name, contact_name, email, phone, paid_status, created_at, updated_at
-          FROM clients ${where}
+  const [total, rows] = await client.batch(
+    [
+      { sql: `SELECT COUNT(*) AS count FROM clients ${clientWhere}`, args },
+      {
+        sql: `SELECT ${clientColumns}
+          FROM clients ${clientWhere}
           ORDER BY name COLLATE NOCASE ASC, id ASC
           LIMIT ? OFFSET ?`,
-    args: [...args, query.limit, query.offset],
-  });
+        args: [...args, query.limit, query.offset],
+      },
+    ],
+    "read",
+  );
   return { clients: rows.rows.map(mapClient), total: integer(total.rows[0], "count") };
 }
 
 export async function getClient(id: string) {
   const client = await database();
   const result = await client.execute({
-    sql: "SELECT id, name, contact_name, email, phone, paid_status, created_at, updated_at FROM clients WHERE id = ?",
+    sql: `SELECT ${clientColumns} FROM clients WHERE id = ?`,
     args: [id],
   });
   return result.rows[0] ? mapClient(result.rows[0]) : null;
@@ -147,8 +194,7 @@ export async function deleteClient(id: string) {
 export async function listProjects(clientId: string) {
   const client = await database();
   const result = await client.execute({
-    sql: `SELECT id, client_id, name, url, repo_url, status, created_at, updated_at
-          FROM projects WHERE client_id = ? ORDER BY name COLLATE NOCASE ASC, id ASC`,
+    sql: projectsSql,
     args: [clientId],
   });
   return result.rows.map(mapProject);
@@ -157,7 +203,7 @@ export async function listProjects(clientId: string) {
 export async function getProject(clientId: string, id: string) {
   const client = await database();
   const result = await client.execute({
-    sql: `SELECT id, client_id, name, url, repo_url, status, created_at, updated_at
+    sql: `SELECT ${projectColumns}
           FROM projects WHERE client_id = ? AND id = ?`,
     args: [clientId, id],
   });
@@ -208,8 +254,7 @@ export async function deleteProject(clientId: string, id: string) {
 export async function listPayments(clientId: string) {
   const client = await database();
   const result = await client.execute({
-    sql: `SELECT id, client_id, amount, currency, status, due_date, paid_at, note, created_at, updated_at
-          FROM payments WHERE client_id = ? ORDER BY due_date IS NULL, due_date ASC, created_at DESC`,
+    sql: paymentsSql,
     args: [clientId],
   });
   return result.rows.map(mapPayment);
@@ -218,7 +263,7 @@ export async function listPayments(clientId: string) {
 export async function getPayment(clientId: string, id: string) {
   const client = await database();
   const result = await client.execute({
-    sql: `SELECT id, client_id, amount, currency, status, due_date, paid_at, note, created_at, updated_at
+    sql: `SELECT ${paymentColumns}
           FROM payments WHERE client_id = ? AND id = ?`,
     args: [clientId, id],
   });
@@ -275,7 +320,7 @@ export async function deletePayment(clientId: string, id: string) {
 export async function listNotes(clientId: string) {
   const client = await database();
   const result = await client.execute({
-    sql: "SELECT id, client_id, body, created_at, updated_at FROM notes WHERE client_id = ? ORDER BY created_at DESC, id DESC",
+    sql: notesSql,
     args: [clientId],
   });
   return result.rows.map(mapNote);
@@ -322,38 +367,35 @@ export async function deleteNote(clientId: string, id: string) {
 
 export async function clientStats(clientId: string): Promise<ClientStats> {
   const client = await database();
-  const sums = await client.execute({
-    sql: `SELECT currency,
-            SUM(CASE WHEN status = 'paid' THEN amount ELSE 0 END) AS paid_minor,
-            SUM(CASE WHEN status != 'paid' THEN amount ELSE 0 END) AS outstanding_minor
-          FROM payments WHERE client_id = ? GROUP BY currency ORDER BY currency`,
-    args: [clientId],
-  });
-  const active = await client.execute({
-    sql: "SELECT COUNT(*) AS count FROM projects WHERE client_id = ? AND status = 'active'",
-    args: [clientId],
-  });
-  const last = await client.execute({
-    sql: `SELECT paid_at, amount, currency FROM payments
-          WHERE client_id = ? AND paid_at IS NOT NULL
-          ORDER BY paid_at DESC LIMIT 1`,
-    args: [clientId],
-  });
+  const [sums, active, last] = await client.batch(
+    [
+      { sql: statsSumsSql, args: [clientId] },
+      { sql: activeProjectsSql, args: [clientId] },
+      { sql: lastPaymentSql, args: [clientId] },
+    ],
+    "read",
+  );
+  return mapStats(sums, active, last);
+}
+
+export async function loadClientDetail(clientId: string) {
+  const client = await database();
+  const [sums, active, last, projects, payments, notes] = await client.batch(
+    [
+      { sql: statsSumsSql, args: [clientId] },
+      { sql: activeProjectsSql, args: [clientId] },
+      { sql: lastPaymentSql, args: [clientId] },
+      { sql: projectsSql, args: [clientId] },
+      { sql: paymentsSql, args: [clientId] },
+      { sql: notesSql, args: [clientId] },
+    ],
+    "read",
+  );
   return {
-    paid: sums.rows
-      .map((row) => ({ currency: text(row, "currency"), amount: integer(row, "paid_minor") }))
-      .filter((row) => row.amount > 0),
-    outstanding: sums.rows
-      .map((row) => ({ currency: text(row, "currency"), amount: integer(row, "outstanding_minor") }))
-      .filter((row) => row.amount > 0),
-    activeProjects: integer(active.rows[0], "count"),
-    lastPayment: last.rows[0]
-      ? {
-          paidAt: text(last.rows[0], "paid_at"),
-          amount: integer(last.rows[0], "amount"),
-          currency: text(last.rows[0], "currency"),
-        }
-      : null,
+    stats: mapStats(sums, active, last),
+    projects: projects.rows.map(mapProject),
+    payments: payments.rows.map(mapPayment),
+    notes: notes.rows.map(mapNote),
   };
 }
 

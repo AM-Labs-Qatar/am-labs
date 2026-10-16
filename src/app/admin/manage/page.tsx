@@ -8,14 +8,14 @@ import {
 } from "@/app/admin/actions";
 import { AdminSelect } from "@/components/admin/admin-select";
 import { AdminForm } from "@/components/admin/form";
+import { ClientPanel } from "@/components/admin/client-panel";
 import { Desk } from "@/components/admin/desk";
 import { ManageSheet } from "@/components/admin/manage-sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { adminHref } from "@/server/admin/format";
-import { loadDesk, searchFrom } from "@/server/admin/load";
-import { getNote, getPayment, getProject } from "@/server/admin/repository";
+import { loadManage, searchFrom } from "@/server/admin/load";
 
 export const dynamic = "force-dynamic";
 
@@ -38,9 +38,9 @@ export default async function Page({
   const mode = one(raw.mode);
   const kind = one(raw.kind);
   if (!modes.includes(mode as Mode) || !kinds.includes(kind as Kind)) notFound();
-  const desk = await loadDesk(params);
-  const clientId = params.get("client") ?? desk.selected?.id ?? "";
   const id = params.get("id") ?? "";
+  const desk = await loadManage(params, kind as Kind, id);
+  const clientId = params.get("client") ?? desk.selected?.id ?? "";
   const client = kind === "client" && mode !== "new" ? desk.selected : clientId ? desk.selected : null;
   const backHref = adminHref({
     q: desk.query.q || undefined,
@@ -49,18 +49,31 @@ export default async function Page({
     client: client?.id,
     tab: desk.tab !== "overview" ? desk.tab : undefined,
   });
+  const detail = (
+    <ClientPanel
+      session={desk.session}
+      query={desk.query}
+      selected={client}
+      tab={desk.tab}
+      stats={null}
+      projects={[]}
+      payments={[]}
+      notes={[]}
+      placeholder={Boolean(client)}
+    />
+  );
   if (kind !== "client" && !client) {
     return (
-      <Desk {...desk} pane="client">
+      <Desk session={desk.session} query={desk.query} clients={desk.clients} total={desk.total} selected={desk.selected} tab={desk.tab} pane="client" detail={detail}>
         <ManageSheet title="Choose a client first" description={`Open a client, then add a ${kind}.`} backHref="/admin/">
           <p>Open a client, then add a {kind}.</p>
         </ManageSheet>
       </Desk>
     );
   }
-  const project = kind === "project" && id ? await getProject(clientId, id) : null;
-  const payment = kind === "payment" && id ? await getPayment(clientId, id) : null;
-  const note = kind === "note" && id ? await getNote(clientId, id) : null;
+  const project = desk.project;
+  const payment = desk.payment;
+  const note = desk.note;
   if (mode !== "new" && kind === "client" && !client) notFound();
   if (mode !== "new" && kind === "project" && !project) notFound();
   if (mode !== "new" && kind === "payment" && !payment) notFound();
@@ -75,7 +88,16 @@ export default async function Page({
 
   const heading = title[0].toUpperCase() + title.slice(1);
   return (
-    <Desk {...desk} pane="client" selected={client ?? desk.selected}>
+    <Desk
+      session={desk.session}
+      query={desk.query}
+      clients={desk.clients}
+      total={desk.total}
+      selected={client ?? desk.selected}
+      tab={desk.tab}
+      pane="client"
+      detail={detail}
+    >
       <ManageSheet title={heading} description={heading} backHref={backHref}>
       {mode === "delete" ? (
         <AdminForm action={deleteRecordAction} submitLabel={`Delete ${kind}`} pendingLabel="Deleting" danger>

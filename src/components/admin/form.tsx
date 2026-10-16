@@ -1,7 +1,9 @@
 "use client";
 
-import { useActionState, type ReactNode } from "react";
+import { useActionState, useEffect, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { useDeskLive } from "@/components/admin/desk-live";
 import type { FormState } from "@/server/admin/model";
 
 const fieldLabel: Record<string, string> = {
@@ -21,6 +23,19 @@ const fieldLabel: Record<string, string> = {
   form: "Form",
 };
 
+function stageNote(form: FormData, live: ReturnType<typeof useDeskLive>) {
+  const clientId = String(form.get("clientId") ?? "");
+  if (!clientId) return () => undefined;
+  if (String(form.get("kind") ?? "") === "note") {
+    return live.stageNote({ op: "delete", clientId, id: String(form.get("id") ?? "") });
+  }
+  if (!form.has("body")) return () => undefined;
+  const body = String(form.get("body") ?? "").trim();
+  if (!body) return () => undefined;
+  const id = String(form.get("id") ?? "");
+  return live.stageNote(id ? { op: "edit", clientId, id, body } : { op: "add", clientId, body });
+}
+
 export function AdminForm({
   action,
   submitLabel,
@@ -34,7 +49,19 @@ export function AdminForm({
   danger?: boolean;
   children: ReactNode;
 }) {
-  const [state, formAction, pending] = useActionState(action, { error: "", fields: {} });
+  const router = useRouter();
+  const live = useDeskLive();
+  const [state, formAction, pending] = useActionState(async (previous: FormState, form: FormData) => {
+    const undo = stageNote(form, live);
+    const result = await action(previous, form);
+    if (result.error || !result.next) undo();
+    return result;
+  }, { error: "", fields: {} });
+  useEffect(() => {
+    if (!state.next) return;
+    router.push(state.next);
+    router.refresh();
+  }, [router, state.next]);
   const fieldErrors = Object.entries(state.fields);
   return (
     <form action={formAction} className="admin-form">

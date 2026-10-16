@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export function SectionTabs({
@@ -14,9 +15,9 @@ export function SectionTabs({
       <TabsList variant="line" aria-label="Client sections" className="h-9 w-full justify-start bg-transparent p-0">
         {links.map((item) => (
           <TabsTrigger key={item.value} value={item.value} asChild className="flex-none px-3">
-            <a href={item.href} aria-current={tab === item.value ? "page" : undefined}>
+            <Link href={item.href} aria-current={tab === item.value ? "page" : undefined}>
               {item.label}
-            </a>
+            </Link>
           </TabsTrigger>
         ))}
       </TabsList>
