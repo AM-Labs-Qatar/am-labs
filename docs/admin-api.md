@@ -92,7 +92,9 @@ curl -sS -X DELETE "https://amlabs.com/api/admin/clients/<client-id>/payments/<p
   -H "Authorization: Bearer $ADMIN_API_KEY"
 
 curl -sS -X POST "https://amlabs.com/api/admin/clients/<client-id>/mark-paid/" \
-  -H "Authorization: Bearer $ADMIN_API_KEY"
+  -H "Authorization: Bearer $ADMIN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"amount":150000,"currency":"QAR"}'
 
 curl -sS "https://amlabs.com/api/admin/clients/<client-id>/notes/" \
   -H "Authorization: Bearer $ADMIN_API_KEY" \
@@ -115,6 +117,6 @@ List filters:
 - `limit` defaults to 25 and caps at 100.
 - `offset` defaults to 0. The desk uses `page` the same way.
 
-`paidStatus` on a client is the badge. Payment rows are the ledger. Mark paid sets the badge to paid and closes unpaid or overdue payments.
+`paidStatus` on a client is the badge. Payment rows are the ledger. Mark paid with an amount, in minor units, records that QAR payment and sets the badge to paid. A call with no amount still sets the badge to paid and closes unpaid or overdue payments.
 
 Project `status` is `active`, `paused`, or `archived`.

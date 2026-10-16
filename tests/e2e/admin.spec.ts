@@ -37,12 +37,12 @@ test("gates the desk, then signs in, adds a client, marks paid, and logs out", a
   await page.getByRole("button", { name: "Add client" }).click();
   await expect(page.getByRole("heading", { name: "Sushinaa" })).toBeVisible();
 
-  await page.getByRole("tab", { name: "Payments" }).click();
-  await page.getByRole("link", { name: "Add payment" }).click();
   await page.getByLabel("Amount").fill("1500");
-  await page.getByRole("button", { name: "Add payment" }).click();
   await page.getByRole("button", { name: "Mark paid" }).click();
   await expect(page.getByText("This client is marked paid.")).toBeVisible();
+  await expect(page.getByText("QAR 1,500.00", { exact: true })).toBeVisible();
+  await page.getByRole("tab", { name: "Payments" }).click();
+  await expect(page.getByRole("heading", { name: /1,500\.00/ })).toBeVisible();
 
   const listed = await page.request.get("/api/admin/clients/?q=Sushinaa", {
     headers: { authorization: `Bearer ${env.ADMIN_API_KEY}` },

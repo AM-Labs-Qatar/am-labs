@@ -357,17 +357,29 @@ export async function clientStats(clientId: string): Promise<ClientStats> {
   };
 }
 
-export async function markClientPaid(id: string, now = nowIso()) {
+export async function markClientPaid(
+  id: string,
+  receipt?: { amount: number; currency: string },
+  now = nowIso(),
+) {
   const current = await getClient(id);
   if (!current) return null;
   const client = await database();
   const tx = await client.transaction("write");
   try {
-    await tx.execute({
-      sql: `UPDATE payments SET status = 'paid', paid_at = COALESCE(paid_at, ?), updated_at = ?
-            WHERE client_id = ? AND status != 'paid'`,
-      args: [now, now, id],
-    });
+    if (receipt) {
+      await tx.execute({
+        sql: `INSERT INTO payments (id, client_id, amount, currency, status, due_date, paid_at, note, created_at, updated_at)
+              VALUES (?, ?, ?, ?, 'paid', NULL, ?, '', ?, ?)`,
+        args: [randomUUID(), id, receipt.amount, receipt.currency, now, now, now],
+      });
+    } else {
+      await tx.execute({
+        sql: `UPDATE payments SET status = 'paid', paid_at = COALESCE(paid_at, ?), updated_at = ?
+              WHERE client_id = ? AND status != 'paid'`,
+        args: [now, now, id],
+      });
+    }
     await tx.execute({
       sql: "UPDATE clients SET paid_status = 'paid', updated_at = ? WHERE id = ?",
       args: [now, id],

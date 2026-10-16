@@ -7,6 +7,7 @@ import { PaidFilter } from "@/components/admin/paid-filter";
 import { SectionTabs } from "@/components/admin/section-tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
@@ -72,6 +73,7 @@ function MoneyLines({ rows, empty }: { rows: { currency: string; amount: number 
 function noticeText(notice: string) {
   if (notice === "expired") return "The form expired. Reload and try again.";
   if (notice === "missing") return "That record was not found.";
+  if (notice === "amount") return "Enter the amount in QAR.";
   return "Could not save that change.";
 }
 
@@ -411,9 +413,25 @@ export function Desk({
               {selected.paidStatus === "paid" ? (
                 <p>This client is marked paid.</p>
               ) : (
-                <form action={markPaidAction}>
+                <form action={markPaidAction} className="grid gap-2">
                   <input type="hidden" name="csrf" value={session.csrf} />
                   <input type="hidden" name="clientId" value={selected.id} />
+                  <label className="text-sm font-medium" htmlFor="amount-paid">
+                    Amount
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <Input
+                      id="amount-paid"
+                      name="amount"
+                      inputMode="decimal"
+                      autoComplete="off"
+                      required
+                      aria-describedby="amount-paid-currency"
+                    />
+                    <span id="amount-paid-currency" className="text-sm text-muted-foreground">
+                      QAR
+                    </span>
+                  </div>
                   <Button type="submit">Mark paid</Button>
                 </form>
               )}
