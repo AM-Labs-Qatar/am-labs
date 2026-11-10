@@ -5,7 +5,14 @@ import { ThemeProvider } from "next-themes";
 
 export function AdminTheme({ children }: { children: ReactNode }) {
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange storageKey="am-admin-theme">
+    <ThemeProvider
+      attribute="class"
+      forcedTheme="light"
+      defaultTheme="light"
+      enableSystem={false}
+      disableTransitionOnChange
+      storageKey="am-admin-theme"
+    >
       {children}
     </ThemeProvider>
   );

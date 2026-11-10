@@ -1,4 +1,6 @@
 import {
+  isClientStage,
+  isContractStatus,
   isPaidStatus,
   isProjectStatus,
   type ClientInput,
@@ -47,6 +49,14 @@ function optionalUrl(source: Record<string, unknown>, key: string, errors: Field
   return url;
 }
 
+function optionalQuoteUrl(source: Record<string, unknown>, key: string, errors: FieldErrors) {
+  const url = stringField(source, key, errors, urlLimit);
+  if (url && !/^https?:\/\//i.test(url) && !url.startsWith("/")) {
+    errors[key] = "Enter a full http(s) link or a path starting with /.";
+  }
+  return url;
+}
+
 export function validateClient(value: unknown, partial = false): { value?: Partial<ClientInput>; errors: FieldErrors } {
   const source = asRecord(value);
   if (!source) return { errors: { form: "Send a JSON object." } };
@@ -62,10 +72,24 @@ export function validateClient(value: unknown, partial = false): { value?: Parti
     else if (!isPaidStatus(source.paidStatus)) errors.paidStatus = "Choose paid, unpaid, or overdue.";
     else paidStatus = source.paidStatus;
   }
+  let stage: ClientInput["stage"] | undefined;
+  if (source.stage !== undefined || !partial) {
+    if (source.stage === undefined) stage = "lead";
+    else if (!isClientStage(source.stage)) errors.stage = "Choose a sales stage.";
+    else stage = source.stage;
+  }
+  let contractStatus: ClientInput["contractStatus"] | undefined;
+  if (source.contractStatus !== undefined || !partial) {
+    if (source.contractStatus === undefined) contractStatus = "none";
+    else if (!isContractStatus(source.contractStatus)) errors.contractStatus = "Choose a contract status.";
+    else contractStatus = source.contractStatus;
+  }
+  const quoteUrl =
+    source.quoteUrl === undefined && partial ? undefined : optionalQuoteUrl(source, "quoteUrl", errors);
   if (Object.keys(errors).length) return { errors };
   return {
     errors,
-    value: { name, contactName, email, phone, paidStatus } as Partial<ClientInput>,
+    value: { name, contactName, email, phone, paidStatus, stage, contractStatus, quoteUrl } as Partial<ClientInput>,
   };
 }
 
@@ -134,6 +158,9 @@ export function clientFromForm(form: FormData) {
     email: form.get("email"),
     phone: form.get("phone"),
     paidStatus: form.get("paidStatus") || "unpaid",
+    stage: form.get("stage") || "lead",
+    contractStatus: form.get("contractStatus") || "none",
+    quoteUrl: form.get("quoteUrl") || "",
   });
 }
 
@@ -167,6 +194,7 @@ export function noteFromForm(form: FormData) {
 export function pageQuery(params: URLSearchParams) {
   const q = (params.get("q") ?? "").trim().slice(0, nameLimit);
   const paid = params.get("paid") ?? "";
+  const stage = params.get("stage") ?? "";
   const pageRaw = Number(params.get("page") ?? "1");
   const page = Number.isInteger(pageRaw) && pageRaw > 0 ? Math.min(pageRaw, 10000) : 1;
   const limitRaw = Number(params.get("limit") ?? "25");
@@ -176,6 +204,7 @@ export function pageQuery(params: URLSearchParams) {
   return {
     q,
     paidStatus: isPaidStatus(paid) ? paid : "",
+    stage: isClientStage(stage) ? stage : "",
     page,
     limit,
     offset,

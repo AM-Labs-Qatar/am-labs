@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { Desk } from "@/components/admin/desk";
-import { loadDesk, searchFrom } from "@/server/admin/load";
+import { Dashboard } from "@/components/admin/dashboard";
+import { requirePageSession } from "@/server/admin/guard";
+import { deskHome } from "@/server/admin/repository";
 
 export const dynamic = "force-dynamic";
 
@@ -8,18 +9,8 @@ export const metadata: Metadata = {
   title: "Dashboard",
 };
 
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const params = searchFrom(await searchParams);
-  const desk = await loadDesk(params);
-  return (
-    <Desk
-      {...desk}
-      notice={params.get("notice") ?? undefined}
-      pane={desk.selected ? "client" : "list"}
-    />
-  );
+export default async function Page() {
+  const session = await requirePageSession();
+  const home = await deskHome();
+  return <Dashboard session={session} home={home} />;
 }

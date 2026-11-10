@@ -10,6 +10,8 @@ import {
   listClients,
   listProjects,
   markClientPaid,
+  deskHeadline,
+  overviewFromHeadline,
   studioOverview,
 } from "@/server/admin/repository";
 import { useTestDb } from "./helpers";
@@ -20,7 +22,7 @@ describe("admin data", () => {
   it("applies the migration once", async () => {
     await migrate(db());
     const versions = await db().execute("SELECT version FROM schema_migrations");
-    expect(versions.rows.map((row) => row.version)).toEqual(["001_admin"]);
+    expect(versions.rows.map((row) => row.version)).toEqual(["001_admin", "002_client_pipeline", "003_client_quote"]);
   });
 
   it("searches, filters, and pages clients, and treats search text as a literal", async () => {
@@ -31,6 +33,9 @@ describe("admin data", () => {
         email: index === 7 ? "nora@example.com" : "",
         phone: "",
         paidStatus: index % 2 === 0 ? "paid" : "unpaid",
+        stage: "lead",
+        contractStatus: "none",
+      quoteUrl: "",
       });
     }
     const page = await listClients({ q: "", paidStatus: "", limit: 20, offset: 20 });
@@ -57,6 +62,9 @@ describe("admin data", () => {
       email: "abu@example.com",
       phone: "+97455550000",
       paidStatus: "unpaid",
+      stage: "lead",
+      contractStatus: "none",
+      quoteUrl: "",
     });
     await createProject(client.id, { name: "Menu", url: "https://example.com", repoUrl: "", status: "active" });
     await createPayment(client.id, {
@@ -85,11 +93,17 @@ describe("admin data", () => {
 
   it("compares this month with the previous month from real payment rows", async () => {
     const earlier = await createClient(
-      { name: "Earlier", contactName: "", email: "", phone: "", paidStatus: "paid" },
+      { name: "Earlier", contactName: "", email: "", phone: "", paidStatus: "paid",
+      stage: "lead",
+      contractStatus: "none",
+      quoteUrl: "" },
       "2026-09-01T00:00:00.000Z",
     );
     const current = await createClient(
-      { name: "Current", contactName: "", email: "", phone: "", paidStatus: "unpaid" },
+      { name: "Current", contactName: "", email: "", phone: "", paidStatus: "unpaid",
+      stage: "lead",
+      contractStatus: "none",
+      quoteUrl: "" },
       "2026-10-02T00:00:00.000Z",
     );
     await createProject(earlier.id, { name: "Site", url: "", repoUrl: "", status: "active" }, "2026-09-02T00:00:00.000Z");
@@ -119,5 +133,36 @@ describe("admin data", () => {
     expect(overview.activeProjects).toBe(1);
     expect(overview.activeChange.previous).toBe(1);
     expect(overview.unpaidClients).toBe(1);
+  });
+
+  it("loads the clients subtitle without the dashboard series", async () => {
+    await migrate(db());
+    await createClient({
+      name: "Open Co",
+      contactName: "A",
+      email: "a@example.com",
+      phone: "",
+      paidStatus: "unpaid",
+      stage: "lead",
+      contractStatus: "none",
+      quoteUrl: "",
+    });
+    await createClient({
+      name: "Paid Co",
+      contactName: "B",
+      email: "b@example.com",
+      phone: "",
+      paidStatus: "paid",
+      stage: "lead",
+      contractStatus: "none",
+      quoteUrl: "",
+    });
+    const headline = await deskHeadline();
+    expect(headline).toEqual({ clients: 2, unpaidClients: 1 });
+    const overview = overviewFromHeadline(headline);
+    expect(overview.clients).toBe(2);
+    expect(overview.unpaidClients).toBe(1);
+    expect(overview.series).toEqual([]);
+    expect(overview.seriesTotal).toBe(0);
   });
 });

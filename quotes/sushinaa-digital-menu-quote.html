@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quote · Sushinaa digital menu · AM Labs</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 0;
+      }
+
+      :root {
+        --paper: #faf9f6;
+        --surface: #f0eee9;
+        --ink: #292925;
+        --muted: #65645f;
+        --line: #dddad3;
+        --accent: #753c50;
+        --tint: #f1e6ea;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #e8e6e1;
+        color: var(--ink);
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 10.5pt;
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .page {
+        width: 210mm;
+        min-height: 297mm;
+        margin: 10mm auto;
+        padding: 20mm 18mm;
+        background: var(--paper);
+        box-shadow: 0 1px 4px rgba(41, 41, 37, 0.12);
+        display: flex;
+        flex-direction: column;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .page-body {
+        flex: 1 1 auto;
+      }
+
+      .page + .page {
+        page-break-before: always;
+        break-before: page;
+      }
+
+      header.top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 28px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: inherit;
+      }
+
+      .brand svg,
+      .client-mark img {
+        display: block;
+        flex-shrink: 0;
+      }
+
+      .brand-name {
+        font-size: 15pt;
+        font-weight: 700;
+      }
+
+      .client-mark {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+      }
+
+      .client-mark img {
+        height: 28px;
+        width: auto;
+      }
+
+      .client-mark span {
+        font-size: 8.5pt;
+        color: var(--muted);
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 16pt;
+        font-weight: 700;
+        line-height: 1.25;
+        text-align: center;
+      }
+
+      .currency {
+        margin: 0 0 24px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 9.5pt;
+      }
+
+      h2 {
+        margin: 0 0 10px;
+        font-size: 12pt;
+        font-weight: 700;
+      }
+
+      .section-gap {
+        margin-top: 36px;
+      }
+
+      .lede {
+        margin: 0 0 14px;
+        color: var(--muted);
+        font-size: 10pt;
+        text-align: justify;
+      }
+
+      table.quote {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9.5pt;
+      }
+
+      table.quote th {
+        text-align: left;
+        font-weight: 400;
+        font-size: 8.5pt;
+        color: var(--muted);
+        padding: 0 10px 7px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      table.quote th:last-child,
+      table.quote td:last-child {
+        text-align: right;
+        padding-right: 0;
+        white-space: nowrap;
+      }
+
+      table.quote td {
+        vertical-align: top;
+        padding: 10px 10px 10px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      table.quote td:first-child {
+        width: 32%;
+        font-weight: 700;
+      }
+
+      table.quote td:nth-child(2) {
+        width: 46%;
+        color: var(--muted);
+        text-align: justify;
+      }
+
+      table.quote td:last-child {
+        width: 22%;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      table.quote td.price-stack {
+        white-space: normal;
+        line-height: 1.45;
+      }
+
+      table.quote td.price-stack span {
+        display: block;
+      }
+
+      table.quote td.price-stack span + span {
+        margin-top: 8px;
+      }
+
+      table.quote tr.total td {
+        border-bottom: none;
+        padding-top: 12px;
+        font-size: 11pt;
+        font-weight: 700;
+      }
+
+      table.quote tr.total td:nth-child(2) {
+        font-weight: 400;
+        color: var(--muted);
+        font-size: 9pt;
+        text-align: left;
+      }
+
+      .excluded {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .excluded li {
+        display: grid;
+        grid-template-columns: 12px 1fr;
+        gap: 10px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .excluded li:last-child {
+        border-bottom: none;
+      }
+
+      .excluded .dot {
+        width: 6px;
+        height: 6px;
+        margin-top: 6px;
+        border-radius: 999px;
+        background: var(--accent);
+      }
+
+      .excluded h3 {
+        margin: 0 0 4px;
+        font-size: 10.5pt;
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .excluded p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 10pt;
+        text-align: justify;
+      }
+
+      .excluded .opt-price {
+        display: block;
+        margin-top: 6px;
+        color: var(--accent);
+        font-weight: 700;
+        font-size: 9.5pt;
+      }
+
+      .appendix {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .appendix > li {
+        padding: 0 0 12px;
+      }
+
+      .appendix h3 {
+        margin: 0 0 3px;
+        font-size: 10.5pt;
+        font-weight: 700;
+      }
+
+      .appendix p {
+        margin: 0;
+        font-size: 9.5pt;
+        color: var(--muted);
+        text-align: justify;
+      }
+
+      .page-why {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .page-why .page-body {
+        position: relative;
+        z-index: 1;
+      }
+
+      .why-art {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .why-fold {
+        position: absolute;
+        background: var(--tint);
+        opacity: 0.9;
+      }
+
+      .why-fold-a {
+        width: 180px;
+        height: 180px;
+        top: 56px;
+        right: -36px;
+        border-radius: 28px;
+        transform: rotate(18deg);
+      }
+
+      .why-fold-b {
+        width: 120px;
+        height: 120px;
+        bottom: 88px;
+        left: -28px;
+        border-radius: 22px;
+        transform: rotate(-14deg);
+        background: #e7e0de;
+      }
+
+      .why-flight {
+        position: absolute;
+        left: 8%;
+        right: 6%;
+        top: 132px;
+        height: 220px;
+        overflow: visible;
+      }
+
+      .why-display {
+        margin: 8px 0 0;
+        max-width: none;
+      }
+
+      .why-display h1 {
+        margin: 0;
+        text-align: left;
+        font-size: 26pt;
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+      }
+
+      .why-display h1 em {
+        font-style: normal;
+        color: var(--accent);
+      }
+
+      .why-lead {
+        margin: 14px 0 0;
+        color: var(--muted);
+        font-size: 11pt;
+        text-align: justify;
+        max-width: none;
+        width: 68%;
+      }
+
+      .why-stage {
+        position: relative;
+        margin-top: 8px;
+        padding-top: 58px;
+      }
+
+      .why-flight {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        width: 100%;
+        height: 72px;
+        pointer-events: none;
+        z-index: 2;
+        overflow: visible;
+      }
+
+      .why-board {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 14px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .why-card {
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 16px 14px 18px;
+        min-height: 168px;
+        position: relative;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+
+      .why-card .step {
+        display: inline-block;
+        margin: 0 0 10px;
+        font-size: 9pt;
+        font-weight: 700;
+        color: var(--accent);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .why-card h3 {
+        margin: 0 0 8px;
+        font-size: 12pt;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .why-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 9.5pt;
+        text-align: justify;
+      }
+
+      .why-closing {
+        margin-top: 28px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        color: var(--ink);
+        font-size: 11pt;
+        text-align: justify;
+      }
+
+      .legal p {
+        margin: 0 0 10px;
+        color: var(--muted);
+        font-size: 10pt;
+        text-align: justify;
+      }
+
+      .legal p strong {
+        color: var(--ink);
+        font-weight: 700;
+      }
+
+      .legal-list {
+        margin: 0 0 14px;
+        padding-left: 18px;
+        color: var(--muted);
+        font-size: 10pt;
+      }
+
+      .legal-list li {
+        margin-bottom: 6px;
+        text-align: justify;
+      }
+
+      table.sign-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 28px;
+        table-layout: fixed;
+      }
+
+      table.sign-table > tbody > tr > td {
+        width: 50%;
+        vertical-align: top;
+        padding: 12px 0 0;
+        border-top: 1px solid var(--line);
+      }
+
+      table.sign-table > tbody > tr > td:first-child {
+        padding-right: 20px;
+      }
+
+      table.sign-table > tbody > tr > td:last-child {
+        padding-left: 20px;
+      }
+
+      table.sign-table h3 {
+        margin: 0 0 16px;
+        font-size: 10.5pt;
+        font-weight: 700;
+      }
+
+      table.sign-fields {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 14px;
+        table-layout: fixed;
+        margin: -14px 0;
+      }
+
+      table.sign-fields td {
+        padding: 0;
+        vertical-align: bottom;
+        font-size: 9.5pt;
+        color: var(--muted);
+        border: 0;
+        height: 1.35em;
+      }
+
+      table.sign-fields td.label {
+        width: 6rem;
+        padding-right: 12px;
+        white-space: nowrap;
+      }
+
+      table.sign-fields td.rule {
+        border-bottom: 1px solid var(--ink);
+      }
+
+      .sign-note {
+        margin: 36px 0 0;
+        color: var(--muted);
+        font-size: 9.5pt;
+        text-align: center;
+      }
+
+      footer.bottom {
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+
+      .footer-brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        color: var(--ink);
+        font-size: 9.5pt;
+        font-weight: 700;
+        justify-self: start;
+      }
+
+      .page-num {
+        font-size: 9pt;
+        color: var(--muted);
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      .footer-links {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 14px;
+        flex-wrap: wrap;
+        justify-self: end;
+      }
+
+      .footer-links a {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        color: var(--muted);
+        font-size: 9.5pt;
+      }
+
+      .footer-links svg {
+        display: block;
+        flex-shrink: 0;
+      }
+
+      .strike {
+        text-decoration: line-through;
+        color: var(--muted);
+        font-weight: 400;
+      }
+
+      .free-note {
+        display: block;
+        margin-top: 4px;
+        color: var(--accent);
+        font-weight: 700;
+        font-size: 9pt;
+      }
+
+      table.quote td.price-stack .strike {
+        display: block;
+      }
+
+      @media screen and (max-width: 860px) {
+        .page {
+          width: 100%;
+          min-height: 0;
+          margin: 0;
+          padding: 24px 20px 32px;
+          box-shadow: none;
+        }
+
+        .why-board {
+          grid-template-columns: 1fr;
+        }
+
+        .why-card:nth-child(2),
+        .why-card:nth-child(3) {
+          margin-top: 0;
+        }
+
+        .why-lead {
+          width: 100%;
+        }
+
+        table.sign-table > tbody > tr > td {
+          display: block;
+          width: 100%;
+          padding-left: 0 !important;
+          padding-right: 0 !important;
+          margin-bottom: 24px;
+        }
+      }
+
+      @media print {
+        html {
+          background: #faf9f6 !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+
+        body {
+          background: #faf9f6 !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+
+        .page {
+          width: 210mm !important;
+          max-width: none !important;
+          min-height: 297mm !important;
+          height: 297mm !important;
+          margin: 0 !important;
+          padding: 16mm 16mm 20mm !important;
+          box-shadow: none !important;
+          background: #faf9f6 !important;
+          overflow: hidden;
+          page-break-after: always;
+          break-after: page;
+          display: flex !important;
+          flex-direction: column !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+
+        .page:last-child {
+          page-break-after: auto;
+          break-after: auto;
+        }
+
+        .page + .page {
+          page-break-before: always;
+          break-before: page;
+        }
+
+        .page-why .why-art,
+        .why-fold,
+        .why-card {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+
+        footer.bottom {
+          margin-top: auto !important;
+          padding-top: 10px !important;
+          padding-bottom: 0 !important;
+        }
+
+        a {
+          text-decoration: none;
+          color: inherit;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Page 1 · Quotation -->
+    <article class="page">
+      <div class="page-body">
+        <header class="top">
+          <a
+            class="brand"
+            href="https://am-labs-xi.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="AM Labs"
+          >
+            <svg width="30" height="30" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <path d="M5 31 19 7l16 24-16-8L5 31Z" fill="#753C50" />
+              <path
+                d="m19 7 1 16 15 8"
+                fill="none"
+                stroke="#FAF9F6"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <div class="brand-name">AM Labs</div>
+          </a>
+          <div class="client-mark">
+            <img src="assets/sushinaa-wordmark.svg" alt="Sushinaa" height="28" />
+            <span>Prepared for Sushinaa</span>
+          </div>
+        </header>
+
+        <h1>Sushinaa digital menu, CMS &amp; pickup ordering</h1>
+
+        <h2>Project fees</h2>
+        <table class="quote">
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Description</th>
+              <th scope="col">Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Custom bilingual menu</td>
+              <td>
+                English and Arabic QR menu for phones, with categories, search,
+                dietary filters, dish photos, and an easy cart.
+              </td>
+              <td>QAR 4,500</td>
+            </tr>
+            <tr>
+              <td>Custom CMS</td>
+              <td>
+                Staff back office for dishes, categories, prices, photos, branch
+                details, coupons, and wording in both languages.
+              </td>
+              <td>QAR 8,000</td>
+            </tr>
+            <tr>
+              <td>Pickup ordering &amp; kitchen operations for 4 branches</td>
+              <td>
+                Car-collection ordering, kitchen screens, order status updates,
+                “I’ve arrived” alerts, and receipts for Down Town, Al-Thumama,
+                West Bay, and Al-Khor.
+              </td>
+              <td>QAR 6,000</td>
+            </tr>
+            <tr>
+              <td>Sadad payment integration</td>
+              <td>
+                Online payment before pickup through Sadad, confirmed status for
+                the kitchen, staff payment history, and sandbox testing before
+                going live.
+              </td>
+              <td>QAR 2,500</td>
+            </tr>
+            <tr>
+              <td>Security &amp; data protection</td>
+              <td>
+                Secure staff login, encrypted website connections, protection
+                against common online attacks, locked-down payment confirmation,
+                and careful handling of customer and order details.
+              </td>
+              <td>QAR 2,000</td>
+            </tr>
+            <tr>
+              <td>Testing &amp; launch</td>
+              <td>
+                Checks across phones and browsers, payment testing in a sandbox,
+                a separate staging site, and go-live support.
+              </td>
+              <td>QAR 1,000</td>
+            </tr>
+            <tr>
+              <td>Ad hoc revisions</td>
+              <td>
+                Small follow-up changes as needed.
+              </td>
+              <td class="price-stack">
+                <span class="strike">QAR 2,000</span>
+                <span class="free-note">Free, first customer discount</span>
+              </td>
+            </tr>
+            <tr>
+              <td>Launch videos</td>
+              <td>
+                Short launch clips to introduce the new digital menu and pickup
+                flow for social and in-store use.
+              </td>
+              <td class="price-stack">
+                <span class="strike">QAR 500</span>
+                <span class="free-note">Free, first customer discount</span>
+              </td>
+            </tr>
+            <tr class="total">
+              <td>Total (one-time)</td>
+              <td>Project build for all four branches</td>
+              <td>QAR 24,000</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="bottom">
+        <a
+          class="footer-brand"
+          href="https://am-labs-xi.vercel.app"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M5 31 19 7l16 24-16-8L5 31Z" fill="#753C50" />
+            <path
+              d="m19 7 1 16 15 8"
+              fill="none"
+              stroke="#FAF9F6"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+          AM Labs
+        </a>
+        <div class="page-num">1 / 5</div>
+        <div class="footer-links">
+          <a href="https://wa.me/97466443339" target="_blank" rel="noopener noreferrer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35Zm-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88Zm8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.17-3.49-8.41Z"
+              />
+            </svg>
+            +974 6644 3339
+          </a>
+          <a href="https://am-labs-xi.vercel.app" target="_blank" rel="noopener noreferrer">
+            <svg width="15" height="15" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <path d="M5 31 19 7l16 24-16-8L5 31Z" fill="#753C50" />
+              <path
+                d="m19 7 1 16 15 8"
+                fill="none"
+                stroke="#FAF9F6"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+            am-labs-xi.vercel.app
+          </a>
+        </div>
+      </footer>
+    </article>
+
+    <!-- Page 2 · Running costs & exclusions -->
+    <article class="page">
+      <div class="page-body">
+        <header class="top">
+          <a
+            class="brand"
+            href="https://am-labs-xi.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="AM Labs"
+          >
+            <svg width="30" height="30" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <path d="M5 31 19 7l16 24-16-8L5 31Z" fill="#753C50" />
+              <path
+                d="m19 7 1 16 15 8"
+                fill="none"
+                stroke="#FAF9F6"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <div class="brand-name">AM Labs</div>
+          </a>
+          <div class="client-mark">
+            <img src="assets/sushinaa-wordmark.svg" alt="Sushinaa" height="28" />
+            <span>Prepared for Sushinaa</span>
+          </div>
+        </header>
+
+        <h2>Running costs</h2>
+        <p class="lede">
+          Running costs are the ongoing charges needed to keep the website
+          online after the project is built. They are separate from the one-time
+          project total on page 1.
+        </p>
+        <table class="quote">
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Description</th>
+              <th scope="col">Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Hosting &amp; platform care</td>
+              <td>
+                Website hosting, database hosting, monitoring, routine updates,
+                and light ongoing support so the menu stays online smoothly.
+              </td>
+              <td class="price-stack">
+                <span class="free-note">Free for 3 months</span>
+                <span>Then QAR 500 / month</span>
+              </td>
+            </tr>
+            <tr>
+              <td>Domain name</td>
+              <td>Yearly registration for the public menu address.</td>
+              <td>Depends on domain price</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="section-gap">
+          <h2>Not included in this quotation</h2>
+          <p class="lede">
+            The items below are outside the QAR 24,000 project total. Where a
+            price is shown, that is the fee if Sushinaa asks for that work later.
+            It is only billed after written agreement.
+          </p>
+          <ul class="excluded">
+            <li>
+              <span class="dot" aria-hidden="true"></span>
+              <div>
+                <h3>POS system integration</h3>
+                <p>
+                  Connecting the digital menu and pickup orders to Sushinaa’s
+                  point-of-sale system so orders and payments stay in sync with
+                  in-store tills.
+                </p>
+                <span class="opt-price">Optional: QAR 3,000</span>
+              </div>
+            </li>
+            <li>
+              <span class="dot" aria-hidden="true"></span>
+              <div>
+                <h3>Saving customer profiles with us</h3>
+                <p>
+                  Keeping a lasting customer list beyond what is needed to
+                  complete a pickup order.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="dot" aria-hidden="true"></span>
+              <div>
+                <h3>Customer accounts with phone OTP</h3>
+                <p>
+                  Customers registering with their number, verifying by one-time
+                  code, and earning loyalty points through the website.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="dot" aria-hidden="true"></span>
+              <div>
+                <h3>Loopy Loyalty on the website</h3>
+                <p>
+                  Connecting the menu to Sushinaa’s Loopy Loyalty program.
+                </p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <footer class="bottom">
+        <a
+          class="footer-brand"
+          href="https://am-labs-xi.vercel.app"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M5 31 19 7l16 24-16-8L5 31Z" fill="#753C50" />
+            <path
+              d="m19 7 1 16 15 8"
+              fill="none"
+              stroke="#FAF9F6"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+          AM Labs
+        </a>
+        <div class="page-num">2 / 5</div>
+        <div class="footer-links">
+          <a href="https://wa.me/97466443339" target="_blank" rel="noopener noreferrer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35Zm-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88Zm8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.17-3.49-8.41Z"
+              />
+            </svg>
+            +974 6644 3339
+          </a>
+          <a href="https://am-labs-xi.vercel.app" target="_blank" rel="noopener noreferrer">
+            <svg width="15" height="15" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <path d="M5 31 19 7l16 24-16-8L5 31Z" fill="#753C50" />
+              <path
+                d="m19 7 1 16 15 8"
+                fill="none"
+                stroke="#FAF9F6"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+            am-labs-xi.vercel.app
+          </a>
+        </div>
+      </footer>
+    </article>
+
+    <!-- Page 3 · Why work with us (reusable) -->
+    <article class="page page-why" data-template="why-work-with-us">
+      <div class="why-art" aria-hidden="true">
+        <div class="why-fold why-fold-a"></div>
+        <div class="why-fold why-fold-b"></div>
+      </div>
+
+      <div class="page-body">
+        <header class="top">
+          <a
+            class="brand"
+            href="https://am-labs-xi.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="AM Labs"
+          >
+            <svg width="30" height="30" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <path d="M5 31 19 7l16 24-16-8L5 31Z" fill="#753C50" />
+              <path
+                d="m19 7 1 16 15 8"
+                fill="none"
+                stroke="#FAF9F6"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <div class="brand-name">AM Labs</div>
+          </a>
+          <div class="meta" style="color: var(--muted); font-size: 10pt;">
+            Independent software studio, Qatar
+          </div>
+        </header>
+
+        <div class="why-display">
+          <h1>Why <em>work</em> with us</h1>
+          <p class="why-lead">
+            The folded mark is a paper plane: ideas taking shape. We build step
+            by step, iterate quickly, and ship what works into the live product.
+            You stay close to the work from the first idea to the day it goes
+            live.
+          </p>
+        </div>
+
+        <div class="why-stage">
+          <svg class="why-flight" viewBox="0 0 700 72" preserveAspectRatio="none" aria-hidden="true">
+            <!-- Start on card 1 → ∩ to card 2 → ∩ to card 3 → takeoff -->
+            <path
+              d="M 117 58
+                 C 165 58, 175 8, 233 8
+                 C 292 8, 302 58, 350 58
+                 C 398 58, 410 8, 468 8
+                 C 526 8, 538 58, 583 58
+                 C 610 58, 635 38, 652 27"
+              fill="none"
+              stroke="#ad8493"
+              stroke-width="1.55"
+              stroke-dasharray="2.5 5.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              vector-effect="non-scaling-stroke"
+            />
+            <circle cx="117" cy="58" r="3.2" fill="#753C50" />
+            <circle cx="350" cy="58" r="3.2" fill="#753C50" />
+            <circle cx="583" cy="58" r="3.2" fill="#753C50" />
+            <!-- Nose up at rest; takeoff ~-31° → rotate 59° so plane faces along the path -->
+            <g transform="translate(662 20) rotate(59) scale(1.45)">
+              <path d="M-6.5 5 0 -7l6.5 12-6.5 -4.2 -6.5 4.2Z" fill="#753C50" />
+              <path
+                d="m0 -7 .35 7.4 6.1 4.1"
+                fill="none"
+                stroke="#FAF9F6"
+                stroke-width="1"
+                stroke-linejoin="round"
+              />
+            </g>
+          </svg>
+
+          <div class="why-board">
+            <article class="why-card">
+              <span class="step">01</span>
+              <h3>Care in the details</h3>
+              <p>
+                From the first screen to the last status update, we sweat the
+                small things: wording, timing, layout, and the moments your staff
+                and customers actually feel.
+              </p>
+            </article>
+            <article class="why-card">
+              <span class="step">02</span>
+              <h3>Built around you</h3>
+              <p>
+                We learn how you operate, then shape the product around that
+                reality. Not a generic template pretending to know your business.
+              </p>
+            </article>
+            <article class="why-card">
+              <span class="step">03</span>
+              <h3>Here for the long run</h3>
+              <p>
+                We are not looking for a one-off handoff. We want a team that
+                already knows your product, ready for the next chapter together.
+              </p>
+            </article>
+          </div>
+        </div>
+
+        <p class="why-closing">
+          Good software becomes something your team can rely on when the design
+          is considered, the build is careful, and the partnership stays close.
+        </p>
+      </div>
+
+      <footer class="bottom">
+        <a
+          class="footer-brand"
+          href="https://am-labs-xi.vercel.app"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M5 31 19 7l16 24-16-8L5 31Z" fill="#753C50" />
+            <path
+              d="m19 7 1 16 15 8"
+              fill="none"
+              stroke="#FAF9F6"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+          AM Labs
+        </a>
+        <div class="page-num">3 / 5</div>
+        <div class="footer-links">
+          <a href="https://wa.me/97466443339" target="_blank" rel="noopener noreferrer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35Zm-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88Zm8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.17-3.49-8.41Z"
+              />
+            </svg>
+            +974 6644 3339
+          </a>
+          <a href="https://am-labs-xi.vercel.app" target="_blank" rel="noopener noreferrer">
+            <svg width="15" height="15" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <path d="M5 31 19 7l16 24-16-8L5 31Z" fill="#753C50" />
+              <path
+                d="m19 7 1 16 15 8"
+                fill="none"
+                stroke="#FAF9F6"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+            am-labs-xi.vercel.app
+          </a>
+        </div>
+      </footer>
+    </article>
+
+    <!-- Page 4 · Appendix -->
+    <article class="page">
+      <div class="page-body">
+        <header class="top">
+          <a
+            class="brand"
+            href="https://am-labs-xi.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="AM Labs"
+          >
+            <svg width="30" height="30" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <path d="M5 31 19 7l16 24-16-8L5 31Z" fill="#753C50" />
+              <path
+                d="m19 7 1 16 15 8"
+                fill="none"
+                stroke="#FAF9F6"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <div class="brand-name">AM Labs</div>
+          </a>
+          <div class="client-mark">
+            <img src="assets/sushinaa-wordmark.svg" alt="Sushinaa" height="28" />
+            <span>Prepared for Sushinaa</span>
+          </div>
+        </header>
+
+        <h1>Work completed</h1>
+
+        <ul class="appendix">
+          <li>
+            <h3>Public bilingual menu</h3>
+            <p>
+              Full English and Arabic QR menu with categories, search, dietary
+              filters, dish photos, sale pricing when offered, and a cart guests
+              can build on their phone.
+            </p>
+          </li>
+          <li>
+            <h3>Staff CMS</h3>
+            <p>
+              Secure admin area to manage dishes, categories, photos, prices,
+              restaurant settings, bilingual wording, and branch names, phone
+              numbers, and opening hours.
+            </p>
+          </li>
+          <li>
+            <h3>Car-collection ordering</h3>
+            <p>
+              Pickup ordering for every branch, with guest details for
+              collection, clear receipts, closed-branch handling, and kitchen
+              status from received through to collected.
+            </p>
+          </li>
+          <li>
+            <h3>Sadad online payment</h3>
+            <p>
+              Pay online before pickup, with confirmed payments reaching the
+              kitchen, clear messaging if a payment fails, and a staff payment
+              history. Tested in Sadad’s sandbox ahead of live use.
+            </p>
+          </li>
+          <li>
+            <h3>Operations workspace</h3>
+            <p>
+              Live order queue and history, branch views for owners, simple
+              performance summaries, popular dishes, spreadsheet export, staff
+              sound alerts, and guest “I’ve arrived” pickup notices.
+            </p>
+          </li>
+          <li>
+            <h3>One-time coupons</h3>
+            <p>
+              Staff can issue single-use codes. Guests apply them at checkout.
+              The kitchen can see when a coupon was used, and failed payments do
+              not burn the code.
+            </p>
+          </li>
+          <li>
+            <h3>Security &amp; data protection</h3>
+            <p>
+              Protected staff access, encrypted connections, safeguards against
+              common website attacks, careful payment confirmation, and a path
+              to clear old customer details when they are no longer needed.
+            </p>
+          </li>
+          <li>
+            <h3>Launch setup</h3>
+            <p>
+              Live website and database for guests, plus a separate development
+              environment so new work can be tried safely before it goes public.
+            </p>
+          </li>
+        </ul>
+      </div>
+
+      <footer class="bottom">
+        <a
+          class="footer-brand"
+          href="https://am-labs-xi.vercel.app"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M5 31 19 7l16 24-16-8L5 31Z" fill="#753C50" />
+            <path
+              d="m19 7 1 16 15 8"
+              fill="none"
+              stroke="#FAF9F6"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+          AM Labs
+        </a>
+        <div class="page-num">4 / 5</div>
+        <div class="footer-links">
+          <a href="https://wa.me/97466443339" target="_blank" rel="noopener noreferrer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35Zm-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88Zm8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.17-3.49-8.41Z"
+              />
+            </svg>
+            +974 6644 3339
+          </a>
+          <a href="https://am-labs-xi.vercel.app" target="_blank" rel="noopener noreferrer">
+            <svg width="15" height="15" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <path d="M5 31 19 7l16 24-16-8L5 31Z" fill="#753C50" />
+              <path
+                d="m19 7 1 16 15 8"
+                fill="none"
+                stroke="#FAF9F6"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+            am-labs-xi.vercel.app
+          </a>
+        </div>
+      </footer>
+    </article>
+
+    <!-- Page 5 · Acceptance -->
+    <article class="page">
+      <div class="page-body">
+        <header class="top">
+          <a
+            class="brand"
+            href="https://am-labs-xi.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="AM Labs"
+          >
+            <svg width="30" height="30" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <path d="M5 31 19 7l16 24-16-8L5 31Z" fill="#753C50" />
+              <path
+                d="m19 7 1 16 15 8"
+                fill="none"
+                stroke="#FAF9F6"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <div class="brand-name">AM Labs</div>
+          </a>
+          <div class="client-mark">
+            <img src="assets/sushinaa-wordmark.svg" alt="Sushinaa" height="28" />
+            <span>Prepared for Sushinaa</span>
+          </div>
+        </header>
+
+        <h1>Quotation acceptance</h1>
+        <p class="currency">Quotation date: 10 November 2026</p>
+
+        <div class="legal">
+          <p>
+            This quotation is issued by <strong>AM Labs</strong> to
+            <strong>Sushinaa</strong> for the digital menu, content management
+            system, and pickup ordering work described in this document.
+          </p>
+          <p>By signing below, Sushinaa confirms that it has read and accepts:</p>
+          <ul class="legal-list">
+            <li>
+              the one-time project fees totaling
+              <strong>QAR 24,000</strong> on page 1;
+            </li>
+            <li>
+              the running costs and items not included on page 2, including any
+              optional extras only if agreed in writing later;
+            </li>
+            <li>
+              the work completed described in the appendix on page 4.
+            </li>
+          </ul>
+          <p>
+            Optional items on page 2 are not part of this total. Extra work,
+            including POS integration, is only started after written agreement.
+          </p>
+        </div>
+
+        <table class="sign-table">
+          <tr>
+            <td>
+              <h3>For Sushinaa</h3>
+              <table class="sign-fields">
+                <tr><td class="label">Name</td><td class="rule">&nbsp;</td></tr>
+                <tr><td class="label">Title</td><td class="rule">&nbsp;</td></tr>
+                <tr><td class="label">Signature</td><td class="rule">&nbsp;</td></tr>
+                <tr><td class="label">Date</td><td class="rule">&nbsp;</td></tr>
+              </table>
+            </td>
+            <td>
+              <h3>For AM Labs</h3>
+              <table class="sign-fields">
+                <tr><td class="label">Name</td><td class="rule">&nbsp;</td></tr>
+                <tr><td class="label">Title</td><td class="rule">&nbsp;</td></tr>
+                <tr><td class="label">Signature</td><td class="rule">&nbsp;</td></tr>
+                <tr><td class="label">Date</td><td class="rule">&nbsp;</td></tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+
+        <p class="sign-note">Please sign to confirm agreement to this quotation.</p>
+      </div>
+
+      <footer class="bottom">
+        <a
+          class="footer-brand"
+          href="https://am-labs-xi.vercel.app"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg width="22" height="22" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M5 31 19 7l16 24-16-8L5 31Z" fill="#753C50" />
+            <path
+              d="m19 7 1 16 15 8"
+              fill="none"
+              stroke="#FAF9F6"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            />
+          </svg>
+          AM Labs
+        </a>
+        <div class="page-num">5 / 5</div>
+        <div class="footer-links">
+          <a href="https://wa.me/97466443339" target="_blank" rel="noopener noreferrer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.27-.2-.57-.35Zm-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88Zm8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.17-3.49-8.41Z"
+              />
+            </svg>
+            +974 6644 3339
+          </a>
+          <a href="https://am-labs-xi.vercel.app" target="_blank" rel="noopener noreferrer">
+            <svg width="15" height="15" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <path d="M5 31 19 7l16 24-16-8L5 31Z" fill="#753C50" />
+              <path
+                d="m19 7 1 16 15 8"
+                fill="none"
+                stroke="#FAF9F6"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+            am-labs-xi.vercel.app
+          </a>
+        </div>
+      </footer>
+    </article>
+  </body>
+</html>

@@ -3,7 +3,9 @@ import { database, integer, nullableText, text, type SqlValue } from "./db";
 import {
   type Client,
   type ClientInput,
+  type ClientStage,
   type ClientStats,
+  type ContractStatus,
   type Note,
   type PaidStatus,
   type Payment,
@@ -39,6 +41,9 @@ function mapClient(row: Parameters<typeof text>[0]): Client {
     email: text(row, "email"),
     phone: text(row, "phone"),
     paidStatus: text(row, "paid_status") as PaidStatus,
+    stage: text(row, "stage") as ClientStage,
+    contractStatus: text(row, "contract_status") as ContractStatus,
+    quoteUrl: text(row, "quote_url"),
     createdAt: text(row, "created_at"),
     updatedAt: text(row, "updated_at"),
   };
@@ -87,14 +92,18 @@ function clientOrder(sort?: string, dir?: "asc" | "desc") {
   if (sort === "updated") return `updated_at ${direction}, id ASC`;
   if (sort === "contact") return `contact_name COLLATE NOCASE ${direction}, id ASC`;
   if (sort === "paid") return `paid_status ${direction}, name COLLATE NOCASE ASC, id ASC`;
+  if (sort === "stage") return `stage ${direction}, name COLLATE NOCASE ASC, id ASC`;
+  if (sort === "contract") return `contract_status ${direction}, name COLLATE NOCASE ASC, id ASC`;
   if (sort === "name") return `name COLLATE NOCASE ${direction}, id ASC`;
   return "name COLLATE NOCASE ASC, id ASC";
 }
 
 const clientWhere = `WHERE (? = '' OR paid_status = ?)
-    AND (? = '' OR name LIKE ? ESCAPE '\\' OR contact_name LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\')`;
+    AND (? = '' OR stage = ?)
+    AND (? = '' OR name LIKE ? ESCAPE '\\' OR contact_name LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\' OR phone LIKE ? ESCAPE '\\')`;
 
-const clientColumns = "id, name, contact_name, email, phone, paid_status, created_at, updated_at";
+const clientColumns =
+  "id, name, contact_name, email, phone, paid_status, stage, contract_status, quote_url, created_at, updated_at";
 
 const projectColumns = "id, client_id, name, url, repo_url, status, created_at, updated_at";
 
@@ -141,6 +150,7 @@ function mapStats(sums: { rows: Parameters<typeof text>[0][] }, active: { rows: 
 export async function listClients(query: {
   q: string;
   paidStatus: string;
+  stage?: string;
   limit: number;
   offset: number;
   sort?: string;
@@ -148,7 +158,18 @@ export async function listClients(query: {
 }) {
   const client = await database();
   const pattern = query.q ? likeContains(query.q) : "";
-  const args: SqlValue[] = [query.paidStatus, query.paidStatus, query.q, pattern, pattern, pattern];
+  const stage = query.stage ?? "";
+  const args: SqlValue[] = [
+    query.paidStatus,
+    query.paidStatus,
+    stage,
+    stage,
+    query.q,
+    pattern,
+    pattern,
+    pattern,
+    pattern,
+  ];
   const [total, rows] = await client.batch(
     [
       { sql: `SELECT COUNT(*) AS count FROM clients ${clientWhere}`, args },
@@ -199,9 +220,21 @@ export async function createClient(input: ClientInput, now = nowIso()) {
   const client = await database();
   const id = randomUUID();
   await client.execute({
-    sql: `INSERT INTO clients (id, name, contact_name, email, phone, paid_status, created_at, updated_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    args: [id, input.name, input.contactName, input.email, input.phone, input.paidStatus, now, now],
+    sql: `INSERT INTO clients (id, name, contact_name, email, phone, paid_status, stage, contract_status, quote_url, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    args: [
+      id,
+      input.name,
+      input.contactName,
+      input.email,
+      input.phone,
+      input.paidStatus,
+      input.stage,
+      input.contractStatus,
+      input.quoteUrl,
+      now,
+      now,
+    ],
   });
   return (await getClient(id)) as Client;
 }
@@ -215,13 +248,27 @@ export async function updateClient(id: string, patch: Partial<ClientInput>, now 
     email: patch.email ?? current.email,
     phone: patch.phone ?? current.phone,
     paidStatus: patch.paidStatus ?? current.paidStatus,
+    stage: patch.stage ?? current.stage,
+    contractStatus: patch.contractStatus ?? current.contractStatus,
+    quoteUrl: patch.quoteUrl ?? current.quoteUrl,
   };
   const client = await database();
   await client.execute({
     sql: `UPDATE clients
-          SET name = ?, contact_name = ?, email = ?, phone = ?, paid_status = ?, updated_at = ?
+          SET name = ?, contact_name = ?, email = ?, phone = ?, paid_status = ?, stage = ?, contract_status = ?, quote_url = ?, updated_at = ?
           WHERE id = ?`,
-    args: [next.name, next.contactName, next.email, next.phone, next.paidStatus, now, id],
+    args: [
+      next.name,
+      next.contactName,
+      next.email,
+      next.phone,
+      next.paidStatus,
+      next.stage,
+      next.contractStatus,
+      next.quoteUrl,
+      now,
+      id,
+    ],
   });
   return getClient(id);
 }
@@ -309,6 +356,113 @@ export async function listPayments(clientId: string) {
     args: [clientId],
   });
   return result.rows.map(mapPayment);
+}
+
+export type StudioPayment = Payment & { clientName: string };
+
+export type DeskHome = {
+  clients: number;
+  live: number;
+  outstanding: { currency: string; amount: number }[];
+  overdueCount: number;
+  stages: { stage: ClientStage; count: number }[];
+  attention: StudioPayment[];
+};
+
+const paymentSelect = paymentColumns
+  .split(", ")
+  .map((column) => `p.${column}`)
+  .join(", ");
+
+export async function deskHome(): Promise<DeskHome> {
+  const client = await database();
+  const [clients, live, outstanding, overdue, stages, attention] = await client.batch(
+    [
+      { sql: "SELECT COUNT(*) AS count FROM clients", args: [] },
+      { sql: "SELECT COUNT(*) AS count FROM clients WHERE stage = 'live'", args: [] },
+      {
+        sql: `SELECT currency, SUM(amount) AS amount
+              FROM payments WHERE status != 'paid'
+              GROUP BY currency ORDER BY currency`,
+        args: [],
+      },
+      { sql: "SELECT COUNT(*) AS count FROM payments WHERE status = 'overdue'", args: [] },
+      {
+        sql: `SELECT stage, COUNT(*) AS count FROM clients
+              GROUP BY stage ORDER BY
+                CASE stage
+                  WHEN 'lead' THEN 0 WHEN 'quoted' THEN 1 WHEN 'contracted' THEN 2
+                  WHEN 'building' THEN 3 WHEN 'live' THEN 4 ELSE 5 END`,
+        args: [],
+      },
+      {
+        sql: `SELECT ${paymentSelect}, c.name AS client_name
+              FROM payments p
+              JOIN clients c ON c.id = p.client_id
+              WHERE p.status != 'paid'
+              ORDER BY p.due_date IS NULL, p.due_date ASC, p.created_at DESC
+              LIMIT 12`,
+        args: [],
+      },
+    ],
+    "read",
+  );
+  return {
+    clients: integer(clients.rows[0], "count"),
+    live: integer(live.rows[0], "count"),
+    outstanding: outstanding.rows.map((row) => ({
+      currency: text(row, "currency"),
+      amount: integer(row, "amount"),
+    })),
+    overdueCount: integer(overdue.rows[0], "count"),
+    stages: stages.rows.map((row) => ({
+      stage: text(row, "stage") as ClientStage,
+      count: integer(row, "count"),
+    })),
+    attention: attention.rows.map((row) => ({
+      ...mapPayment(row),
+      clientName: text(row, "client_name"),
+    })),
+  };
+}
+
+export async function listStudioPayments(query: {
+  q: string;
+  status: string;
+  limit: number;
+  offset: number;
+}) {
+  const client = await database();
+  const pattern = query.q ? likeContains(query.q) : "";
+  const where = `WHERE (? = '' OR p.status = ?)
+    AND (? = '' OR c.name LIKE ? ESCAPE '\\' OR p.note LIKE ? ESCAPE '\\')`;
+  const args: SqlValue[] = [query.status, query.status, query.q, pattern, pattern];
+  const [total, rows] = await client.batch(
+    [
+      {
+        sql: `SELECT COUNT(*) AS count
+              FROM payments p JOIN clients c ON c.id = p.client_id ${where}`,
+        args,
+      },
+      {
+        sql: `SELECT ${paymentSelect}, c.name AS client_name
+              FROM payments p
+              JOIN clients c ON c.id = p.client_id
+              ${where}
+              ORDER BY p.due_date IS NULL, p.due_date ASC, p.created_at DESC
+              LIMIT ? OFFSET ?`,
+        args: [...args, query.limit, query.offset],
+      },
+    ],
+    "read",
+  );
+  return {
+    payments: rows.rows.map((row) => ({
+      ...mapPayment(row),
+      clientName: text(row, "client_name"),
+    })),
+    total: integer(total.rows[0], "count"),
+  };
 }
 
 export async function getPayment(clientId: string, id: string) {
@@ -472,6 +626,32 @@ async function countOf(sql: string, args: SqlValue[] = []) {
   const client = await database();
   const result = await client.execute({ sql, args });
   return integer(result.rows[0], "count");
+}
+
+const emptyChange: PeriodChange = { current: 0, previous: 0, percent: null };
+
+/** Counts used by the Clients subtitle without the dashboard query fan-out. */
+export async function deskHeadline(): Promise<Pick<StudioOverview, "clients" | "unpaidClients">> {
+  const [clients, unpaidClients] = await Promise.all([
+    countOf("SELECT COUNT(*) AS count FROM clients"),
+    countOf("SELECT COUNT(*) AS count FROM clients WHERE paid_status != 'paid'"),
+  ]);
+  return { clients, unpaidClients };
+}
+
+export function overviewFromHeadline(headline: Pick<StudioOverview, "clients" | "unpaidClients">): StudioOverview {
+  return {
+    paid: [{ currency: "QAR", amount: 0 }],
+    outstanding: [{ currency: "QAR", amount: 0 }],
+    paidChange: emptyChange,
+    activeProjects: 0,
+    activeChange: emptyChange,
+    clients: headline.clients,
+    clientChange: { ...emptyChange, current: headline.clients },
+    unpaidClients: headline.unpaidClients,
+    series: [],
+    seriesTotal: 0,
+  };
 }
 
 export async function studioOverview(now = new Date()): Promise<StudioOverview> {

@@ -2,13 +2,14 @@ import type { Metadata, Viewport } from "next";
 import "@/app/globals.css";
 import "@/app/admin/shadcn.css";
 import "@/app/admin/admin.css";
+import "@/app/admin/desk-shell.css";
 import { AdminTheme } from "@/components/admin/admin-theme";
 import { DeskLive } from "@/components/admin/desk-live";
 import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
   title: {
-    default: "Dashboard · AM Labs Admin",
+    default: "Clients · AM Labs Admin",
     template: "%s · AM Labs Admin",
   },
   robots: { index: false, follow: false, noarchive: true },
@@ -25,10 +26,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FAF9F6" },
-    { media: "(prefers-color-scheme: dark)", color: "#292925" },
-  ],
+  themeColor: "#FAF9F6",
   interactiveWidget: "resizes-content",
 };
 

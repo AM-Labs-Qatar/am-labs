@@ -60,12 +60,12 @@ async function signedIn(form: FormData) {
   return session;
 }
 
-function deskPath(form: FormData) {
-  return form.get("returnTo") === "clients" ? "/admin/clients/" : "/admin/";
+function clientPath(clientId: string) {
+  return `/admin/clients/${clientId}/`;
 }
 
-function destination(form: FormData, clientId: string, tab?: string): FormState {
-  return { error: "", fields: {}, next: adminPath(deskPath(form), { client: clientId || undefined, tab }) };
+function destination(_form: FormData, clientId: string): FormState {
+  return { error: "", fields: {}, next: clientId ? clientPath(clientId) : "/admin/clients/" };
 }
 
 export type PaidResult = { ok: true } | { ok: false; notice: "expired" | "missing" | "amount" | "save" };
@@ -104,7 +104,7 @@ export async function loginAction(_state: FormState, form: FormData): Promise<Fo
     console.error(error instanceof Error ? error.message : "Could not start a session.");
     return failed("Could not sign in.");
   }
-  redirect("/admin/");
+  redirect("/admin/clients/");
 }
 
 export async function logoutAction(form: FormData) {
@@ -118,7 +118,16 @@ export async function logoutAction(form: FormData) {
 export async function saveClientAction(_state: FormState, form: FormData): Promise<FormState> {
   if (!(await signedIn(form))) return failed("The form expired. Reload and try again.");
   const parsed = clientFromForm(form);
-  if (!parsed.value?.name || !parsed.value.paidStatus || parsed.value.contactName === undefined || parsed.value.email === undefined || parsed.value.phone === undefined) {
+  if (
+    !parsed.value?.name ||
+    !parsed.value.paidStatus ||
+    !parsed.value.stage ||
+    !parsed.value.contractStatus ||
+    parsed.value.quoteUrl === undefined ||
+    parsed.value.contactName === undefined ||
+    parsed.value.email === undefined ||
+    parsed.value.phone === undefined
+  ) {
     return failed("Check the fields.", parsed.errors);
   }
   const id = String(form.get("id") ?? "");
@@ -126,7 +135,7 @@ export async function saveClientAction(_state: FormState, form: FormData): Promi
     const saved = id ? await updateClient(id, parsed.value as ClientInput) : await createClient(parsed.value as ClientInput);
     if (!saved) return failed("That client was not found.");
     revalidatePath("/admin");
-    if (id) return { error: "", fields: {}, next: adminPath("/admin/clients/", { client: saved.id }) };
+    if (id) return { error: "", fields: {}, next: clientPath(saved.id) };
     return destination(form, saved.id);
   } catch (error) {
     rethrowRedirect(error);
@@ -150,7 +159,7 @@ export async function saveProjectAction(_state: FormState, form: FormData): Prom
       : await createProject(clientId, parsed.value as ProjectInput);
     if (!saved) return failed("That record was not found.");
     revalidatePath("/admin");
-    return destination(form, clientId, "projects");
+    return destination(form, clientId);
   } catch (error) {
     rethrowRedirect(error);
     console.error(error instanceof Error ? error.message : "Could not save the project.");
@@ -173,7 +182,7 @@ export async function savePaymentAction(_state: FormState, form: FormData): Prom
       : await createPayment(clientId, parsed.value as PaymentInput);
     if (!saved) return failed("That record was not found.");
     revalidatePath("/admin");
-    return destination(form, clientId, "payments");
+    return destination(form, clientId);
   } catch (error) {
     rethrowRedirect(error);
     console.error(error instanceof Error ? error.message : "Could not save the payment.");
@@ -192,7 +201,7 @@ export async function saveNoteAction(_state: FormState, form: FormData): Promise
     const saved = id ? await updateNote(clientId, id, parsed.value.body) : await createNote(clientId, parsed.value.body);
     if (!saved) return failed("That record was not found.");
     revalidatePath("/admin");
-    return destination(form, clientId, "notes");
+    return destination(form, clientId);
   } catch (error) {
     rethrowRedirect(error);
     console.error(error instanceof Error ? error.message : "Could not save the note.");
@@ -220,7 +229,7 @@ export async function deleteRecordAction(_state: FormState, form: FormData): Pro
     if (!removed) return failed("That record was not found.");
     revalidatePath("/admin");
     if (kind === "client") return { error: "", fields: {}, next: "/admin/clients/" };
-    return destination(form, clientId, kind === "project" ? "projects" : kind === "payment" ? "payments" : "notes");
+    return destination(form, clientId);
   } catch (error) {
     rethrowRedirect(error);
     console.error(error instanceof Error ? error.message : "Could not delete the record.");
@@ -250,6 +259,7 @@ export async function markPaidAction(form: FormData): Promise<PaidResult> {
 export async function markPaidFormAction(form: FormData): Promise<void> {
   const clientId = String(form.get("clientId") ?? "");
   const result = await markPaidAction(form);
-  if (!result.ok) redirect(adminPath(deskPath(form), { client: clientId, notice: result.notice }));
-  redirect(adminPath(deskPath(form), { client: clientId, tab: "overview" }));
+  const path = clientId ? clientPath(clientId) : "/admin/clients/";
+  if (!result.ok) redirect(adminPath(path, { notice: result.notice }));
+  redirect(path);
 }

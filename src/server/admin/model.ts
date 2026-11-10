@@ -1,8 +1,12 @@
 export const paidStatuses = ["paid", "unpaid", "overdue"] as const;
 export const projectStatuses = ["active", "paused", "archived"] as const;
+export const clientStages = ["lead", "quoted", "contracted", "building", "live", "closed"] as const;
+export const contractStatuses = ["none", "sent", "signed"] as const;
 
 export type PaidStatus = (typeof paidStatuses)[number];
 export type ProjectStatus = (typeof projectStatuses)[number];
+export type ClientStage = (typeof clientStages)[number];
+export type ContractStatus = (typeof contractStatuses)[number];
 
 export type Client = {
   id: string;
@@ -11,6 +15,9 @@ export type Client = {
   email: string;
   phone: string;
   paidStatus: PaidStatus;
+  stage: ClientStage;
+  contractStatus: ContractStatus;
+  quoteUrl: string;
   createdAt: string;
   updatedAt: string;
 };
@@ -53,6 +60,9 @@ export type ClientInput = {
   email: string;
   phone: string;
   paidStatus: PaidStatus;
+  stage: ClientStage;
+  contractStatus: ContractStatus;
+  quoteUrl: string;
 };
 
 export type ProjectInput = {
@@ -87,4 +97,12 @@ export function isPaidStatus(value: unknown): value is PaidStatus {
 
 export function isProjectStatus(value: unknown): value is ProjectStatus {
   return typeof value === "string" && projectStatuses.includes(value as ProjectStatus);
+}
+
+export function isClientStage(value: unknown): value is ClientStage {
+  return typeof value === "string" && clientStages.includes(value as ClientStage);
+}
+
+export function isContractStatus(value: unknown): value is ContractStatus {
+  return typeof value === "string" && contractStatuses.includes(value as ContractStatus);
 }

@@ -21,7 +21,7 @@ test("gates the desk, then signs in, adds a client, marks paid, and logs out", a
 
   await page.getByLabel("Password").fill(env.E2E_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: /, Abubaker$/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Clients" })).toBeVisible();
 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.screenshot({ path: "docs/admin/desktop-before.png", fullPage: true });
@@ -58,8 +58,7 @@ test("gates the desk, then signs in, adds a client, marks paid, and logs out", a
   await page.setViewportSize({ width: 1280, height: 800 });
 
   await page.getByRole("button", { name: "Close" }).click();
-  await page.locator("header").getByRole("button", { name: "Account" }).click();
-  await page.getByRole("menuitem", { name: "Log out" }).click();
+  await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   const again = await page.request.get("/admin/", { maxRedirects: 0 });
   expect(again.status()).toBe(307);

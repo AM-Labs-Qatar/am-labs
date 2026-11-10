@@ -15,12 +15,5 @@ export default async function Page({
 }) {
   const params = searchFrom(await searchParams);
   const desk = await loadDesk(params);
-  return (
-    <Desk
-      {...desk}
-      section="clients"
-      notice={params.get("notice") ?? undefined}
-      pane={desk.selected ? "client" : "list"}
-    />
-  );
+  return <Desk {...desk} notice={params.get("notice") ?? undefined} />;
 }
