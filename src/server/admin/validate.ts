@@ -1,6 +1,7 @@
 import {
   isClientStage,
   isContractStatus,
+  isIntakeLocale,
   isPaidStatus,
   isProjectStatus,
   type ClientInput,
@@ -86,10 +87,33 @@ export function validateClient(value: unknown, partial = false): { value?: Parti
   }
   const quoteUrl =
     source.quoteUrl === undefined && partial ? undefined : optionalQuoteUrl(source, "quoteUrl", errors);
+  const idea = !("idea" in source) ? undefined : stringField(source, "idea", errors, noteLimit);
+  const example = !("example" in source) ? undefined : stringField(source, "example", errors, urlLimit);
+  const extra = !("extra" in source) ? undefined : stringField(source, "extra", errors, noteLimit);
+  const budget = !("budget" in source) ? undefined : stringField(source, "budget", errors, 80);
+  let locale: ClientInput["locale"] | undefined;
+  if ("locale" in source) {
+    if (!isIntakeLocale(source.locale)) errors.locale = "Choose a locale.";
+    else locale = source.locale;
+  }
   if (Object.keys(errors).length) return { errors };
   return {
     errors,
-    value: { name, contactName, email, phone, paidStatus, stage, contractStatus, quoteUrl } as Partial<ClientInput>,
+    value: {
+      name,
+      contactName,
+      email,
+      phone,
+      paidStatus,
+      stage,
+      contractStatus,
+      quoteUrl,
+      idea,
+      example,
+      extra,
+      budget,
+      locale,
+    } as Partial<ClientInput>,
   };
 }
 

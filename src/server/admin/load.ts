@@ -1,4 +1,4 @@
-import { isSort, type DeskQuery, type DeskSort } from "@/components/admin/desk";
+import { isSort, type DeskQuery, type DeskSort } from "@/server/admin/model";
 import { requirePageSession } from "@/server/admin/guard";
 import { listClients, projectLabels } from "@/server/admin/repository";
 import { pageQuery } from "@/server/admin/validate";

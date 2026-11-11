@@ -554,6 +554,23 @@
   text-decoration: underline;
 }
 
+.desk-intake {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+}
+.desk-intake dt {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.desk-intake dd {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
 .desk-card-pad {
   padding: 14px 16px;
 }

@@ -37,12 +37,12 @@ const descriptions: Record<string, Record<Locale, string>> = {
     ar: "تعرف على AM Labs، استوديو برمجيات مستقل في قطر. مواقع وتطبيقات متقنة، وتواصل واضح، واهتمام شخصي بالمشاريع الصغيرة.",
   },
   contact: {
-    en: "Tell AM Labs about your business and your next idea. Start a relaxed conversation about a website, web app, or mobile app on WhatsApp.",
-    ar: "حدث AM Labs عن مشروعك وفكرتك القادمة. لنبدأ محادثة بسيطة حول موقع أو تطبيق ويب أو جوال عبر واتساب.",
+    en: "Tell AM Labs your idea in a short chat about a website, web app, or mobile app.",
+    ar: "أخبر AM Labs بفكرتك في محادثة قصيرة حول موقع أو تطبيق ويب أو جوال.",
   },
   privacy: {
-    en: "How AM Labs handles contact enquiries. No tracking cookies. Anonymized Vercel page views. WhatsApp messages stay with you until you send them.",
-    ar: "كيف يتعامل AM Labs مع استفساراتك ومعلومات الموقع. دون ملفات تتبع. مشاهدات صفحات مجهولة عبر Vercel Web Analytics، ورسالة واتساب تبقى لديك حتى ترسلها.",
+    en: "How AM Labs handles contact enquiries. No tracking cookies. Anonymized Vercel page views. Intake answers are stored so we can reply on WhatsApp.",
+    ar: "كيف يتعامل AM Labs مع استفساراتك ومعلومات الموقع. دون ملفات تتبع. مشاهدات صفحات مجهولة عبر Vercel Web Analytics، وتُحفظ إجابات البداية لنرد عليك على واتساب.",
   },
 };
 

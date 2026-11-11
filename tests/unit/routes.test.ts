@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { GET as listClients, POST as createClientRoute } from "@/app/api/admin/clients/route";
 import { DELETE as deleteClient, GET as getClient, PATCH as patchClient } from "@/app/api/admin/clients/[id]/route";
 import { GET as listProjects, POST as createProject } from "@/app/api/admin/clients/[id]/projects/route";
@@ -13,6 +13,7 @@ import { proxy } from "@/proxy";
 import { encodeSession, signSession } from "@/server/admin/session";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
+import { useTestDb } from "./helpers";
 
 const id = "00000000-0000-4000-8000-000000000000";
 const child = "00000000-0000-4000-8000-000000000001";
@@ -22,6 +23,8 @@ beforeAll(() => {
   process.env.ADMIN_API_KEY = "test-admin-api-key";
   process.env.ADMIN_SESSION_SECRET = secret;
 });
+
+beforeEach(useTestDb);
 
 describe("admin routes without a session", () => {
   it("answers every API handler with 401", async () => {

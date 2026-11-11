@@ -6,6 +6,7 @@ import {
   type ClientStage,
   type ClientStats,
   type ContractStatus,
+  type IntakeLocale,
   type Note,
   type PaidStatus,
   type Payment,
@@ -44,6 +45,11 @@ function mapClient(row: Parameters<typeof text>[0]): Client {
     stage: text(row, "stage") as ClientStage,
     contractStatus: text(row, "contract_status") as ContractStatus,
     quoteUrl: text(row, "quote_url"),
+    idea: text(row, "idea"),
+    example: text(row, "example"),
+    extra: text(row, "extra"),
+    budget: text(row, "budget"),
+    locale: text(row, "locale") as IntakeLocale,
     createdAt: text(row, "created_at"),
     updatedAt: text(row, "updated_at"),
   };
@@ -103,7 +109,7 @@ const clientWhere = `WHERE (? = '' OR paid_status = ?)
     AND (? = '' OR name LIKE ? ESCAPE '\\' OR contact_name LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\' OR phone LIKE ? ESCAPE '\\')`;
 
 const clientColumns =
-  "id, name, contact_name, email, phone, paid_status, stage, contract_status, quote_url, created_at, updated_at";
+  "id, name, contact_name, email, phone, paid_status, stage, contract_status, quote_url, idea, example, extra, budget, locale, created_at, updated_at";
 
 const projectColumns = "id, client_id, name, url, repo_url, status, created_at, updated_at";
 
@@ -219,9 +225,14 @@ export async function getClient(id: string) {
 export async function createClient(input: ClientInput, now = nowIso()) {
   const client = await database();
   const id = randomUUID();
+  const idea = input.idea ?? "";
+  const example = input.example ?? "";
+  const extra = input.extra ?? "";
+  const budget = input.budget ?? "";
+  const locale = input.locale ?? "en";
   await client.execute({
-    sql: `INSERT INTO clients (id, name, contact_name, email, phone, paid_status, stage, contract_status, quote_url, created_at, updated_at)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    sql: `INSERT INTO clients (id, name, contact_name, email, phone, paid_status, stage, contract_status, quote_url, idea, example, extra, budget, locale, created_at, updated_at)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     args: [
       id,
       input.name,
@@ -232,6 +243,11 @@ export async function createClient(input: ClientInput, now = nowIso()) {
       input.stage,
       input.contractStatus,
       input.quoteUrl,
+      idea,
+      example,
+      extra,
+      budget,
+      locale,
       now,
       now,
     ],
@@ -242,7 +258,7 @@ export async function createClient(input: ClientInput, now = nowIso()) {
 export async function updateClient(id: string, patch: Partial<ClientInput>, now = nowIso()) {
   const current = await getClient(id);
   if (!current) return null;
-  const next: ClientInput = {
+  const next = {
     name: patch.name ?? current.name,
     contactName: patch.contactName ?? current.contactName,
     email: patch.email ?? current.email,
@@ -251,11 +267,16 @@ export async function updateClient(id: string, patch: Partial<ClientInput>, now 
     stage: patch.stage ?? current.stage,
     contractStatus: patch.contractStatus ?? current.contractStatus,
     quoteUrl: patch.quoteUrl ?? current.quoteUrl,
+    idea: patch.idea ?? current.idea,
+    example: patch.example ?? current.example,
+    extra: patch.extra ?? current.extra,
+    budget: patch.budget ?? current.budget,
+    locale: patch.locale ?? current.locale,
   };
   const client = await database();
   await client.execute({
     sql: `UPDATE clients
-          SET name = ?, contact_name = ?, email = ?, phone = ?, paid_status = ?, stage = ?, contract_status = ?, quote_url = ?, updated_at = ?
+          SET name = ?, contact_name = ?, email = ?, phone = ?, paid_status = ?, stage = ?, contract_status = ?, quote_url = ?, idea = ?, example = ?, extra = ?, budget = ?, locale = ?, updated_at = ?
           WHERE id = ?`,
     args: [
       next.name,
@@ -266,6 +287,11 @@ export async function updateClient(id: string, patch: Partial<ClientInput>, now 
       next.stage,
       next.contractStatus,
       next.quoteUrl,
+      next.idea,
+      next.example,
+      next.extra,
+      next.budget,
+      next.locale,
       now,
       id,
     ],

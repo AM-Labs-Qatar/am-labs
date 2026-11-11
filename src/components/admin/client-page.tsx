@@ -6,7 +6,8 @@ import { ContractBadge, PaidBadge, StageBadge } from "@/components/admin/status-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { adminPath, formatMoney, formatWhen } from "@/server/admin/format";
+import { budgetLabel } from "@/content/intake";
+import { adminPath, formatMoney, formatWhen, whatsappHref } from "@/server/admin/format";
 import type { Client, ClientStats, Note, Payment, Project } from "@/server/admin/model";
 import type { Session } from "@/server/admin/session";
 import { FileText } from "lucide-react";
@@ -89,7 +90,9 @@ export function ClientPage({
     <DeskShell csrf={session.csrf} section="clients" sectionLabel={client.name}>
       <main id="main" className="desk-content">
         <p className="desk-back">
-          <a href="/admin/clients/">← Clients</a>
+          <a href={client.stage === "lead" ? "/admin/leads/" : "/admin/clients/"}>
+            ← {client.stage === "lead" ? "Leads" : "Clients"}
+          </a>
         </p>
         <div className="desk-heading">
           <div className="desk-title-row">
@@ -101,6 +104,48 @@ export function ClientPage({
             </div>
           </div>
         </div>
+
+        {client.idea ? (
+          <section className="desk-block" aria-label="Intake">
+            <h2 className="desk-section-title">Intake</h2>
+            <div className="desk-card desk-card-pad">
+              <dl className="desk-intake">
+                <div>
+                  <dt>Idea</dt>
+                  <dd>{client.idea}</dd>
+                </div>
+                <div>
+                  <dt>Example</dt>
+                  <dd>{client.example || "—"}</dd>
+                </div>
+                <div>
+                  <dt>Anything else to know</dt>
+                  <dd>{client.extra || "—"}</dd>
+                </div>
+                <div>
+                  <dt>Budget</dt>
+                  <dd>{budgetLabel(client.budget) || "—"}</dd>
+                </div>
+                <div>
+                  <dt>WhatsApp</dt>
+                  <dd>
+                    {whatsappHref(client.phone) ? (
+                      <a href={whatsappHref(client.phone)!} target="_blank" rel="noopener noreferrer">
+                        {client.phone}
+                      </a>
+                    ) : (
+                      client.phone || "—"
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Language</dt>
+                  <dd>{client.locale === "ar" ? "Arabic" : "English"}</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+        ) : null}
 
         {client.quoteUrl || projects.some((project) => project.url) ? (
           <ul className="desk-links desk-links-inline">

@@ -4,7 +4,7 @@ import { Icon, Mark, WhatsAppIcon } from "./icons";
 import { LanguageLink, Navigation } from "./navigation";
 import { Journey } from "./journey";
 import { HomeStudio } from "./home-studio";
-import { ContactForm } from "./contact-form";
+import { IntakeChat } from "./intake";
 
 export function Shell({
   locale,
@@ -452,46 +452,11 @@ export function AboutPage({ locale }: { locale: Locale }) {
 export function ContactPage({ locale }: { locale: Locale }) {
   const t = copy[locale];
   return (
-    <>
-      <PageIntro
-        label={t.contactLabel}
-        title={t.contactTitle}
-        intro={t.contactIntro}
-      />
-      <section className="container contact-grid" aria-label={t.contactLabel}>
-        <ContactForm locale={locale} />
-        <aside className="contact-aside">
-          <p className="eyebrow">{t.whatsappLabel}</p>
-          <a
-            href={whatsappLink()}
-            className="contact-whatsapp"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <WhatsAppIcon />
-            {t.whatsappCta}
-          </a>
-          <div className="next-steps">
-            <h2>{t.contactNext}</h2>
-            <ol>
-              {t.contactSteps.map((step, i) => (
-                <li key={step}>
-                  <span>0{i + 1}</span>
-                  {step}
-                </li>
-              ))}
-            </ol>
-            <p>{t.contactNote}</p>
-          </div>
-          <span className="contact-location">
-            <span className="location-dot" />
-            {locale === "en"
-              ? "Based in Qatar · English & Arabic"
-              : "مقرنا قطر · العربية والإنجليزية"}
-          </span>
-        </aside>
+    <div className="contact-focus">
+      <section className="container contact-solo" aria-label={t.contactLabel}>
+        <IntakeChat locale={locale} title={t.contactSoftTitle} />
       </section>
-    </>
+    </div>
   );
 }
 

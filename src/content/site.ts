@@ -1,11 +1,25 @@
 export type Locale = "en" | "ar";
 export const locales: Locale[] = ["en", "ar"];
+
+export function absoluteSiteUrl() {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  const production = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (production) {
+    return `https://${production.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;
+  }
+  const preview = process.env.VERCEL_URL?.trim();
+  if (preview) {
+    return `https://${preview.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;
+  }
+  return "https://am-labs-xi.vercel.app";
+}
+
 export const site = {
   name: "AM Labs",
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://amlabs.com").replace(
-    /\/+$/,
-    "",
-  ),
+  get url() {
+    return absoluteSiteUrl();
+  },
   whatsapp: "97466443339",
 };
 export const whatsappLink = (text?: string) =>
@@ -96,8 +110,8 @@ export const copy = {
     footerPlace: "Based in Qatar. Built around you.",
     rights: "All rights reserved.",
     privacy: "Privacy",
-    whatsappLabel: "Prefer a quick chat?",
-    whatsappCta: "Contact us on WhatsApp",
+    whatsappLabel: "Prefer WhatsApp instead?",
+    whatsappCta: "Message us on WhatsApp",
     whatsappShort: "Contact us",
     footerCta: "Let’s build something.",
     footerStudio: "Studio",
@@ -129,13 +143,14 @@ export const copy = {
         "Readable screens, useful features, and small interactions that feel natural. Quality is in how it all works together.",
       ],
     ],
-    contactTitle: "Let’s start with\na conversation.",
-    contactIntro:
-      "Tell us a little about your business and what you have in mind. It doesn’t need to be polished.",
+    contactTitle: "Tell us what you\nhave in mind.",
+    contactSoftTitle: "It starts with a conversation…",
+    contactIntro: "Four short questions. We reply on WhatsApp.",
+    contactDirect: "WhatsApp",
     contactLabel: "Get in touch",
     contactNext: "What happens next?",
     contactSteps: [
-      "We read your note and get back to you.",
+      "We read your answers and message you on WhatsApp.",
       "We talk through your needs and questions.",
       "If it’s a good fit, we put together a clear proposal.",
     ],
@@ -234,8 +249,8 @@ export const copy = {
     footerPlace: "من قطر. وحول احتياجاتك.",
     rights: "جميع الحقوق محفوظة.",
     privacy: "الخصوصية",
-    whatsappLabel: "تفضل محادثة سريعة؟",
-    whatsappCta: "تواصل معنا عبر واتساب",
+    whatsappLabel: "تفضل واتساب مباشرة؟",
+    whatsappCta: "راسلنا على واتساب",
     whatsappShort: "تواصل معنا",
     footerCta: "لنبنِ شيئاً معاً.",
     footerStudio: "الاستوديو",
@@ -267,13 +282,14 @@ export const copy = {
         "شاشات واضحة، ومزايا مفيدة، وتفاعلات طبيعية. تظهر الجودة في طريقة عمل كل التفاصيل معاً.",
       ],
     ],
-    contactTitle: "لنبدأ\nبمحادثة.",
-    contactIntro:
-      "حدثنا قليلاً عن مشروعك وما تفكر فيه. لا تحتاج إلى صياغة مثالية.",
+    contactTitle: "أخبرنا بما\nلديك في بالك.",
+    contactSoftTitle: "تبدأ بحديث…",
+    contactIntro: "أربعة أسئلة قصيرة. نرد عليك على واتساب.",
+    contactDirect: "واتساب",
     contactLabel: "تواصل معنا",
-    contactNext: "ماذا بعد رسالتك؟",
+    contactNext: "ماذا بعد إجاباتك؟",
     contactSteps: [
-      "نقرأ رسالتك ونتواصل معك.",
+      "نقرأ إجاباتك ونتواصل معك على واتساب.",
       "نناقش احتياجاتك ونجيب عن أسئلتك.",
       "إذا كان التعاون مناسباً، نعدّ لك عرضاً واضحاً.",
     ],

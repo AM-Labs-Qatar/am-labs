@@ -4,12 +4,13 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { logoutAction } from "@/app/admin/actions";
 import { Mark } from "@/components/icons";
-import { LayoutDashboard, Users, Wallet } from "lucide-react";
+import { Inbox, LayoutDashboard, Users, Wallet } from "lucide-react";
 
-export type DeskSection = "dashboard" | "clients" | "payments";
+export type DeskSection = "dashboard" | "leads" | "clients" | "payments";
 
 const nav: { id: DeskSection; href: string; label: string; icon: typeof Users }[] = [
   { id: "dashboard", href: "/admin/", label: "Dashboard", icon: LayoutDashboard },
+  { id: "leads", href: "/admin/leads/", label: "Leads", icon: Inbox },
   { id: "clients", href: "/admin/clients/", label: "Clients", icon: Users },
   { id: "payments", href: "/admin/payments/", label: "Payments", icon: Wallet },
 ];

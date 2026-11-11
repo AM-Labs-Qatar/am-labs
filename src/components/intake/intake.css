@@ -1,0 +1,727 @@
+/* Contact intake — unslop polish: quiet chrome, thread + plane as the moment */
+
+.contact-focus {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  /* svh = visible height with browser chrome showing — dvh dips under Safari’s bar */
+  min-height: calc(100svh - var(--header));
+}
+
+body:has(.contact-focus) {
+  overscroll-behavior: none;
+}
+
+.contact-solo {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  /* Width comes from .container (calc(100% - gutters)) — do not set width: 100% or it eats the side margins and overflows. */
+  max-width: 720px;
+  padding-top: clamp(20px, 4vh, 40px);
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+.contact-soft-title {
+  flex-shrink: 0;
+  margin: 0 0 16px;
+  font-size: clamp(20px, 2.8vw, 26px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.contact-soft-title:lang(ar) {
+  letter-spacing: 0;
+  line-height: 1.45;
+  font-weight: 500;
+}
+
+body:has(.contact-focus) .footer-cta,
+body:has(.contact-focus) .site-footer {
+  display: none;
+}
+
+.intake-chat {
+  --intake-step: 1;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 16px;
+  flex: 0 1 auto;
+  width: 100%;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.intake-flight {
+  position: relative;
+  align-self: stretch;
+  min-height: 160px;
+  margin-top: 4px;
+  container-type: size;
+}
+
+.intake-flight-rail {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 50%;
+  width: 0;
+  border-left: 1px dotted color-mix(in srgb, var(--muted) 20%, transparent);
+  transform: translateX(-50%);
+}
+
+.intake-flight-stations {
+  position: absolute;
+  inset: 8px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.intake-flight-station {
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--muted) 24%, transparent);
+  box-shadow: 0 0 0 4px var(--paper);
+  transition:
+    background 400ms var(--ease),
+    border-color 400ms var(--ease);
+}
+
+.intake-flight-station.is-done,
+.intake-flight-station.is-current {
+  background: color-mix(in srgb, var(--muted) 28%, var(--paper));
+  border-color: color-mix(in srgb, var(--muted) 32%, transparent);
+}
+
+.intake-flight-plane {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: color-mix(in srgb, var(--accent) 48%, var(--muted));
+  opacity: 0.75;
+  transform: translate(-50%, calc((100cqh - 16px - 22px) * ((var(--intake-step) - 1) / 4) - 11px))
+    rotate(180deg);
+  transition: transform 800ms var(--ease);
+  z-index: 1;
+}
+
+.intake-flight-plane .intake-flight-mark,
+.intake-flight-plane svg.intake-flight-mark {
+  width: 22px !important;
+  height: 22px !important;
+  max-width: none;
+  display: block;
+}
+
+.intake-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.intake-main > .contact-soft-title {
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+
+.intake-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* Fixed height so new messages scroll inside instead of growing the page. */
+  flex: none;
+  height: min(42vh, 22rem);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  justify-content: flex-start;
+}
+
+.intake-bubble {
+  display: block;
+  width: fit-content;
+  max-width: min(88%, 34rem);
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  animation: intake-rise 240ms var(--ease) both;
+}
+
+.intake-bubble.bot {
+  align-self: flex-start;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 4px;
+  color: var(--ink);
+}
+
+.intake-bubble.user {
+  align-self: flex-end;
+  background: var(--tint);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
+  border-bottom-right-radius: 4px;
+  color: var(--ink);
+}
+
+[dir="rtl"] .intake-bubble.bot {
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 4px;
+}
+
+[dir="rtl"] .intake-bubble.user {
+  border-bottom-right-radius: 16px;
+  border-bottom-left-radius: 4px;
+}
+
+[dir="rtl"] .intake-quick-replies {
+  justify-content: flex-start;
+}
+
+.intake-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+  flex-shrink: 0;
+  padding-top: 8px;
+  padding-bottom: 0;
+  background: var(--paper);
+}
+
+.intake-quick-replies {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.intake-chip {
+  border: 1px solid var(--accent);
+  background: #fff;
+  border-radius: 10px;
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    background 100ms var(--ease),
+    border-color 100ms var(--ease),
+    color 100ms var(--ease),
+    transform 100ms var(--ease);
+}
+
+.intake-chip:active {
+  transform: scale(0.97);
+  background: var(--tint);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.intake-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.intake-field-slot {
+  min-height: 88px;
+}
+
+.intake-field-slot.is-short {
+  min-height: 48px;
+}
+
+.intake-field {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 400;
+  padding: 12px 14px;
+  min-height: 88px;
+  line-height: 1.5;
+  resize: none;
+}
+
+.intake-field-slot.is-short .intake-field {
+  min-height: 48px;
+  padding-block: 12px;
+}
+
+.intake-field:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-color: var(--accent);
+}
+
+.intake-field::placeholder {
+  color: color-mix(in srgb, var(--muted) 72%, transparent);
+}
+
+.intake-phone {
+  --phone-control-h: 48px;
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+}
+
+.intake-dial {
+  position: relative;
+  margin: 0;
+  display: flex;
+  align-self: stretch;
+}
+
+.intake-dial-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--phone-control-h);
+  min-height: var(--phone-control-h);
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    border-color 100ms var(--ease),
+    background 100ms var(--ease);
+}
+
+.intake-dial-trigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.intake-dial.is-open .intake-dial-trigger,
+.intake-dial-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-color: var(--accent);
+}
+
+.intake-dial-flag {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.intake-dial-code {
+  font-variant-numeric: tabular-nums;
+}
+
+.intake-dial-caret {
+  width: 6px;
+  height: 6px;
+  margin-inline-start: auto;
+  border-inline-end: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(45deg) translateY(-2px);
+  opacity: 0.65;
+  transition: transform 160ms var(--ease);
+}
+
+.intake-dial.is-open .intake-dial-caret {
+  transform: rotate(-135deg) translateY(1px);
+}
+
+.intake-dial-panel {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  top: auto;
+  inset-inline-start: 0;
+  z-index: 8;
+  width: min(18rem, 100%);
+  min-width: 0;
+  max-width: 18rem;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 -8px 24px color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.intake-dial-search {
+  width: 100%;
+  min-height: 40px;
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+}
+
+.intake-dial-search:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.intake-dial-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 14rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 35%, transparent) transparent;
+}
+
+.intake-dial-option {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  text-align: start;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.intake-dial-option.is-active,
+.intake-dial-option:active {
+  background: var(--tint);
+  color: var(--accent);
+}
+
+.intake-dial-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.intake-dial-option-code {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  padding-inline-end: 2px;
+}
+
+.intake-dial-option.is-active .intake-dial-option-code {
+  color: color-mix(in srgb, var(--accent) 70%, var(--muted));
+}
+
+.intake-dial-empty {
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .intake-dial-trigger:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--muted) 45%, var(--line));
+  }
+
+  .intake-dial-option:hover {
+    background: color-mix(in srgb, var(--tint) 55%, #fff);
+  }
+}
+
+.intake-phone-local,
+.intake-field-slot.is-short .intake-phone-local {
+  box-sizing: border-box;
+  height: var(--phone-control-h);
+  min-height: var(--phone-control-h);
+  max-height: var(--phone-control-h);
+  padding-block: 0;
+  padding-inline: 14px;
+  line-height: calc(var(--phone-control-h) - 2px);
+  font-size: 16px;
+}
+
+.intake-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Quiet secondary — hug the label, never stretch. */
+.intake-actions .contact-direct {
+  margin-inline-end: 0;
+  flex: 0 0 auto;
+  width: auto;
+  max-width: none;
+}
+
+.contact-direct {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition:
+    color 100ms var(--ease),
+    transform 100ms var(--ease);
+}
+
+.contact-direct > span {
+  white-space: nowrap;
+}
+
+.contact-direct .whatsapp-icon {
+  width: 18px;
+  height: 18px;
+  color: #25d366;
+  flex-shrink: 0;
+}
+
+.contact-direct:active {
+  transform: scale(0.97);
+  color: var(--ink);
+}
+
+.contact-direct:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contact-direct:hover {
+    color: var(--ink);
+  }
+
+  .intake-chip:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--tint);
+  }
+}
+
+.intake-actions .button {
+  box-sizing: border-box;
+  min-height: 48px;
+  height: 48px;
+  gap: 0;
+  padding-block: 0;
+  padding-inline: 20px;
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+}
+
+.intake-actions .button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.intake-error {
+  margin: 0;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.intake-explore {
+  margin-top: 4px;
+}
+
+a.intake-chip {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+@keyframes intake-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intake-bubble {
+    animation: none;
+  }
+
+  .intake-flight-plane {
+    transition: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .intake-chat {
+    grid-template-columns: 1fr;
+    column-gap: 0;
+    row-gap: 20px;
+  }
+
+  .intake-flight {
+    box-sizing: border-box;
+    min-height: 32px;
+    height: 32px;
+    margin: 0;
+    padding-inline: 12px;
+  }
+
+  .intake-flight-rail {
+    top: 50%;
+    bottom: auto;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    height: 0;
+    border-left: 0;
+    border-top: 1px dotted color-mix(in srgb, var(--muted) 20%, transparent);
+    transform: translateY(-50%);
+  }
+
+  .intake-flight-stations {
+    inset: 0 12px;
+    flex-direction: row;
+  }
+
+  .intake-flight-plane {
+    /* Sit on the current station — never pull past the left edge. */
+    top: 50%;
+    left: calc(12px + (100% - 24px) * ((var(--intake-step) - 1) / 4));
+    width: 20px;
+    height: 20px;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+
+  .intake-flight-plane .intake-flight-mark,
+  .intake-flight-plane svg.intake-flight-mark {
+    width: 20px !important;
+    height: 20px !important;
+  }
+
+  .intake-main > .contact-soft-title {
+    margin: 0;
+    font-size: clamp(18px, 5vw, 22px);
+  }
+
+  .intake-bubble {
+    max-width: 100%;
+    font-size: 16px;
+  }
+
+  .intake-phone {
+    grid-template-columns: 8rem minmax(0, 1fr);
+  }
+
+  .container.contact-solo {
+    /* Mobile-only: gutters + contained height so the keyboard doesn’t blow the layout. */
+    width: calc(100% - 64px);
+    max-height: calc(100svh - var(--header));
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    overflow-x: clip;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .intake-field:focus {
+    outline: none;
+    outline-offset: 0;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+
+  .intake-chat,
+  .intake-main,
+  .intake-composer,
+  .intake-thread,
+  .intake-field-slot,
+  .intake-field,
+  .intake-actions {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .intake-field {
+    max-width: 100%;
+  }
+
+  .intake-thread {
+    height: min(36vh, 16rem);
+  }
+
+  .intake-actions {
+    gap: 10px;
+  }
+
+  .contact-direct {
+    font-size: 13px;
+    padding-inline: 2px;
+  }
+
+  .intake-actions .button {
+    padding-inline: 18px;
+    min-width: 6.5rem;
+  }
+
+  .intake-dial-trigger {
+    font-size: 16px;
+  }
+
+  .intake-dial-panel {
+    width: 100%;
+    max-width: min(18rem, 100%);
+  }
+}

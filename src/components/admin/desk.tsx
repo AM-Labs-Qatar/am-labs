@@ -3,7 +3,7 @@ import { DeskShell } from "@/components/admin/desk-shell";
 import { NoticeToast } from "@/components/admin/notice-toast";
 import { ContractBadge, StageBadge } from "@/components/admin/status-badge";
 import { adminPath } from "@/server/admin/format";
-import type { Client } from "@/server/admin/model";
+import type { Client, DeskQuery, DeskSort } from "@/server/admin/model";
 import type { ProjectLink } from "@/server/admin/repository";
 import type { Session } from "@/server/admin/session";
 import { Pencil, Trash2 } from "lucide-react";
@@ -11,7 +11,6 @@ import type { ReactNode } from "react";
 
 const listPath = "/admin/clients/";
 const tabs = ["overview", "projects", "payments", "notes"] as const;
-const sorts = ["name", "stage", "contract", "contact", "paid", "updated"] as const;
 const stageFilters = [
   ["", "All"],
   ["lead", "Lead"],
@@ -22,26 +21,9 @@ const stageFilters = [
   ["closed", "Closed"],
 ] as const;
 export type AdminTab = (typeof tabs)[number];
-export type DeskSort = (typeof sorts)[number];
-
-export type DeskQuery = {
-  q: string;
-  paidStatus: string;
-  stage: string;
-  page: number;
-  limit: number;
-  offset: number;
-  per: number;
-  sort: DeskSort | "";
-  dir: "asc" | "desc";
-};
 
 export function isTab(value: string | undefined): value is AdminTab {
   return tabs.includes(value as AdminTab);
-}
-
-export function isSort(value: string): value is DeskSort {
-  return sorts.includes(value as DeskSort);
 }
 
 export function deskHref(

@@ -22,7 +22,14 @@ describe("admin data", () => {
   it("applies the migration once", async () => {
     await migrate(db());
     const versions = await db().execute("SELECT version FROM schema_migrations");
-    expect(versions.rows.map((row) => row.version)).toEqual(["001_admin", "002_client_pipeline", "003_client_quote"]);
+    expect(versions.rows.map((row) => row.version)).toEqual([
+      "001_admin",
+      "002_client_pipeline",
+      "003_client_quote",
+      "004_client_intake",
+      "005_budget_freeform",
+      "006_client_extra",
+    ]);
   });
 
   it("searches, filters, and pages clients, and treats search text as a literal", async () => {

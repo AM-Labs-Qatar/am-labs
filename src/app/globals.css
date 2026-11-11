@@ -58,6 +58,8 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 110px;
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+  max-width: 100%;
 }
 body {
   margin: 0;
@@ -68,10 +70,16 @@ body {
   font-weight: 400;
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  max-width: 100%;
 }
 html[lang="ar"] body {
   font-family: "Noto Sans Arabic", Manrope, Tahoma, sans-serif;
   line-height: 1.95;
+}
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
 }
 a {
   color: inherit;
@@ -90,17 +98,19 @@ textarea {
 }
 button {
   cursor: pointer;
+  color: inherit;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 button:disabled {
   cursor: default;
 }
 a,
 button,
-summary {
+summary,
+[role="button"] {
   touch-action: manipulation;
-}
-button {
-  color: inherit;
 }
 img,
 svg {
@@ -221,10 +231,12 @@ main:focus {
   font-weight: 500;
   line-height: 1.5;
   transition:
-    background var(--fast),
-    border-color var(--fast);
+    background 120ms var(--ease),
+    border-color 120ms var(--ease),
+    transform 120ms var(--ease);
 }
-.button:hover {
+.button:active:not(:disabled) {
+  transform: scale(0.97);
   background: var(--accent-hover);
   border-color: var(--accent-hover);
 }
@@ -233,8 +245,14 @@ main:focus {
   height: 18px;
   transition: transform var(--fast) var(--ease);
 }
-.button:hover .icon {
-  transform: translate(2px, -2px);
+@media (hover: hover) and (pointer: fine) {
+  .button:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+  .button:hover .icon {
+    transform: translate(2px, -2px);
+  }
 }
 .button-small {
   min-height: 44px;
@@ -259,11 +277,16 @@ main:focus {
   height: 18px;
   transition: transform var(--fast) var(--ease);
 }
-.text-link:hover {
-  color: var(--accent);
-}
-.text-link:hover .icon {
-  transform: translateX(3px);
+@media (hover: hover) and (pointer: fine) {
+  .text-link:hover {
+    color: var(--accent);
+  }
+  .text-link:hover .icon {
+    transform: translateX(3px);
+  }
+  [dir="rtl"] .text-link:hover .icon {
+    transform: translateX(3px);
+  }
 }
 [dir="rtl"] .text-link .icon,
 [dir="rtl"] .button .icon,
@@ -271,9 +294,6 @@ main:focus {
 [dir="rtl"] .project-caption .icon,
 [dir="rtl"] .service-arrow {
   scale: -1 1;
-}
-[dir="rtl"] .text-link:hover .icon {
-  transform: translateX(3px);
 }
 .skip-link {
   position: fixed;
@@ -336,9 +356,13 @@ main:focus {
   align-items: center;
   position: relative;
 }
-.main-nav a:hover,
 .main-nav a[aria-current="page"] {
   color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .main-nav a:hover {
+    color: var(--ink);
+  }
 }
 .main-nav a[aria-current="page"]:after {
   position: absolute;
@@ -363,8 +387,10 @@ main:focus {
   align-items: center;
   transition: color var(--fast) var(--ease);
 }
-.language-link:hover {
-  color: var(--accent);
+@media (hover: hover) and (pointer: fine) {
+  .language-link:hover {
+    color: var(--accent);
+  }
 }
 .menu-toggle {
   display: none;
@@ -1448,6 +1474,17 @@ main:focus {
   padding-bottom: 112px;
   align-items: start;
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 .contact-form {
   display: flex;
   flex-direction: column;
@@ -1472,7 +1509,7 @@ textarea {
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--ink);
-  font-size: 15px;
+  font-size: 16px;
   padding: var(--space-3) 14px;
   min-height: 48px;
   line-height: 1.7;
@@ -1482,9 +1519,11 @@ textarea {
   resize: vertical;
   min-height: 138px;
 }
-input:hover,
-textarea:hover {
-  border-color: var(--muted);
+@media (hover: hover) and (pointer: fine) {
+  input:hover,
+  textarea:hover {
+    border-color: var(--muted);
+  }
 }
 input:focus,
 textarea:focus {
@@ -2555,7 +2594,7 @@ legend {
   .contact-grid {
     grid-template-columns: 1fr;
     gap: var(--space-12);
-    padding-bottom: var(--space-16);
+    padding-bottom: calc(var(--space-16) + env(safe-area-inset-bottom, 0px));
   }
   .contact-aside {
     border-inline-start: 0;

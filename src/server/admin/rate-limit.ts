@@ -7,6 +7,8 @@ const API_FAILURE_WINDOW_MS = 15 * 60 * 1000;
 const API_FAILURE_LIMIT = 10;
 const API_WINDOW_MS = 60 * 1000;
 const API_LIMIT = 120;
+const INTAKE_WINDOW_MS = 15 * 60 * 1000;
+const INTAKE_LIMIT = 8;
 
 function iso(ms: number) {
   return new Date(ms).toISOString();
@@ -111,8 +113,13 @@ export function consumeApiKey(keyHash: string, now = Date.now()) {
   return consume(`key:${keyHash}`, API_LIMIT, API_WINDOW_MS, now);
 }
 
+export function consumeIntake(ip: string, now = Date.now()) {
+  return consume(`intake:${ip}`, INTAKE_LIMIT, INTAKE_WINDOW_MS, now);
+}
+
 export const rateLimits = {
   loginMaxFailures: LOGIN_MAX_FAILURES,
   apiFailureLimit: API_FAILURE_LIMIT,
   apiLimit: API_LIMIT,
+  intakeLimit: INTAKE_LIMIT,
 };
