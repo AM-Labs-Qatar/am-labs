@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { LeadsDesk } from "@/components/admin/leads-desk";
-import { requirePageSession } from "@/server/admin/guard";
-import { listClients } from "@/server/admin/repository";
+import { LeadsDesk } from "@/domains/admin/ui/leads-desk";
+import { requirePageSession } from "@/domains/admin/auth/guard";
+import { listClients } from "@/domains/admin/repository";
 
 export const dynamic = "force-dynamic";
 

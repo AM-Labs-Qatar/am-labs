@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { deskQuery } from "@/server/admin/load";
-import { isSort } from "@/server/admin/model";
+import { deskQuery } from "@/domains/admin/load";
+import { isSort } from "@/domains/admin/model";
 
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: () => undefined }),

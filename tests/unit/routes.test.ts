@@ -10,7 +10,7 @@ import { GET as listNotes, POST as createNote } from "@/app/api/admin/clients/[i
 import { DELETE as deleteNote, GET as getNote, PATCH as patchNote } from "@/app/api/admin/clients/[id]/notes/[noteId]/route";
 import { POST as markPaid } from "@/app/api/admin/clients/[id]/mark-paid/route";
 import { proxy } from "@/proxy";
-import { encodeSession, signSession } from "@/server/admin/session";
+import { encodeSession, signSession } from "@/domains/admin/auth/session";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { useTestDb } from "./helpers";

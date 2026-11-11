@@ -27,7 +27,7 @@ pnpm preview
 2. Import that repository into Vercel. Choose the Next.js preset and Node.js 22 or newer. Build with `pnpm build`.
 3. Add `amlabs.com` as a custom domain and follow Vercel’s DNS instructions.
 
-The default domain is **https://amlabs.com**; override it with `NEXT_PUBLIC_SITE_URL` (see `.env.example`). All contact goes through a WhatsApp link (`site.whatsapp` in `src/content/site.ts`); the number itself is not displayed on the site. Rebuild after changes. The public pages do not need a database or a third-party form service. Page views are recorded with Vercel Web Analytics. This project has not been published.
+The default domain is **https://amlabs.com**; override it with `NEXT_PUBLIC_SITE_URL` (see `.env.example`). All contact goes through a WhatsApp link (`site.whatsapp` in `src/domains/marketing/content/site.ts`); the number itself is not displayed on the site. Rebuild after changes. The public pages do not need a database or a third-party form service. Page views are recorded with Vercel Web Analytics. This project has not been published.
 
 ## Admin desk
 
@@ -35,8 +35,8 @@ The default domain is **https://amlabs.com**; override it with `NEXT_PUBLIC_SITE
 
 ## Edit content
 
-- `src/content/site.ts`: all bilingual copy, services, and contact settings.
-- `src/content/projects.ts`: client records with translated summaries, briefs, solutions, outcomes, images, and testimonials. Image entries require `src`, translated `alt`, and their original pixel `width` and `height`.
+- `src/domains/marketing/content/site.ts`: all bilingual copy, services, and contact settings.
+- `src/domains/marketing/content/projects.ts`: client records with translated summaries, briefs, solutions, outcomes, images, and testimonials. Image entries require `src`, translated `alt`, and their original pixel `width` and `height`.
 - `src/app/globals.css`: design tokens, shared styling, responsive layouts, and RTL rules.
 - `public/brand/`: logo mark, outlined wordmark, and bilingual social images.
 

@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/intake/route";
-import { getClient, listClients } from "@/server/admin/repository";
-import { composePhone } from "@/content/intake";
-import { leadNameFromIdea, normalizePhone, validateIntake } from "@/server/intake/validate";
+import { getClient, listClients } from "@/domains/admin/repository";
+import { composePhone } from "@/domains/intake/intake";
+import { leadNameFromIdea, normalizePhone, validateIntake } from "@/domains/intake/validate";
 import { useTestDb } from "./helpers";
 
 async function postIntake(body: unknown, ip = "203.0.113.10") {

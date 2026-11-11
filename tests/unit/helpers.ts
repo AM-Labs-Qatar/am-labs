@@ -1,8 +1,8 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { db, resetDbForTests } from "@/server/admin/db";
-import { migrate } from "@/server/admin/migrate";
+import { db, resetDbForTests } from "@/domains/admin/db";
+import { migrate } from "@/domains/admin/migrate";
 
 export async function useTestDb() {
   const directory = mkdtempSync(join(tmpdir(), "am-admin-"));

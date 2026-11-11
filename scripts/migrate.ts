@@ -1,5 +1,5 @@
 import { createClient } from "@libsql/client";
-import { migrate } from "../src/server/admin/migrate.ts";
+import { migrate } from "../src/domains/admin/migrate.ts";
 
 const url = process.env.TURSO_DATABASE_URL;
 if (!url) {

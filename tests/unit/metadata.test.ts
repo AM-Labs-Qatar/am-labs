@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Metadata } from "next";
-import { pageMetadata } from "@/content/metadata";
-import { projects } from "@/content/projects";
-import type { Locale } from "@/content/site";
+import { pageMetadata } from "@/domains/marketing/content/metadata";
+import { projects } from "@/domains/marketing/content/projects";
+import type { Locale } from "@/domains/marketing/content/site";
 
 const TAB = " · AM Labs";
 

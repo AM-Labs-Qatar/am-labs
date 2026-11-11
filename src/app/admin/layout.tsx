@@ -3,9 +3,9 @@ import "@/app/globals.css";
 import "@/app/admin/shadcn.css";
 import "@/app/admin/admin.css";
 import "@/app/admin/desk-shell.css";
-import { AdminTheme } from "@/components/admin/admin-theme";
-import { DeskLive } from "@/components/admin/desk-live";
-import { Toaster } from "@/components/ui/sonner";
+import { AdminTheme } from "@/domains/admin/ui/admin-theme";
+import { DeskLive } from "@/domains/admin/ui/desk-live";
+import { Toaster } from "@/shared/ui/sonner";
 
 export const metadata: Metadata = {
   title: {

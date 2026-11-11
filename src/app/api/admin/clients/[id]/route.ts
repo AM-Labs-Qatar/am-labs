@@ -1,7 +1,7 @@
 import { gate, invalid, missing } from "@/app/api/admin/gate";
-import { jsonOk, readJson } from "@/server/admin/http";
-import { deleteClient, getClient, updateClient } from "@/server/admin/repository";
-import { validateClient } from "@/server/admin/validate";
+import { jsonOk, readJson } from "@/domains/admin/http";
+import { deleteClient, getClient, updateClient } from "@/domains/admin/repository";
+import { validateClient } from "@/domains/admin/validate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

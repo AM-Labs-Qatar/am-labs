@@ -1,8 +1,8 @@
 import { gate, invalid } from "@/app/api/admin/gate";
-import { jsonOk, readJson } from "@/server/admin/http";
-import { createClient, listClients } from "@/server/admin/repository";
-import { pageQuery, validateClient } from "@/server/admin/validate";
-import type { ClientInput } from "@/server/admin/model";
+import { jsonOk, readJson } from "@/domains/admin/http";
+import { createClient, listClients } from "@/domains/admin/repository";
+import { pageQuery, validateClient } from "@/domains/admin/validate";
+import type { ClientInput } from "@/domains/admin/model";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

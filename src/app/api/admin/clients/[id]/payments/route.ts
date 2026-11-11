@@ -1,8 +1,8 @@
 import { gate, invalid, missing } from "@/app/api/admin/gate";
-import { jsonOk, readJson } from "@/server/admin/http";
-import type { PaymentInput } from "@/server/admin/model";
-import { createPayment, getClient, listPayments } from "@/server/admin/repository";
-import { validatePayment } from "@/server/admin/validate";
+import { jsonOk, readJson } from "@/domains/admin/http";
+import type { PaymentInput } from "@/domains/admin/model";
+import { createPayment, getClient, listPayments } from "@/domains/admin/repository";
+import { validatePayment } from "@/domains/admin/validate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

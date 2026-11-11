@@ -1,7 +1,7 @@
-import { clientIp, jsonError, jsonOk, readJson, requestId } from "@/server/admin/http";
-import { consumeIntake } from "@/server/admin/rate-limit";
-import { submitIntake } from "@/server/intake/submit";
-import { validateIntake } from "@/server/intake/validate";
+import { clientIp, jsonError, jsonOk, readJson, requestId } from "@/domains/admin/http";
+import { consumeIntake } from "@/domains/admin/rate-limit";
+import { submitIntake } from "@/domains/intake/submit";
+import { validateIntake } from "@/domains/intake/validate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

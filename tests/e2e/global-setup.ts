@@ -1,8 +1,8 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createClient } from "@libsql/client";
-import { migrate } from "../../src/server/admin/migrate.ts";
-import { hashPassword } from "../../src/server/admin/password.ts";
+import { migrate } from "../../src/domains/admin/migrate.ts";
+import { hashPassword } from "../../src/domains/admin/auth/password.ts";
 
 export default async function globalSetup() {
   const directory = path.join(process.cwd(), "tests/.data");

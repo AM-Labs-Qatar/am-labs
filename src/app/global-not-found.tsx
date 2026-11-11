@@ -1,5 +1,5 @@
 import "./globals.css";
-import { Mark } from "@/components/icons";
+import { Mark } from "@/domains/marketing/ui/icons";
 import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Page not found · AM Labs",

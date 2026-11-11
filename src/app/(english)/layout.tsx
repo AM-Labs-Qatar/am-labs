@@ -1,6 +1,6 @@
 import "@/app/globals.css";
-import { Shell } from "@/components/site";
-import { site } from "@/content/site";
+import { Shell } from "@/domains/marketing/ui/site";
+import { site } from "@/domains/marketing/content/site";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 

@@ -7,15 +7,15 @@ import {
   savePaymentAction,
   saveProjectAction,
 } from "@/app/admin/actions";
-import { AdminSelect } from "@/components/admin/admin-select";
-import { AdminForm } from "@/components/admin/form";
-import { Desk } from "@/components/admin/desk";
-import { ManageSheet } from "@/components/admin/manage-sheet";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { loadDesk, searchFrom } from "@/server/admin/load";
-import { getClient, getNote, getPayment, getProject } from "@/server/admin/repository";
+import { AdminSelect } from "@/domains/admin/ui/admin-select";
+import { AdminForm } from "@/domains/admin/ui/form";
+import { Desk } from "@/domains/admin/ui/desk";
+import { ManageSheet } from "@/domains/admin/ui/manage-sheet";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
+import { Textarea } from "@/shared/ui/textarea";
+import { loadDesk, searchFrom } from "@/domains/admin/load";
+import { getClient, getNote, getPayment, getProject } from "@/domains/admin/repository";
 
 export const dynamic = "force-dynamic";
 

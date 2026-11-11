@@ -1,5 +1,5 @@
-import { LoginForm } from "@/components/admin/login-form";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { LoginForm } from "@/domains/admin/ui/login-form";
+import { Card, CardContent, CardHeader } from "@/shared/ui/card";
 import { headers } from "next/headers";
 
 export const dynamic = "force-dynamic";

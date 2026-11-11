@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { jsonError, requestId } from "@/server/admin/http";
+import { jsonError, requestId } from "@/domains/admin/http";
 import {
   LOGIN_CSRF_COOKIE,
   SESSION_COOKIE,
@@ -8,7 +8,7 @@ import {
   requestIsSecure,
   sessionCookie,
   sessionSecret,
-} from "@/server/admin/session";
+} from "@/domains/admin/auth/session";
 
 function isLogin(pathname: string) {
   return pathname === "/admin/login" || pathname === "/admin/login/";

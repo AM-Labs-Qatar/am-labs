@@ -3,12 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { adminPath } from "@/server/admin/format";
-import { csrfOk, loginCsrfOk, requirePageSession, secureCookie } from "@/server/admin/guard";
-import type { ClientInput, FormState, PaymentInput, ProjectInput } from "@/server/admin/model";
-import { emptyForm } from "@/server/admin/model";
-import { verifyPassword } from "@/server/admin/password";
-import { clearLoginFailures, loginIsLocked, recordLoginFailure } from "@/server/admin/rate-limit";
+import { adminPath } from "@/domains/admin/format";
+import { csrfOk, loginCsrfOk, requirePageSession, secureCookie } from "@/domains/admin/auth/guard";
+import type { ClientInput, FormState, PaymentInput, ProjectInput } from "@/domains/admin/model";
+import { emptyForm } from "@/domains/admin/model";
+import { verifyPassword } from "@/domains/admin/auth/password";
+import { clearLoginFailures, loginIsLocked, recordLoginFailure } from "@/domains/admin/rate-limit";
 import {
   createClient,
   createNote,
@@ -23,7 +23,7 @@ import {
   updateNote,
   updatePayment,
   updateProject,
-} from "@/server/admin/repository";
+} from "@/domains/admin/repository";
 import {
   LOGIN_CSRF_COOKIE,
   SESSION_COOKIE,
@@ -31,8 +31,8 @@ import {
   sessionCookie,
   signSession,
   sessionSecret,
-} from "@/server/admin/session";
-import { clientFromForm, noteFromForm, paymentFromForm, projectFromForm, validatePayment } from "@/server/admin/validate";
+} from "@/domains/admin/auth/session";
+import { clientFromForm, noteFromForm, paymentFromForm, projectFromForm, validatePayment } from "@/domains/admin/validate";
 
 function failed(error: string, fields: FormState["fields"] = {}): FormState {
   return { error, fields };

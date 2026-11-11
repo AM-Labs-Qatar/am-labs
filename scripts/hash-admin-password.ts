@@ -1,5 +1,5 @@
 import { stdin, stdout, argv } from "node:process";
-import { hashPassword } from "../src/server/admin/password.ts";
+import { hashPassword } from "../src/domains/admin/auth/password.ts";
 
 if (argv.length > 2) {
   console.error("Do not pass the password as an argument. Run the script and type it when asked.");

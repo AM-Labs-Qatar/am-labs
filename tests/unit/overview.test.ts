@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { greeting, last30Days, monthBounds, percentChange } from "@/server/admin/overview";
+import { greeting, last30Days, monthBounds, percentChange } from "@/domains/admin/overview";
 
 describe("studio overview windows", () => {
   it("keeps a zero earlier month from becoming an infinite percent", () => {

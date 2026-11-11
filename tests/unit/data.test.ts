@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { migrate } from "@/server/admin/migrate";
-import { db } from "@/server/admin/db";
+import { migrate } from "@/domains/admin/migrate";
+import { db } from "@/domains/admin/db";
 import {
   clientStats,
   createClient,
@@ -13,7 +13,7 @@ import {
   deskHeadline,
   overviewFromHeadline,
   studioOverview,
-} from "@/server/admin/repository";
+} from "@/domains/admin/repository";
 import { useTestDb } from "./helpers";
 
 beforeEach(useTestDb);

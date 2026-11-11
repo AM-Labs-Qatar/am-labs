@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { Dashboard } from "@/components/admin/dashboard";
-import { requirePageSession } from "@/server/admin/guard";
-import { deskHome } from "@/server/admin/repository";
+import { Dashboard } from "@/domains/admin/ui/dashboard";
+import { requirePageSession } from "@/domains/admin/auth/guard";
+import { deskHome } from "@/domains/admin/repository";
 
 export const dynamic = "force-dynamic";
 

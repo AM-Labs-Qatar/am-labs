@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ClientPage } from "@/components/admin/client-page";
-import { requirePageSession } from "@/server/admin/guard";
-import { getClient, loadClientDetail } from "@/server/admin/repository";
+import { ClientPage } from "@/domains/admin/ui/client-page";
+import { requirePageSession } from "@/domains/admin/auth/guard";
+import { getClient, loadClientDetail } from "@/domains/admin/repository";
 
 export const dynamic = "force-dynamic";
 

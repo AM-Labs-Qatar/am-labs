@@ -1,5 +1,5 @@
-import { ContactPage } from "@/components/site";
-import { pageMetadata } from "@/content/metadata";
+import { ContactPage } from "@/domains/marketing/ui/site";
+import { pageMetadata } from "@/domains/marketing/content/metadata";
 export const metadata = pageMetadata(
   "en",
   "contact",

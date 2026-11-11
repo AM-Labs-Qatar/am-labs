@@ -1,8 +1,8 @@
 import { gate, invalid, missing } from "@/app/api/admin/gate";
-import type { ProjectInput } from "@/server/admin/model";
-import { jsonOk, readJson } from "@/server/admin/http";
-import { createProject, getClient, listProjects } from "@/server/admin/repository";
-import { validateProject } from "@/server/admin/validate";
+import type { ProjectInput } from "@/domains/admin/model";
+import { jsonOk, readJson } from "@/domains/admin/http";
+import { createProject, getClient, listProjects } from "@/domains/admin/repository";
+import { validateProject } from "@/domains/admin/validate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

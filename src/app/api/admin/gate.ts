@@ -1,6 +1,6 @@
-import { authorizeApi } from "@/server/admin/guard";
-import { jsonError } from "@/server/admin/http";
-import type { FieldErrors } from "@/server/admin/model";
+import { authorizeApi } from "@/domains/admin/auth/guard";
+import { jsonError } from "@/domains/admin/http";
+import type { FieldErrors } from "@/domains/admin/model";
 
 export async function gate(request: Request) {
   return authorizeApi(request);

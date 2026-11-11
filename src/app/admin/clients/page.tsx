@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Desk } from "@/components/admin/desk";
-import { loadDesk, searchFrom } from "@/server/admin/load";
+import { Desk } from "@/domains/admin/ui/desk";
+import { loadDesk, searchFrom } from "@/domains/admin/load";
 
 export const dynamic = "force-dynamic";
 

@@ -1,5 +1,5 @@
-import { WorkPage } from "@/components/site";
-import { pageMetadata } from "@/content/metadata";
+import { WorkPage } from "@/domains/marketing/ui/site";
+import { pageMetadata } from "@/domains/marketing/content/metadata";
 export const metadata = pageMetadata(
   "ar",
   "work",

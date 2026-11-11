@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
-import { CasePage } from "@/components/site";
-import { projects } from "@/content/projects";
-import { pageMetadata } from "@/content/metadata";
+import { CasePage } from "@/domains/marketing/ui/site";
+import { projects } from "@/domains/marketing/content/projects";
+import { pageMetadata } from "@/domains/marketing/content/metadata";
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }));
 }

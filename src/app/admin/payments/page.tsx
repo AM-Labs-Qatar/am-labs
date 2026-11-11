@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { PaymentsDesk } from "@/components/admin/payments-desk";
-import { requirePageSession } from "@/server/admin/guard";
-import { listStudioPayments } from "@/server/admin/repository";
-import { isPaidStatus } from "@/server/admin/model";
-import { searchFrom } from "@/server/admin/load";
+import { PaymentsDesk } from "@/domains/admin/ui/payments-desk";
+import { requirePageSession } from "@/domains/admin/auth/guard";
+import { listStudioPayments } from "@/domains/admin/repository";
+import { isPaidStatus } from "@/domains/admin/model";
+import { searchFrom } from "@/domains/admin/load";
 
 export const dynamic = "force-dynamic";
 

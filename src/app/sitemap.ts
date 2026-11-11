@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { site, locales, pathFor } from "@/content/site";
-import { projects } from "@/content/projects";
+import { site, locales, pathFor } from "@/domains/marketing/content/site";
+import { projects } from "@/domains/marketing/content/projects";
 export const dynamic = "force-static";
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [

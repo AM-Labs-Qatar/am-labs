@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { hashPassword, verifyPassword } from "@/server/admin/password";
-import { csrfOk, loginCsrfOk } from "@/server/admin/guard";
+import { hashPassword, verifyPassword } from "@/domains/admin/auth/password";
+import { csrfOk, loginCsrfOk } from "@/domains/admin/auth/guard";
 import {
   encodeSession,
   readSession,
@@ -9,7 +9,7 @@ import {
   tokensMatch,
   bearerMatches,
   SESSION_TTL_SECONDS,
-} from "@/server/admin/session";
+} from "@/domains/admin/auth/session";
 
 vi.mock("next/headers", () => ({
   cookies: async () => ({
