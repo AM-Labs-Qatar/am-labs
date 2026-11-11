@@ -6,7 +6,10 @@ const config: NextConfig = {
   poweredByHeader: false,
   // Phone testing on the LAN (and localhost aliases) for HMR / assets.
   allowedDevOrigins: ["127.0.0.1", "localhost", "192.168.1.199"],
-  experimental: { globalNotFound: true },
+  experimental: {
+    globalNotFound: true,
+    agentUpgrade: "security",
+  },
 };
 
 export default config;
