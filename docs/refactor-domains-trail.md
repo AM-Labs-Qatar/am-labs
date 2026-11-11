@@ -44,3 +44,5 @@ Smoke on 2026-11-11 at 23:43 UTC, after `pnpm exec next build` and `next start` 
 Unused shadcn files stay under `src/components/ui/`. `src/hooks/use-mobile.ts` stays because only the unused sidebar imports it. The desk's button, card, input, label, textarea, select, badge, sheet, and sonner files moved to `src/shared/ui/`.
 
 Decision rows are in `docs/refactor-domains-decisions.tsv`.
+
+A comment review of the branch diff found no added comments. A second-model read of this trail did not run. Claude, Gemini, and GPT were rejected for weekly usage, and the only model family left was the one that did the work.
