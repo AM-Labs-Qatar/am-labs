@@ -6,7 +6,7 @@ import { ContractBadge, PaidBadge, StageBadge } from "@/domains/admin/ui/status-
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
-import { budgetLabel } from "@/domains/intake/intake";
+import { budgetLabel } from "@/domains/intake/validate";
 import { adminPath, formatMoney, formatWhen, whatsappHref } from "@/domains/admin/format";
 import type { Client, ClientStats, Note, Payment, Project } from "@/domains/admin/model";
 import type { Session } from "@/domains/admin/auth/session";

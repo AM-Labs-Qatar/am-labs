@@ -97,6 +97,9 @@ function gitMv(from, to) {
     return "moved";
   }
   if (fs.existsSync(dest)) return "already";
+  if (from === "src/content/intake.ts" && fs.existsSync(path.join(root, "src/domains/intake/copy.ts"))) {
+    return "already";
+  }
   throw new Error(`missing both ${from} and ${to}`);
 }
 

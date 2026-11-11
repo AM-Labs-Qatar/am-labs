@@ -1,12 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import {
-  budgetOptions,
-  composePhone,
-  defaultDialCode,
-  intakeCopy,
-} from "@/domains/intake/intake";
+import { budgetOptions, defaultDialCode, intakeCopy } from "@/domains/intake/copy";
+import { composePhone } from "@/domains/intake/validate";
 import { copy, pathFor, whatsappLink, type Locale } from "@/domains/marketing/content/site";
 import { Mark, WhatsAppIcon } from "@/domains/marketing/ui/icons";
 import { DialPicker } from "./dial-picker";

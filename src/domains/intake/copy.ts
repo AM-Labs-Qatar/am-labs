@@ -1,5 +1,3 @@
-import type { Locale } from "@/domains/marketing/content/site";
-
 export const budgetOptions: { id: string; en: string; ar: string }[] = [
   { id: "under-5", en: "Under 5,000 QAR", ar: "أقل من ٥٬٠٠٠ ر.ق" },
   { id: "5-10", en: "5,000 – 10,000 QAR", ar: "٥٬٠٠٠ – ١٠٬٠٠٠ ر.ق" },
@@ -21,22 +19,6 @@ export const dialCodes = [
 ] as const;
 
 export const defaultDialCode = "974";
-
-export function budgetLabel(value: string, locale: Locale = "en") {
-  if (!value) return "";
-  const row = budgetOptions.find(
-    (item) => item.id === value || item.en === value || item.ar === value,
-  );
-  if (!row) return value;
-  return locale === "ar" ? row.ar : row.en;
-}
-
-export function composePhone(dialCode: string, local: string) {
-  const dial = dialCode.replace(/\D/g, "");
-  const number = local.replace(/\D/g, "");
-  if (!dial || !number) return "";
-  return `+${dial}${number}`;
-}
 
 export const intakeCopy = {
   en: {

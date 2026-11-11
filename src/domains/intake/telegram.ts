@@ -1,4 +1,4 @@
-import { budgetLabel } from "@/domains/intake/intake";
+import { budgetLabel } from "@/domains/intake/validate";
 import { absoluteSiteUrl } from "@/domains/marketing/content/site";
 import type { Client } from "@/domains/admin/model";
 

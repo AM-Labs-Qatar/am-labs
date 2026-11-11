@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { dialCodes } from "@/domains/intake/intake";
+import { dialCodes } from "@/domains/intake/copy";
 import type { Locale } from "@/domains/marketing/content/site";
 
 type DialCode = (typeof dialCodes)[number];

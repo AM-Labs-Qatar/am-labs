@@ -1,5 +1,5 @@
 import { DeskShell } from "@/domains/admin/ui/desk-shell";
-import { budgetLabel } from "@/domains/intake/intake";
+import { budgetLabel } from "@/domains/intake/validate";
 import { adminPath, formatWhen, whatsappHref } from "@/domains/admin/format";
 import type { Client } from "@/domains/admin/model";
 import type { Session } from "@/domains/admin/auth/session";

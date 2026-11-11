@@ -1,5 +1,7 @@
 import { isIntakeLocale, type IntakeLocale } from "@/domains/admin/model";
 import type { FieldErrors } from "@/domains/admin/model";
+import type { Locale } from "@/domains/marketing/content/site";
+import { budgetOptions } from "./copy";
 
 const ideaLimit = 1500;
 const exampleLimit = 500;
@@ -19,6 +21,22 @@ export type IntakeInput = {
 function asRecord(value: unknown): Record<string, unknown> | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   return value as Record<string, unknown>;
+}
+
+export function composePhone(dialCode: string, local: string) {
+  const dial = dialCode.replace(/\D/g, "");
+  const number = local.replace(/\D/g, "");
+  if (!dial || !number) return "";
+  return `+${dial}${number}`;
+}
+
+export function budgetLabel(value: string, locale: Locale = "en") {
+  if (!value) return "";
+  const row = budgetOptions.find(
+    (item) => item.id === value || item.en === value || item.ar === value,
+  );
+  if (!row) return value;
+  return locale === "ar" ? row.ar : row.en;
 }
 
 export function normalizePhone(raw: string) {
