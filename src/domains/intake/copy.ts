@@ -48,8 +48,8 @@ export const intakeCopy = {
     submit: "Send",
     sending: "Sending…",
     done: "Thank you for reaching out ✨",
-    doneNext: "We will reply on WhatsApp soon 💬",
-    doneExplore: "Meanwhile have a look around our site 🌿",
+    doneNext: "We will be in touch very soon 🙂",
+    doneExplore: "Meanwhile have a look around our site",
     explore: {
       services: "Services",
       work: "Work",
@@ -86,8 +86,8 @@ export const intakeCopy = {
     submit: "إرسال",
     sending: "جارٍ الإرسال…",
     done: "شكراً لتواصلك معنا ✨",
-    doneNext: "سنرد عليك عبر واتساب قريباً 💬",
-    doneExplore: "في الأثناء ألقِ نظرة على موقعنا 🌿",
+    doneNext: "سنتواصل معك قريباً جداً 🙂",
+    doneExplore: "في الأثناء ألقِ نظرة على موقعنا",
     explore: {
       services: "خدماتنا",
       work: "أعمالنا",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent } from "react";
 import { budgetOptions, defaultDialCode, intakeCopy } from "@/domains/intake/copy";
 import { composePhone } from "@/domains/intake/validate";
 import { copy, pathFor, whatsappLink, type Locale } from "@/domains/marketing/content/site";
@@ -11,6 +11,10 @@ import "./intake.css";
 type Phase = "idea" | "example" | "budget" | "whatsapp" | "extra" | "done";
 
 type Message = { id: number; role: "bot" | "user"; text: string };
+
+const Bubble = memo(function Bubble({ role, text }: { role: Message["role"]; text: string }) {
+  return <div className={`intake-bubble ${role}`}>{text}</div>;
+});
 
 type Draft = {
   idea: string;
@@ -50,8 +54,10 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
   const nextId = useRef(2);
   const busyRef = useRef(false);
   const threadRef = useRef<HTMLDivElement>(null);
+  const replyTimer = useRef<number | null>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const phoneRef = useRef<HTMLInputElement>(null);
+  const holdKeyboard = useRef(false);
 
   const finished = phase === "done";
   const onBudgetStep = phase === "budget";
@@ -59,18 +65,55 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
   const onExtraStep = phase === "extra";
   const step = finished ? 5 : phaseIndex(phase);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const thread = threadRef.current;
     if (!thread) return;
-    // Scroll only the thread — scrollIntoView can yank the page under an iOS keyboard.
-    thread.scrollTo({ top: thread.scrollHeight, behavior: "smooth" });
+    thread.scrollTop = thread.scrollHeight;
   }, [messages, phase]);
 
   useEffect(() => {
+    const narrow = window.matchMedia("(max-width: 639px)");
+    if (!narrow.matches) return;
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const root = document.documentElement;
+    let frame = 0;
+    let top = -1;
+    let height = -1;
+    // One write per real change. Typing must not restyle the page.
+    const pin = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const nextTop = Math.round(viewport.offsetTop);
+        const nextHeight = Math.round(viewport.height);
+        if (nextTop === top && nextHeight === height) return;
+        top = nextTop;
+        height = nextHeight;
+        root.style.setProperty("--vv-top", `${nextTop}px`);
+        root.style.setProperty("--vv-height", `${nextHeight}px`);
+        const thread = threadRef.current;
+        if (thread) thread.scrollTop = thread.scrollHeight;
+      });
+    };
+    pin();
+    viewport.addEventListener("resize", pin);
+    return () => {
+      cancelAnimationFrame(frame);
+      viewport.removeEventListener("resize", pin);
+      root.style.removeProperty("--vv-top");
+      root.style.removeProperty("--vv-height");
+    };
+  }, []);
+
+  useEffect(() => {
     if (finished || busy) return;
-    // Mobile: don't autofocus — opening the keyboard is what scrolls the chat off-screen on iOS.
-    if (window.matchMedia("(max-width: 639px), (pointer: coarse)").matches) return;
     const opts = { preventScroll: true } as const;
+    const narrow = window.matchMedia("(max-width: 639px)").matches;
+    if (narrow) {
+      if (phase !== "whatsapp") return;
+      phoneRef.current?.focus(opts);
+      return;
+    }
     if (phase === "whatsapp") phoneRef.current?.focus(opts);
     else textRef.current?.focus(opts);
   }, [phase, busy, finished]);
@@ -82,10 +125,15 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
   }
 
   function ask(next: Phase, prompt: string) {
-    setPhase(next);
     setPending("");
     setError("");
-    window.setTimeout(() => push("bot", prompt), 180);
+    if (replyTimer.current) window.clearTimeout(replyTimer.current);
+    const beat = window.matchMedia("(max-width: 639px)").matches ? 360 : 180;
+    replyTimer.current = window.setTimeout(() => {
+      replyTimer.current = null;
+      setPhase(next);
+      push("bot", prompt);
+    }, beat);
   }
 
   function finish(nextDraft: Draft) {
@@ -122,7 +170,7 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
   }
 
   function onIdea() {
-    if (busyRef.current) return;
+    if (busyRef.current || replyTimer.current) return;
     const value = pending.trim();
     if (!value) return;
     setDraft((d) => ({ ...d, idea: value }));
@@ -131,14 +179,14 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
   }
 
   function onExample(value: string, label: string) {
-    if (busyRef.current) return;
+    if (busyRef.current || replyTimer.current) return;
     setDraft((d) => ({ ...d, example: value }));
     push("user", label);
     ask("budget", t.prompts.budget);
   }
 
   function onBudget(value: string) {
-    if (busyRef.current) return;
+    if (busyRef.current || replyTimer.current) return;
     const budget = value.trim();
     if (!budget) return;
     setDraft((d) => ({ ...d, budget }));
@@ -147,7 +195,7 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
   }
 
   function onPhone() {
-    if (busyRef.current) return;
+    if (busyRef.current || replyTimer.current) return;
     const local = pending.trim();
     const phone = composePhone(dialCode, local);
     if (!local || local.replace(/\D/g, "").length < 6) return;
@@ -159,7 +207,7 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
   }
 
   function onExtra(value: string, label: string) {
-    if (busyRef.current) return;
+    if (busyRef.current || replyTimer.current) return;
     if (!draft.phone || !draft.budget || !draft.idea) return;
     busyRef.current = true;
     setError("");
@@ -190,10 +238,34 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
     advance();
   }
 
+  function keepField(field: HTMLTextAreaElement | HTMLInputElement) {
+    holdKeyboard.current = true;
+    const back = () => {
+      if (!holdKeyboard.current || !field.isConnected) return;
+      field.focus({ preventScroll: true });
+    };
+    requestAnimationFrame(back);
+    window.setTimeout(back, 120);
+    window.setTimeout(() => {
+      back();
+      holdKeyboard.current = false;
+    }, 320);
+  }
+
+  function onFieldBlur(event: FocusEvent<HTMLTextAreaElement | HTMLInputElement>) {
+    if (!holdKeyboard.current) return;
+    const field = event.currentTarget;
+    window.setTimeout(() => {
+      if (holdKeyboard.current && field.isConnected) field.focus({ preventScroll: true });
+    }, 0);
+  }
+
   function onKey(event: KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>) {
     if (event.key !== "Enter" || event.shiftKey) return;
     event.preventDefault();
+    const field = event.currentTarget;
     advance();
+    keepField(field);
   }
 
   const placeholder =
@@ -237,11 +309,11 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
         <h1 className="contact-soft-title">{title}</h1>
 
         <div className="intake-thread" ref={threadRef} aria-live="polite">
-          {messages.map((message) => (
-            <div key={message.id} className={`intake-bubble ${message.role}`}>
-              {message.text}
-            </div>
-          ))}
+          <div className="intake-thread-inner">
+            {messages.map((message) => (
+              <Bubble key={message.id} role={message.role} text={message.text} />
+            ))}
+          </div>
         </div>
 
         {finished && showExplore ? (
@@ -266,6 +338,7 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
                   type="button"
                   className="intake-chip"
                   disabled={busy}
+                  onPointerDown={(event) => event.preventDefault()}
                   onClick={() => onExample("", t.skipReply)}
                 >
                   {t.skip}
@@ -279,6 +352,7 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
                   type="button"
                   className="intake-chip"
                   disabled={busy}
+                  onPointerDown={(event) => event.preventDefault()}
                   onClick={() => onExtra("", t.skipExtraReply)}
                 >
                   {t.skipExtra}
@@ -296,6 +370,7 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
                       type="button"
                       className="intake-chip"
                       disabled={busy}
+                      onPointerDown={(event) => event.preventDefault()}
                       onClick={() => onBudget(label)}
                     >
                       {label}
@@ -323,7 +398,7 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
                     type="tel"
                     inputMode="numeric"
                     autoComplete="tel-national"
-                    enterKeyHint="next"
+                    enterKeyHint="enter"
                     autoCapitalize="off"
                     autoCorrect="off"
                     spellCheck={false}
@@ -334,6 +409,7 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
                     aria-label={t.prompts.whatsapp}
                     onChange={(event) => setPending(event.target.value)}
                     onKeyDown={onKey}
+                    onBlur={onFieldBlur}
                     required
                   />
                 </div>
@@ -347,7 +423,7 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
                   }
                   value={pending}
                   placeholder={placeholder}
-                  enterKeyHint="send"
+                  enterKeyHint="enter"
                   inputMode={phase === "budget" ? "decimal" : "text"}
                   autoComplete="off"
                   autoCapitalize={phase === "budget" ? "off" : "sentences"}
@@ -365,6 +441,7 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
                   }
                   onChange={(event) => setPending(event.target.value)}
                   onKeyDown={onKey}
+                  onBlur={onFieldBlur}
                   required={phase === "idea"}
                 />
               )}
