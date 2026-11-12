@@ -60,13 +60,17 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
   const step = finished ? 5 : phaseIndex(phase);
 
   useEffect(() => {
-    threadRef.current?.lastElementChild?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    const thread = threadRef.current;
+    if (!thread) return;
+    // Scroll only the thread — scrollIntoView can yank the page under an iOS keyboard.
+    thread.scrollTo({ top: thread.scrollHeight, behavior: "smooth" });
   }, [messages, phase]);
 
   useEffect(() => {
     if (finished || busy) return;
-    if (phase === "whatsapp") phoneRef.current?.focus();
-    else textRef.current?.focus();
+    const opts = { preventScroll: true } as const;
+    if (phase === "whatsapp") phoneRef.current?.focus(opts);
+    else textRef.current?.focus(opts);
   }, [phase, busy, finished]);
 
   function push(role: Message["role"], text: string) {

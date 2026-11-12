@@ -606,10 +606,37 @@ a.intake-chip {
 }
 
 @media (max-width: 639px) {
+  /*
+   * Mobile keyboard shell — desktop rules above stay untouched.
+   * interactiveWidget: resizes-content + dvh so the shell shrinks with the keyboard.
+   * Outer overflow locked; only the thread scrolls. Stops iOS from yanking the chat away.
+   */
+  .contact-focus {
+    min-height: 0;
+    height: calc(100dvh - var(--header));
+    max-height: calc(100dvh - var(--header));
+    overflow: hidden;
+  }
+
+  .container.contact-solo {
+    width: calc(100% - 64px);
+    flex: 1 1 auto;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    padding-top: 12px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    overflow: hidden;
+  }
+
   .intake-chat {
     grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
     column-gap: 0;
-    row-gap: 20px;
+    row-gap: 12px;
+    flex: 1 1 auto;
+    height: 100%;
+    min-height: 0;
   }
 
   .intake-flight {
@@ -652,6 +679,12 @@ a.intake-chip {
     height: 20px !important;
   }
 
+  .intake-main {
+    height: 100%;
+    min-height: 0;
+    gap: 10px;
+  }
+
   .intake-main > .contact-soft-title {
     margin: 0;
     font-size: clamp(18px, 5vw, 22px);
@@ -664,17 +697,6 @@ a.intake-chip {
 
   .intake-phone {
     grid-template-columns: 8rem minmax(0, 1fr);
-  }
-
-  .container.contact-solo {
-    /* Mobile-only: gutters + contained height so the keyboard doesn’t blow the layout. */
-    width: calc(100% - 64px);
-    max-height: calc(100svh - var(--header));
-    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-    overflow-x: clip;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
   }
 
   .intake-field:focus {
@@ -699,7 +721,18 @@ a.intake-chip {
   }
 
   .intake-thread {
-    height: min(36vh, 16rem);
+    /* Fill leftover space above the composer; shrink when the keyboard opens. */
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+
+  .intake-field-slot {
+    min-height: 72px;
+  }
+
+  .intake-field-slot.is-short {
+    min-height: 48px;
   }
 
   .intake-actions {
