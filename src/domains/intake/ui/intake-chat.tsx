@@ -68,6 +68,8 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
 
   useEffect(() => {
     if (finished || busy) return;
+    // Mobile: don't autofocus — opening the keyboard is what scrolls the chat off-screen on iOS.
+    if (window.matchMedia("(max-width: 639px), (pointer: coarse)").matches) return;
     const opts = { preventScroll: true } as const;
     if (phase === "whatsapp") phoneRef.current?.focus(opts);
     else textRef.current?.focus(opts);

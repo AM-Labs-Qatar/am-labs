@@ -608,13 +608,37 @@ a.intake-chip {
 @media (max-width: 639px) {
   /*
    * Mobile keyboard shell — desktop rules above stay untouched.
-   * interactiveWidget: resizes-content + dvh so the shell shrinks with the keyboard.
-   * Outer overflow locked; only the thread scrolls. Stops iOS from yanking the chat away.
+   * iOS scrolls the document to keep a focused input on screen; that yanks the chat away.
+   * Freeze the page into a fixed flex column and only scroll the thread.
    */
-  .contact-focus {
+  body:has(.contact-focus) {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  body:has(.contact-focus) .site-header {
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  body:has(.contact-focus) main#main {
+    flex: 1 1 auto;
     min-height: 0;
-    height: calc(100dvh - var(--header));
-    max-height: calc(100dvh - var(--header));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .contact-focus {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    max-height: none;
     overflow: hidden;
   }
 
