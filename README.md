@@ -23,11 +23,9 @@ pnpm preview
 
 ## Deploy to Vercel
 
-1. Initialize Git in this folder, commit, and push to a new GitHub repository.
-2. Import that repository into Vercel. Choose the Next.js preset and Node.js 22 or newer. Build with `pnpm build`.
-3. Add `amlabs.com` as a custom domain and follow Vercel’s DNS instructions.
+The app deploys from [AM-Labs-Qatar/am-labs](https://github.com/AM-Labs-Qatar/am-labs) on the Vercel `amlabs` team. Production is https://am-labs-xi.vercel.app. Admin data lives in Turso org `amlabsqatar` (database `am-labs-admin`).
 
-The default domain is **https://amlabs.com**; override it with `NEXT_PUBLIC_SITE_URL` (see `.env.example`). All contact goes through a WhatsApp link (`site.whatsapp` in `src/domains/marketing/content/site.ts`); the number itself is not displayed on the site. Rebuild after changes. The public pages do not need a database or a third-party form service. Page views are recorded with Vercel Web Analytics. This project has not been published.
+To attach a custom domain, add `amlabs.com` in the Vercel project and follow the DNS instructions. The default public origin is **https://amlabs.com**; override it with `NEXT_PUBLIC_SITE_URL` (see `.env.example`). All contact goes through a WhatsApp link (`site.whatsapp` in `src/domains/marketing/content/site.ts`); the number itself is not displayed on the site. Rebuild after changes. The public pages do not need a database or a third-party form service. Page views are recorded with Vercel Web Analytics.
 
 ## Admin desk
 

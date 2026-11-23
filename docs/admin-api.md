@@ -8,18 +8,18 @@ Public pages stay prerendered. The desk and `/api/admin` run on the Next.js serv
 
 Do these four things before the desk works in production. This repository never contains the secrets.
 
-1. Create a Turso access token for the existing database `am-labs-admin` and set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in the Vercel project `am-labs`. The URL is `libsql://am-labs-admin-transcendent-pisces-tmk25r.aws-ap-south-1.turso.io`.
+1. Create a Turso access token for the existing database `am-labs-admin` (org `amlabsqatar`) and set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in the Vercel project `am-labs` on team `amlabs`. The URL is `libsql://am-labs-admin-amlabsqatar.aws-ap-south-1.turso.io`.
 2. Run `pnpm hash-admin-password`, then set `ADMIN_PASSWORD_HASH` to the printed hash and `ADMIN_SESSION_SECRET` to a random string of at least 32 characters.
 3. Set `ADMIN_API_KEY` to a random string of at least 16 characters.
 4. Optional: set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` so new contact intakes ping you on Telegram. Without them, leads still save to the desk.
-5. Check the blocked Vercel deployments described in the server-build pull request. A private repo on the Hobby plan only deploys commits Vercel can tie to the team owner.
+5. The Vercel project lives on the `amlabs` team and deploys from `AM-Labs-Qatar/am-labs`.
 
 Public contact intake (no auth) posts to `/api/intake/` with `{ idea, example, budget, phone, locale }`. It creates a client at stage `lead`, rate-limits by IP, and optionally pings Telegram. Leads show under `/admin/leads/`.
 
 Then run the migration against that database:
 
 ```sh
-TURSO_DATABASE_URL='libsql://am-labs-admin-transcendent-pisces-tmk25r.aws-ap-south-1.turso.io' \
+TURSO_DATABASE_URL='libsql://am-labs-admin-amlabsqatar.aws-ap-south-1.turso.io' \
 TURSO_AUTH_TOKEN='<turso-access-token>' \
 pnpm migrate
 ```
