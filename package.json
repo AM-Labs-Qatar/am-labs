@@ -9,9 +9,11 @@
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint .",
-    "test": "vitest run",
+    "typecheck": "bun check",
+    "lint": "bun lint",
+    "fmt": "bun fmt",
+    "fmt:check": "bun fmt --check",
+    "test": "bun test",
     "test:e2e": "playwright test",
     "migrate": "node --experimental-strip-types scripts/migrate.ts",
     "hash-admin-password": "node --experimental-strip-types scripts/hash-admin-password.ts",
@@ -43,9 +45,9 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "bun-types": "1.5.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
-    "typescript": "^5.9.0",
-    "vitest": "^5.0.4"
+    "typescript": "^5.9.0"
   }
 }
