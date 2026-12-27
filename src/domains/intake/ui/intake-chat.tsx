@@ -1,9 +1,27 @@
 "use client";
 
-import { memo, useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent } from "react";
-import { budgetOptions, defaultDialCode, intakeCopy } from "@/domains/intake/copy";
+import {
+  memo,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
+import {
+  budgetOptions,
+  defaultDialCode,
+  intakeCopy,
+} from "@/domains/intake/copy";
 import { composePhone } from "@/domains/intake/validate";
-import { copy, pathFor, whatsappLink, type Locale } from "@/domains/marketing/content/site";
+import {
+  copy,
+  pathFor,
+  whatsappLink,
+  type Locale,
+} from "@/domains/marketing/content/site";
 import { Mark, WhatsAppIcon } from "@/domains/marketing/ui/icons";
 import { DialPicker } from "./dial-picker";
 import "./intake.css";
@@ -12,7 +30,13 @@ type Phase = "idea" | "example" | "budget" | "whatsapp" | "extra" | "done";
 
 type Message = { id: number; role: "bot" | "user"; text: string };
 
-const Bubble = memo(function Bubble({ role, text }: { role: Message["role"]; text: string }) {
+const Bubble = memo(function Bubble({
+  role,
+  text,
+}: {
+  role: Message["role"];
+  text: string;
+}) {
   return <div className={`intake-bubble ${role}`}>{text}</div>;
 });
 
@@ -40,12 +64,20 @@ function phaseIndex(phase: Phase) {
   return 5;
 }
 
-export function IntakeChat({ locale, title }: { locale: Locale; title: string }) {
+export function IntakeChat({
+  locale,
+  title,
+}: {
+  locale: Locale;
+  title: string;
+}) {
   const t = intakeCopy[locale];
   const siteCopy = copy[locale];
   const [phase, setPhase] = useState<Phase>("idea");
   const [draft, setDraft] = useState<Draft>(emptyDraft);
-  const [messages, setMessages] = useState<Message[]>([{ id: 1, role: "bot", text: t.prompts.idea }]);
+  const [messages, setMessages] = useState<Message[]>([
+    { id: 1, role: "bot", text: t.prompts.idea },
+  ]);
   const [pending, setPending] = useState("");
   const [dialCode, setDialCode] = useState(defaultDialCode);
   const [busy] = useState(false);
@@ -252,11 +284,14 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
     }, 320);
   }
 
-  function onFieldBlur(event: FocusEvent<HTMLTextAreaElement | HTMLInputElement>) {
+  function onFieldBlur(
+    event: FocusEvent<HTMLTextAreaElement | HTMLInputElement>,
+  ) {
     if (!holdKeyboard.current) return;
     const field = event.currentTarget;
     window.setTimeout(() => {
-      if (holdKeyboard.current && field.isConnected) field.focus({ preventScroll: true });
+      if (holdKeyboard.current && field.isConnected)
+        field.focus({ preventScroll: true });
     }, 0);
   }
 
@@ -282,7 +317,9 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
   const canContinue =
     phase === "example" ||
     phase === "extra" ||
-    (onPhoneStep ? pending.replace(/\D/g, "").length >= 6 : Boolean(pending.trim()));
+    (onPhoneStep
+      ? pending.replace(/\D/g, "").length >= 6
+      : Boolean(pending.trim()));
 
   return (
     <div
@@ -290,7 +327,11 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
       style={{ ["--intake-step" as string]: step }}
       aria-label={locale === "ar" ? "بدء المشروع" : "Start a project"}
     >
-      <div className="intake-flight" aria-live="polite" aria-label={t.progress(step)}>
+      <div
+        className="intake-flight"
+        aria-live="polite"
+        aria-label={t.progress(step)}
+      >
         <div className="intake-flight-rail" aria-hidden="true" />
         <div className="intake-flight-stations" aria-hidden="true">
           {[1, 2, 3, 4, 5].map((n) => (
@@ -311,13 +352,21 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
         <div className="intake-thread" ref={threadRef} aria-live="polite">
           <div className="intake-thread-inner">
             {messages.map((message) => (
-              <Bubble key={message.id} role={message.role} text={message.text} />
+              <Bubble
+                key={message.id}
+                role={message.role}
+                text={message.text}
+              />
             ))}
           </div>
         </div>
 
         {finished && showExplore ? (
-          <div className="intake-quick-replies intake-explore" role="group" aria-label={t.doneExplore}>
+          <div
+            className="intake-quick-replies intake-explore"
+            role="group"
+            aria-label={t.doneExplore}
+          >
             {(
               [
                 ["services", t.explore.services],
@@ -325,7 +374,11 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
                 ["about", t.explore.about],
               ] as const
             ).map(([path, label]) => (
-              <a key={path} className="intake-chip" href={pathFor(locale, path)}>
+              <a
+                key={path}
+                className="intake-chip"
+                href={pathFor(locale, path)}
+              >
                 {label}
               </a>
             ))}
@@ -333,7 +386,11 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
         ) : finished ? null : (
           <form className="intake-composer" onSubmit={onComposer}>
             {phase === "example" ? (
-              <div className="intake-quick-replies" role="group" aria-label={t.skip}>
+              <div
+                className="intake-quick-replies"
+                role="group"
+                aria-label={t.skip}
+              >
                 <button
                   type="button"
                   className="intake-chip"
@@ -347,7 +404,11 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
             ) : null}
 
             {onExtraStep ? (
-              <div className="intake-quick-replies" role="group" aria-label={t.skipExtra}>
+              <div
+                className="intake-quick-replies"
+                role="group"
+                aria-label={t.skipExtra}
+              >
                 <button
                   type="button"
                   className="intake-chip"
@@ -361,7 +422,11 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
             ) : null}
 
             {onBudgetStep ? (
-              <div className="intake-quick-replies" role="group" aria-label={t.prompts.budget}>
+              <div
+                className="intake-quick-replies"
+                role="group"
+                aria-label={t.prompts.budget}
+              >
                 {budgetOptions.map((option) => {
                   const label = locale === "ar" ? option.ar : option.en;
                   return (
@@ -380,7 +445,9 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
               </div>
             ) : null}
 
-            <div className={`intake-field-slot${phase === "idea" || phase === "extra" ? "" : " is-short"}`}>
+            <div
+              className={`intake-field-slot${phase === "idea" || phase === "extra" ? "" : " is-short"}`}
+            >
               {onPhoneStep ? (
                 <div className="intake-phone">
                   <DialPicker
@@ -457,7 +524,11 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
                 <span>{siteCopy.contactDirect}</span>
                 <WhatsAppIcon />
               </a>
-              <button className="button" type="submit" disabled={busy || !canContinue}>
+              <button
+                className="button"
+                type="submit"
+                disabled={busy || !canContinue}
+              >
                 {phase === "extra" ? t.submit : t.continue}
               </button>
             </div>
@@ -474,7 +545,12 @@ export function IntakeChat({ locale, title }: { locale: Locale; title: string })
       <noscript>
         <p>
           {locale === "ar" ? "لإرسال فكرتك،" : "To share your idea,"}{" "}
-          <a href={whatsappLink()}>{locale === "ar" ? "تواصل معنا عبر واتساب" : "contact us on WhatsApp"}</a>.
+          <a href={whatsappLink()}>
+            {locale === "ar"
+              ? "تواصل معنا عبر واتساب"
+              : "contact us on WhatsApp"}
+          </a>
+          .
         </p>
       </noscript>
     </div>

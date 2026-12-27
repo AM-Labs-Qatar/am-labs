@@ -387,10 +387,7 @@ export function createPaperFlight(scene: HTMLElement) {
         const stop = Math.max(0, end - segment * (targets.length - 1 - index));
         const start = Math.max(0, stop - segment);
         if (mobile) {
-          reveal.setAttribute(
-            "d",
-            routeSlice(samples, start, stop),
-          );
+          reveal.setAttribute("d", routeSlice(samples, start, stop));
           // Preserve dot spacing across the short fade segments.
           reveal.setAttribute("stroke-dashoffset", String(start % 8.5));
           return;

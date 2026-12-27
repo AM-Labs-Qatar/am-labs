@@ -10,12 +10,21 @@ const moves = [
   ["src/content/metadata.ts", "src/domains/marketing/content/metadata.ts"],
   ["src/content/intake.ts", "src/domains/intake/intake.ts"],
   ["src/components/site.tsx", "src/domains/marketing/ui/site.tsx"],
-  ["src/components/home-studio.tsx", "src/domains/marketing/ui/home-studio.tsx"],
+  [
+    "src/components/home-studio.tsx",
+    "src/domains/marketing/ui/home-studio.tsx",
+  ],
   ["src/components/navigation.tsx", "src/domains/marketing/ui/navigation.tsx"],
   ["src/components/journey.tsx", "src/domains/marketing/ui/journey.tsx"],
-  ["src/components/illustrations.tsx", "src/domains/marketing/ui/illustrations.tsx"],
+  [
+    "src/components/illustrations.tsx",
+    "src/domains/marketing/ui/illustrations.tsx",
+  ],
   ["src/components/icons.tsx", "src/domains/marketing/ui/icons.tsx"],
-  ["src/components/paper-flight.tsx", "src/domains/marketing/ui/paper-flight.tsx"],
+  [
+    "src/components/paper-flight.tsx",
+    "src/domains/marketing/ui/paper-flight.tsx",
+  ],
   ["src/components/intake", "src/domains/intake/ui"],
   ["src/server/intake/submit.ts", "src/domains/intake/submit.ts"],
   ["src/server/intake/telegram.ts", "src/domains/intake/telegram.ts"],
@@ -86,7 +95,16 @@ const replacements = [
 ];
 
 const skipDirs = new Set(["node_modules", ".next", ".git", "out"]);
-const textExt = new Set([".ts", ".tsx", ".js", ".mjs", ".cjs", ".md", ".json", ".css"]);
+const textExt = new Set([
+  ".ts",
+  ".tsx",
+  ".js",
+  ".mjs",
+  ".cjs",
+  ".md",
+  ".json",
+  ".css",
+]);
 
 function gitMv(from, to) {
   const src = path.join(root, from);
@@ -97,7 +115,10 @@ function gitMv(from, to) {
     return "moved";
   }
   if (fs.existsSync(dest)) return "already";
-  if (from === "src/content/intake.ts" && fs.existsSync(path.join(root, "src/domains/intake/copy.ts"))) {
+  if (
+    from === "src/content/intake.ts" &&
+    fs.existsSync(path.join(root, "src/domains/intake/copy.ts"))
+  ) {
     return "already";
   }
   throw new Error(`missing both ${from} and ${to}`);
@@ -114,7 +135,8 @@ function walk(dir, files = []) {
 }
 
 function rewrite(file) {
-  if (file.endsWith(`${path.sep}scripts${path.sep}move-to-domains.mjs`)) return false;
+  if (file.endsWith(`${path.sep}scripts${path.sep}move-to-domains.mjs`))
+    return false;
   const original = fs.readFileSync(file, "utf8");
   let next = original;
   for (const [from, to] of replacements) next = next.split(from).join(to);
@@ -122,7 +144,10 @@ function rewrite(file) {
     next = next.replace('"ui": "@/components/ui"', '"ui": "@/shared/ui"');
     next = next.replace('"lib": "@/lib"', '"lib": "@/shared/lib"');
   }
-  if (file.endsWith(`${path.sep}site.tsx`) && file.includes(`${path.sep}marketing${path.sep}ui${path.sep}`)) {
+  if (
+    file.endsWith(`${path.sep}site.tsx`) &&
+    file.includes(`${path.sep}marketing${path.sep}ui${path.sep}`)
+  ) {
     next = next.replace('from "./intake"', 'from "@/domains/intake/ui"');
   }
   if (file.endsWith(`${path.sep}auth${path.sep}guard.ts`)) {
@@ -180,11 +205,14 @@ for (const file of walk(root)) {
   if (file === self) continue;
   const text = fs.readFileSync(file, "utf8");
   for (const needle of forbidden) {
-    if (text.includes(needle)) leftovers.push(`${path.relative(root, file)} :: ${needle}`);
+    if (text.includes(needle))
+      leftovers.push(`${path.relative(root, file)} :: ${needle}`);
   }
 }
 
-console.log(`moved ${moved}, already ${already}, rewritten ${rewritten}, leftovers ${leftovers.length}`);
+console.log(
+  `moved ${moved}, already ${already}, rewritten ${rewritten}, leftovers ${leftovers.length}`,
+);
 if (leftovers.length) {
   console.error(leftovers.join("\n"));
   process.exit(1);

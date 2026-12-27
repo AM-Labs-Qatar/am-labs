@@ -5,7 +5,9 @@ import { pageQuery } from "@/domains/admin/validate";
 
 const pageSizes = [5, 10, 25, 50];
 
-export function searchFrom(record: Record<string, string | string[] | undefined>) {
+export function searchFrom(
+  record: Record<string, string | string[] | undefined>,
+) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(record)) {
     if (typeof value === "string") params.set(key, value);

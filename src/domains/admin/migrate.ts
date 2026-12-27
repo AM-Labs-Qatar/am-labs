@@ -2,7 +2,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Client } from "@libsql/client";
 
-export async function migrate(client: Client, directory = join(process.cwd(), "migrations")) {
+export async function migrate(
+  client: Client,
+  directory = join(process.cwd(), "migrations"),
+) {
   await client.execute("PRAGMA foreign_keys = ON");
   await client.execute(`
     CREATE TABLE IF NOT EXISTS schema_migrations (

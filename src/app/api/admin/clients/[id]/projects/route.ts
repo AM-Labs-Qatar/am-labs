@@ -1,7 +1,11 @@
 import { gate, invalid, missing } from "@/app/api/admin/gate";
 import type { ProjectInput } from "@/domains/admin/model";
 import { jsonOk, readJson } from "@/domains/admin/http";
-import { createProject, getClient, listProjects } from "@/domains/admin/repository";
+import {
+  createProject,
+  getClient,
+  listProjects,
+} from "@/domains/admin/repository";
 import { validateProject } from "@/domains/admin/validate";
 
 export const runtime = "nodejs";
@@ -21,7 +25,12 @@ export async function POST(request: Request, context: Context) {
   const auth = await gate(request);
   if (auth instanceof Response) return auth;
   const parsed = validateProject(await readJson(request));
-  if (!parsed.value?.name || !parsed.value.status || parsed.value.url === undefined || parsed.value.repoUrl === undefined) {
+  if (
+    !parsed.value?.name ||
+    !parsed.value.status ||
+    parsed.value.url === undefined ||
+    parsed.value.repoUrl === undefined
+  ) {
     return invalid(auth.requestId, parsed.errors);
   }
   const { id } = await context.params;

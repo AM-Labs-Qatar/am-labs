@@ -19,7 +19,11 @@ export function LeadsDesk({
         <div className="desk-toolbar">
           <div>
             <h1 className="desk-title">Leads</h1>
-            <p className="desk-subtitle">{total === 0 ? "No open leads." : `${total} open lead${total === 1 ? "" : "s"}`}</p>
+            <p className="desk-subtitle">
+              {total === 0
+                ? "No open leads."
+                : `${total} open lead${total === 1 ? "" : "s"}`}
+            </p>
           </div>
         </div>
         <div className="desk-card">
@@ -47,20 +51,32 @@ export function LeadsDesk({
                           <a className="desk-row-name" href={href}>
                             {client.idea || client.name}
                           </a>
-                          {client.example ? <p className="desk-row-meta">{client.example}</p> : null}
+                          {client.example ? (
+                            <p className="desk-row-meta">{client.example}</p>
+                          ) : null}
                         </td>
-                        <td className="desk-row-meta">{budgetLabel(client.budget) || "—"}</td>
+                        <td className="desk-row-meta">
+                          {budgetLabel(client.budget) || "—"}
+                        </td>
                         <td className="desk-row-meta">
                           {wa ? (
-                            <a href={wa} target="_blank" rel="noopener noreferrer">
+                            <a
+                              href={wa}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
                               {client.phone}
                             </a>
                           ) : (
                             client.phone || "—"
                           )}
                         </td>
-                        <td className="desk-row-meta">{client.locale.toUpperCase()}</td>
-                        <td className="desk-row-meta">{formatWhen(client.createdAt)}</td>
+                        <td className="desk-row-meta">
+                          {client.locale.toUpperCase()}
+                        </td>
+                        <td className="desk-row-meta">
+                          {formatWhen(client.createdAt)}
+                        </td>
                       </tr>
                     );
                   })}

@@ -55,26 +55,53 @@ export async function authorizeApi(request: Request) {
   try {
     key = apiKey();
   } catch (error) {
-    console.error(error instanceof Error ? error.message : "Admin auth is not configured.");
+    console.error(
+      error instanceof Error ? error.message : "Admin auth is not configured.",
+    );
     return jsonError(401, "unauthorized", "Authentication required.", id);
   }
   const ok = bearerMatches(request.headers.get("authorization"), key);
   if (!ok) {
     try {
       const allowed = await recordApiFailure(clientIp(request));
-      if (!allowed) return jsonError(429, "rate_limited", "Too many requests. Try again later.", id);
+      if (!allowed)
+        return jsonError(
+          429,
+          "rate_limited",
+          "Too many requests. Try again later.",
+          id,
+        );
     } catch (error) {
-      console.error(error instanceof Error ? error.message : "Could not record an API failure.");
+      console.error(
+        error instanceof Error
+          ? error.message
+          : "Could not record an API failure.",
+      );
     }
     return jsonError(401, "unauthorized", "Authentication required.", id);
   }
   try {
     const keyHash = createHash("sha256").update(key).digest("hex");
     const allowed = await consumeApiKey(keyHash);
-    if (!allowed) return jsonError(429, "rate_limited", "Too many requests. Try again later.", id);
+    if (!allowed)
+      return jsonError(
+        429,
+        "rate_limited",
+        "Too many requests. Try again later.",
+        id,
+      );
   } catch (error) {
-    console.error(error instanceof Error ? error.message : "Could not apply the API rate limit.");
-    return jsonError(503, "unavailable", "The admin service is unavailable.", id);
+    console.error(
+      error instanceof Error
+        ? error.message
+        : "Could not apply the API rate limit.",
+    );
+    return jsonError(
+      503,
+      "unavailable",
+      "The admin service is unavailable.",
+      id,
+    );
   }
   return { requestId: id };
 }

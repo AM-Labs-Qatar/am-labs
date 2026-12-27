@@ -16,7 +16,8 @@ export function qatarDate(now: Date): QatarDate {
     month: "2-digit",
     day: "2-digit",
   }).formatToParts(now);
-  const pick = (type: string) => Number(parts.find((part) => part.type === type)?.value);
+  const pick = (type: string) =>
+    Number(parts.find((part) => part.type === type)?.value);
   return { year: pick("year"), month: pick("month"), day: pick("day") };
 }
 
@@ -27,14 +28,24 @@ export function qatarStartUtc(date: QatarDate) {
 
 export function shiftQatarDate(date: QatarDate, days: number): QatarDate {
   const utc = new Date(Date.UTC(date.year, date.month - 1, date.day + days));
-  return { year: utc.getUTCFullYear(), month: utc.getUTCMonth() + 1, day: utc.getUTCDate() };
+  return {
+    year: utc.getUTCFullYear(),
+    month: utc.getUTCMonth() + 1,
+    day: utc.getUTCDate(),
+  };
 }
 
 export function monthBounds(now: Date) {
   const today = qatarDate(now);
   const thisMonth = { year: today.year, month: today.month, day: 1 };
-  const next = today.month === 12 ? { year: today.year + 1, month: 1, day: 1 } : { year: today.year, month: today.month + 1, day: 1 };
-  const previous = today.month === 1 ? { year: today.year - 1, month: 12, day: 1 } : { year: today.year, month: today.month - 1, day: 1 };
+  const next =
+    today.month === 12
+      ? { year: today.year + 1, month: 1, day: 1 }
+      : { year: today.year, month: today.month + 1, day: 1 };
+  const previous =
+    today.month === 1
+      ? { year: today.year - 1, month: 12, day: 1 }
+      : { year: today.year, month: today.month - 1, day: 1 };
   return {
     previousStart: qatarStartUtc(previous).toISOString(),
     thisStart: qatarStartUtc(thisMonth).toISOString(),
@@ -50,12 +61,18 @@ export function last30Days(now: Date) {
   for (let offset = 0; offset < 30; offset += 1) {
     const date = shiftQatarDate(start, offset);
     const key = `${date.year}-${String(date.month).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`;
-    const label = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(
-      new Date(Date.UTC(date.year, date.month - 1, date.day)),
-    );
+    const label = new Intl.DateTimeFormat("en-GB", {
+      day: "numeric",
+      month: "short",
+      timeZone: "UTC",
+    }).format(new Date(Date.UTC(date.year, date.month - 1, date.day)));
     days.push({ date: key, label, amount: 0 });
   }
-  return { from: qatarStartUtc(start).toISOString(), to: qatarStartUtc(end).toISOString(), days };
+  return {
+    from: qatarStartUtc(start).toISOString(),
+    to: qatarStartUtc(end).toISOString(),
+    days,
+  };
 }
 
 export function qatarKey(iso: string) {
@@ -64,14 +81,21 @@ export function qatarKey(iso: string) {
   return `${date.year}-${String(date.month).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`;
 }
 
-export function percentChange(current: number, previous: number): number | null {
+export function percentChange(
+  current: number,
+  previous: number,
+): number | null {
   if (previous === 0) return current === 0 ? 0 : null;
   return Math.round(((current - previous) / previous) * 100);
 }
 
 export function greeting(now = new Date()) {
   const hour = Number(
-    new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Qatar", hour: "2-digit", hourCycle: "h23" }).format(now),
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Qatar",
+      hour: "2-digit",
+      hourCycle: "h23",
+    }).format(now),
   );
   if (hour < 12) return "Good morning";
   if (hour < 17) return "Good afternoon";

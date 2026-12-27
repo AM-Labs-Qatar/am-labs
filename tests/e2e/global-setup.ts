@@ -22,7 +22,11 @@ export default async function globalSetup() {
       E2E_PASSWORD: password,
     }),
   );
-  const client = createClient({ url: databaseUrl, intMode: "number", concurrency: 1 });
+  const client = createClient({
+    url: databaseUrl,
+    intMode: "number",
+    concurrency: 1,
+  });
   await migrate(client);
   client.close();
 }

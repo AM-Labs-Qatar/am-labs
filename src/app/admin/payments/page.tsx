@@ -22,7 +22,8 @@ export default async function Page({
   const statusRaw = params.get("status") ?? "";
   const status = isPaidStatus(statusRaw) ? statusRaw : "";
   const pageRaw = Number(params.get("page") ?? "1");
-  const page = Number.isInteger(pageRaw) && pageRaw > 0 ? Math.min(pageRaw, 10000) : 1;
+  const page =
+    Number.isInteger(pageRaw) && pageRaw > 0 ? Math.min(pageRaw, 10000) : 1;
   const perRaw = Number(params.get("per") ?? "25");
   const per = [10, 25, 50].includes(perRaw) ? perRaw : 25;
   const offset = (page - 1) * per;

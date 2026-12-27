@@ -41,7 +41,10 @@ Send `Authorization: Bearer <ADMIN_API_KEY>`. Compare it as a secret. Do not log
 Errors look like this:
 
 ```json
-{ "error": { "code": "unauthorized", "message": "Authentication required." }, "requestId": "00000000-0000-4000-8000-000000000000" }
+{
+  "error": { "code": "unauthorized", "message": "Authentication required." },
+  "requestId": "00000000-0000-4000-8000-000000000000"
+}
 ```
 
 Validation errors add `error.fields`. Codes include `unauthorized`, `invalid`, `not_found`, `rate_limited`, and `unavailable`.

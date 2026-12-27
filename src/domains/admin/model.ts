@@ -1,9 +1,23 @@
 export const paidStatuses = ["paid", "unpaid", "overdue"] as const;
 export const projectStatuses = ["active", "paused", "archived"] as const;
-export const clientStages = ["lead", "quoted", "contracted", "building", "live", "closed"] as const;
+export const clientStages = [
+  "lead",
+  "quoted",
+  "contracted",
+  "building",
+  "live",
+  "closed",
+] as const;
 export const contractStatuses = ["none", "sent", "signed"] as const;
 export const intakeLocales = ["en", "ar"] as const;
-export const deskSorts = ["name", "stage", "contract", "contact", "paid", "updated"] as const;
+export const deskSorts = [
+  "name",
+  "stage",
+  "contract",
+  "contact",
+  "paid",
+  "updated",
+] as const;
 
 export type PaidStatus = (typeof paidStatuses)[number];
 export type ProjectStatus = (typeof projectStatuses)[number];
@@ -118,23 +132,35 @@ export type FormState = { error: string; fields: FieldErrors; next?: string };
 export const emptyForm: FormState = { error: "", fields: {} };
 
 export function isPaidStatus(value: unknown): value is PaidStatus {
-  return typeof value === "string" && paidStatuses.includes(value as PaidStatus);
+  return (
+    typeof value === "string" && paidStatuses.includes(value as PaidStatus)
+  );
 }
 
 export function isProjectStatus(value: unknown): value is ProjectStatus {
-  return typeof value === "string" && projectStatuses.includes(value as ProjectStatus);
+  return (
+    typeof value === "string" &&
+    projectStatuses.includes(value as ProjectStatus)
+  );
 }
 
 export function isClientStage(value: unknown): value is ClientStage {
-  return typeof value === "string" && clientStages.includes(value as ClientStage);
+  return (
+    typeof value === "string" && clientStages.includes(value as ClientStage)
+  );
 }
 
 export function isContractStatus(value: unknown): value is ContractStatus {
-  return typeof value === "string" && contractStatuses.includes(value as ContractStatus);
+  return (
+    typeof value === "string" &&
+    contractStatuses.includes(value as ContractStatus)
+  );
 }
 
 export function isIntakeLocale(value: unknown): value is IntakeLocale {
-  return typeof value === "string" && intakeLocales.includes(value as IntakeLocale);
+  return (
+    typeof value === "string" && intakeLocales.includes(value as IntakeLocale)
+  );
 }
 
 export function isSort(value: string): value is DeskSort {

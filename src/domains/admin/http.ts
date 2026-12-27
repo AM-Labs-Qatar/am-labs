@@ -6,7 +6,13 @@ export function requestId() {
   return randomUUID();
 }
 
-export function jsonError(status: number, code: string, message: string, id: string, fields?: FieldErrors) {
+export function jsonError(
+  status: number,
+  code: string,
+  message: string,
+  id: string,
+  fields?: FieldErrors,
+) {
   return NextResponse.json(
     { error: { code, message, ...(fields ? { fields } : {}) }, requestId: id },
     {
@@ -20,7 +26,11 @@ export function jsonError(status: number, code: string, message: string, id: str
   );
 }
 
-export function jsonOk(body: Record<string, unknown>, id: string, status = 200) {
+export function jsonOk(
+  body: Record<string, unknown>,
+  id: string,
+  status = 200,
+) {
   return NextResponse.json(
     { ...body, requestId: id },
     {

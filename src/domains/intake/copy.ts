@@ -25,7 +25,8 @@ export const intakeCopy = {
     progress: (n: number) => `${n} / 5`,
     prompts: {
       idea: "Tell us about your idea",
-      example: "Is there an example you like? A link is enough, or we can skip.",
+      example:
+        "Is there an example you like? A link is enough, or we can skip.",
       budget: "Do you have a rough budget in mind for a first version?",
       whatsapp: "Where can we reach you on WhatsApp?",
       extra: "Anything else you would like us to know?",

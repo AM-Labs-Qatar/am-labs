@@ -133,7 +133,9 @@ export function LanguageLink({
       lang={other}
       hrefLang={other}
       aria-label={
-        locale === "en" ? "عرض هذه الصفحة بالعربية" : "View this page in English"
+        locale === "en"
+          ? "عرض هذه الصفحة بالعربية"
+          : "View this page in English"
       }
     >
       {locale === "en" ? "العربية" : "English"}

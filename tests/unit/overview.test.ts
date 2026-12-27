@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { greeting, last30Days, monthBounds, percentChange } from "@/domains/admin/overview";
+import {
+  greeting,
+  last30Days,
+  monthBounds,
+  percentChange,
+} from "@/domains/admin/overview";
 
 describe("studio overview windows", () => {
   it("keeps a zero earlier month from becoming an infinite percent", () => {
@@ -17,7 +22,9 @@ describe("studio overview windows", () => {
     expect(days.days[0]?.date).toBe("2026-09-17");
     expect(days.days.at(-1)?.date).toBe("2026-10-16");
     expect(greeting(new Date("2026-10-16T06:00:00.000Z"))).toBe("Good morning");
-    expect(greeting(new Date("2026-10-16T10:00:00.000Z"))).toBe("Good afternoon");
+    expect(greeting(new Date("2026-10-16T10:00:00.000Z"))).toBe(
+      "Good afternoon",
+    );
     expect(greeting(new Date("2026-10-16T18:00:00.000Z"))).toBe("Good evening");
   });
 });

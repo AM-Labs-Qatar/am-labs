@@ -41,7 +41,8 @@ export function DialPicker({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
-  const selected = dialCodes.find((item) => item.code === value) ?? dialCodes[0];
+  const selected =
+    dialCodes.find((item) => item.code === value) ?? dialCodes[0];
   const filtered = useMemo(
     () => dialCodes.filter((item) => matchesQuery(item, query, locale)),
     [query, locale],
@@ -109,7 +110,12 @@ export function DialPicker({
               }
             }}
           />
-          <ul className="intake-dial-list" id={listId} role="listbox" aria-label={label}>
+          <ul
+            className="intake-dial-list"
+            id={listId}
+            role="listbox"
+            aria-label={label}
+          >
             {filtered.length === 0 ? (
               <li className="intake-dial-empty">{emptyLabel}</li>
             ) : (
@@ -128,7 +134,9 @@ export function DialPicker({
                       <span className="intake-dial-name">
                         {locale === "ar" ? item.ar : item.en}
                       </span>
-                      <span className="intake-dial-option-code">+{item.code}</span>
+                      <span className="intake-dial-option-code">
+                        +{item.code}
+                      </span>
                     </button>
                   </li>
                 );

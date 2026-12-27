@@ -9,7 +9,13 @@ function moneyLine(rows: { currency: string; amount: number }[]) {
   return rows.map((row) => formatMoney(row.amount, row.currency)).join(" · ");
 }
 
-export function Dashboard({ session, home }: { session: Session; home: DeskHome }) {
+export function Dashboard({
+  session,
+  home,
+}: {
+  session: Session;
+  home: DeskHome;
+}) {
   return (
     <DeskShell csrf={session.csrf} section="dashboard" sectionLabel="Dashboard">
       <main id="main" className="desk-content">
@@ -29,7 +35,10 @@ export function Dashboard({ session, home }: { session: Session; home: DeskHome 
             <span>Outstanding</span>
             <strong>{moneyLine(home.outstanding)}</strong>
           </div>
-          <div className="desk-stat" data-tone={home.overdueCount > 0 ? "warn" : undefined}>
+          <div
+            className="desk-stat"
+            data-tone={home.overdueCount > 0 ? "warn" : undefined}
+          >
             <span>Overdue</span>
             <strong>{home.overdueCount}</strong>
           </div>
@@ -83,7 +92,10 @@ export function Dashboard({ session, home }: { session: Session; home: DeskHome 
                   {home.attention.map((payment) => (
                     <tr key={payment.id}>
                       <td>
-                        <a className="desk-row-name" href={`/admin/clients/${payment.clientId}/`}>
+                        <a
+                          className="desk-row-name"
+                          href={`/admin/clients/${payment.clientId}/`}
+                        >
                           {payment.clientName}
                         </a>
                       </td>

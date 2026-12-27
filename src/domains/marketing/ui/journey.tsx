@@ -3,14 +3,19 @@ import { copy, type Locale } from "@/domains/marketing/content/site";
 export function Journey({ locale }: { locale: Locale }) {
   const t = copy[locale];
   return (
-    <section className="section process-section" aria-labelledby="process-title">
+    <section
+      className="section process-section"
+      aria-labelledby="process-title"
+    >
       <div className="container process-grid">
         <div className="process-heading">
           <p className="eyebrow">{t.processLabel}</p>
           <h2 id="process-title">{t.processTitle}</h2>
           <p className="section-description">{t.processIntro}</p>
           <span className="process-footnote">
-            {locale === "en" ? "Your idea, in good hands." : "فكرتك في أيدٍ تهتم بها."}
+            {locale === "en"
+              ? "Your idea, in good hands."
+              : "فكرتك في أيدٍ تهتم بها."}
           </span>
         </div>
         <div className="journey">

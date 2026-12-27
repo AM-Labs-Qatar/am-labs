@@ -8,13 +8,13 @@
 
 ## Units
 
-| Unit | Change | Gate |
-| --- | --- | --- |
-| 0 | Pin suite | `pnpm test` green |
-| 1 | Move `DeskQuery` / `isSort` into the admin model. Stop `load.ts` importing desk UI | pin |
-| 2 | Create domain folders, move files, update `@/` imports | pin + `pnpm typecheck` |
-| 3 | Split intake copy from phone and budget rules | pin |
-| 4 | Keep app imports on domain modules. Smoke `/contact/` and `/admin/login/` | pin + typecheck + smoke |
+| Unit | Change                                                                             | Gate                    |
+| ---- | ---------------------------------------------------------------------------------- | ----------------------- |
+| 0    | Pin suite                                                                          | `pnpm test` green       |
+| 1    | Move `DeskQuery` / `isSort` into the admin model. Stop `load.ts` importing desk UI | pin                     |
+| 2    | Create domain folders, move files, update `@/` imports                             | pin + `pnpm typecheck`  |
+| 3    | Split intake copy from phone and budget rules                                      | pin                     |
+| 4    | Keep app imports on domain modules. Smoke `/contact/` and `/admin/login/`          | pin + typecheck + smoke |
 
 **Out of scope.** Splitting `repository.ts`, CQRS, new features, and deleting unused shadcn.
 

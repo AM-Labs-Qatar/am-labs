@@ -20,5 +20,11 @@ export default async function Page() {
     sort: "updated",
     dir: "desc",
   });
-  return <LeadsDesk session={session} clients={listed.clients} total={listed.total} />;
+  return (
+    <LeadsDesk
+      session={session}
+      clients={listed.clients}
+      total={listed.total}
+    />
+  );
 }

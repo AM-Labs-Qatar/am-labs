@@ -2,13 +2,28 @@ import { markPaidFormAction, saveClientAction } from "@/app/admin/actions";
 import { AdminSelect } from "@/domains/admin/ui/admin-select";
 import { DeskShell } from "@/domains/admin/ui/desk-shell";
 import { AdminForm } from "@/domains/admin/ui/form";
-import { ContractBadge, PaidBadge, StageBadge } from "@/domains/admin/ui/status-badge";
+import {
+  ContractBadge,
+  PaidBadge,
+  StageBadge,
+} from "@/domains/admin/ui/status-badge";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { budgetLabel } from "@/domains/intake/validate";
-import { adminPath, formatMoney, formatWhen, whatsappHref } from "@/domains/admin/format";
-import type { Client, ClientStats, Note, Payment, Project } from "@/domains/admin/model";
+import {
+  adminPath,
+  formatMoney,
+  formatWhen,
+  whatsappHref,
+} from "@/domains/admin/format";
+import type {
+  Client,
+  ClientStats,
+  Note,
+  Payment,
+  Project,
+} from "@/domains/admin/model";
 import type { Session } from "@/domains/admin/auth/session";
 import { FileText } from "lucide-react";
 
@@ -26,7 +41,13 @@ function manageHref(query: {
   });
 }
 
-function MoneyLines({ rows, empty }: { rows: { currency: string; amount: number }[]; empty: string }) {
+function MoneyLines({
+  rows,
+  empty,
+}: {
+  rows: { currency: string; amount: number }[];
+  empty: string;
+}) {
   if (rows.length === 0) return <p className="desk-row-meta">{empty}</p>;
   return (
     <ul className="desk-links">
@@ -53,12 +74,24 @@ function Field({
   return (
     <div className="desk-field">
       <Label htmlFor={name}>{label}</Label>
-      <Input id={name} name={name} type={type} defaultValue={defaultValue} required={required} />
+      <Input
+        id={name}
+        name={name}
+        type={type}
+        defaultValue={defaultValue}
+        required={required}
+      />
     </div>
   );
 }
 
-function RowActions({ editHref, deleteHref }: { editHref: string; deleteHref: string }) {
+function RowActions({
+  editHref,
+  deleteHref,
+}: {
+  editHref: string;
+  deleteHref: string;
+}) {
   return (
     <div className="desk-actions">
       <a className="desk-action-text" href={editHref}>
@@ -90,7 +123,9 @@ export function ClientPage({
     <DeskShell csrf={session.csrf} section="clients" sectionLabel={client.name}>
       <main id="main" className="desk-content">
         <p className="desk-back">
-          <a href={client.stage === "lead" ? "/admin/leads/" : "/admin/clients/"}>
+          <a
+            href={client.stage === "lead" ? "/admin/leads/" : "/admin/clients/"}
+          >
             ← {client.stage === "lead" ? "Leads" : "Clients"}
           </a>
         </p>
@@ -130,7 +165,11 @@ export function ClientPage({
                   <dt>WhatsApp</dt>
                   <dd>
                     {whatsappHref(client.phone) ? (
-                      <a href={whatsappHref(client.phone)!} target="_blank" rel="noopener noreferrer">
+                      <a
+                        href={whatsappHref(client.phone)!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
                         {client.phone}
                       </a>
                     ) : (
@@ -151,7 +190,11 @@ export function ClientPage({
           <ul className="desk-links desk-links-inline">
             {client.quoteUrl ? (
               <li>
-                <a href={client.quoteUrl} target="_blank" rel="noopener noreferrer">
+                <a
+                  href={client.quoteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   <FileText size={14} aria-hidden="true" />
                   Quotation PDF
                 </a>
@@ -161,7 +204,11 @@ export function ClientPage({
               .filter((project) => project.url)
               .map((project) => (
                 <li key={project.id}>
-                  <a href={project.url} target="_blank" rel="noopener noreferrer">
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     {project.name}
                   </a>
                 </li>
@@ -176,11 +223,34 @@ export function ClientPage({
               <input type="hidden" name="csrf" value={session.csrf} />
               <input type="hidden" name="id" value={client.id} />
               <div className="desk-form-grid">
-                <Field label="Name" name="name" defaultValue={client.name} required />
-                <Field label="Contact" name="contactName" defaultValue={client.contactName} />
-                <Field label="Email" name="email" type="email" defaultValue={client.email} />
-                <Field label="Phone" name="phone" type="tel" defaultValue={client.phone} />
-                <Field label="Quotation PDF" name="quoteUrl" defaultValue={client.quoteUrl} />
+                <Field
+                  label="Name"
+                  name="name"
+                  defaultValue={client.name}
+                  required
+                />
+                <Field
+                  label="Contact"
+                  name="contactName"
+                  defaultValue={client.contactName}
+                />
+                <Field
+                  label="Email"
+                  name="email"
+                  type="email"
+                  defaultValue={client.email}
+                />
+                <Field
+                  label="Phone"
+                  name="phone"
+                  type="tel"
+                  defaultValue={client.phone}
+                />
+                <Field
+                  label="Quotation PDF"
+                  name="quoteUrl"
+                  defaultValue={client.quoteUrl}
+                />
                 <AdminSelect
                   label="Stage"
                   name="stage"
@@ -232,7 +302,14 @@ export function ClientPage({
                   <input type="hidden" name="returnTo" value="clients" />
                   <Label htmlFor="amount-paid">Mark paid</Label>
                   <div className="desk-mark-paid-row">
-                    <Input id="amount-paid" name="amount" inputMode="decimal" autoComplete="off" required aria-describedby="amount-paid-currency" />
+                    <Input
+                      id="amount-paid"
+                      name="amount"
+                      inputMode="decimal"
+                      autoComplete="off"
+                      required
+                      aria-describedby="amount-paid-currency"
+                    />
                     <span id="amount-paid-currency" className="desk-row-meta">
                       QAR
                     </span>
@@ -249,7 +326,14 @@ export function ClientPage({
         <section className="desk-block" aria-label="Projects">
           <div className="desk-section-head">
             <h2 className="desk-section-title">Projects</h2>
-            <a className="desk-text-link" href={manageHref({ mode: "new", kind: "project", client: client.id })}>
+            <a
+              className="desk-text-link"
+              href={manageHref({
+                mode: "new",
+                kind: "project",
+                client: client.id,
+              })}
+            >
               Add
             </a>
           </div>
@@ -276,15 +360,30 @@ export function ClientPage({
                         <td className="desk-row-meta">{project.status}</td>
                         <td>
                           {project.url ? (
-                            <a className="desk-text-link" href={project.url} target="_blank" rel="noopener noreferrer">
+                            <a
+                              className="desk-text-link"
+                              href={project.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
                               {project.url.replace(/^https?:\/\//, "")}
                             </a>
                           ) : null}
                         </td>
                         <td className="desk-col-actions">
                           <RowActions
-                            editHref={manageHref({ mode: "edit", kind: "project", client: client.id, id: project.id })}
-                            deleteHref={manageHref({ mode: "delete", kind: "project", client: client.id, id: project.id })}
+                            editHref={manageHref({
+                              mode: "edit",
+                              kind: "project",
+                              client: client.id,
+                              id: project.id,
+                            })}
+                            deleteHref={manageHref({
+                              mode: "delete",
+                              kind: "project",
+                              client: client.id,
+                              id: project.id,
+                            })}
                           />
                         </td>
                       </tr>
@@ -299,7 +398,14 @@ export function ClientPage({
         <section className="desk-block" aria-label="Payments">
           <div className="desk-section-head">
             <h2 className="desk-section-title">Payments</h2>
-            <a className="desk-text-link" href={manageHref({ mode: "new", kind: "payment", client: client.id })}>
+            <a
+              className="desk-text-link"
+              href={manageHref({
+                mode: "new",
+                kind: "payment",
+                client: client.id,
+              })}
+            >
               Add
             </a>
           </div>
@@ -327,12 +433,24 @@ export function ClientPage({
                         <td>
                           <PaidBadge value={payment.status} />
                         </td>
-                        <td className="desk-row-meta">{payment.dueDate || ""}</td>
+                        <td className="desk-row-meta">
+                          {payment.dueDate || ""}
+                        </td>
                         <td className="desk-row-meta">{payment.note}</td>
                         <td className="desk-col-actions">
                           <RowActions
-                            editHref={manageHref({ mode: "edit", kind: "payment", client: client.id, id: payment.id })}
-                            deleteHref={manageHref({ mode: "delete", kind: "payment", client: client.id, id: payment.id })}
+                            editHref={manageHref({
+                              mode: "edit",
+                              kind: "payment",
+                              client: client.id,
+                              id: payment.id,
+                            })}
+                            deleteHref={manageHref({
+                              mode: "delete",
+                              kind: "payment",
+                              client: client.id,
+                              id: payment.id,
+                            })}
                           />
                         </td>
                       </tr>
@@ -347,7 +465,14 @@ export function ClientPage({
         <section className="desk-block" aria-label="Notes">
           <div className="desk-section-head">
             <h2 className="desk-section-title">Notes</h2>
-            <a className="desk-text-link" href={manageHref({ mode: "new", kind: "note", client: client.id })}>
+            <a
+              className="desk-text-link"
+              href={manageHref({
+                mode: "new",
+                kind: "note",
+                client: client.id,
+              })}
+            >
               Add
             </a>
           </div>
@@ -360,11 +485,23 @@ export function ClientPage({
                   <li key={note.id}>
                     <div>
                       <p>{note.body}</p>
-                      <p className="desk-row-meta">{formatWhen(note.createdAt)}</p>
+                      <p className="desk-row-meta">
+                        {formatWhen(note.createdAt)}
+                      </p>
                     </div>
                     <RowActions
-                      editHref={manageHref({ mode: "edit", kind: "note", client: client.id, id: note.id })}
-                      deleteHref={manageHref({ mode: "delete", kind: "note", client: client.id, id: note.id })}
+                      editHref={manageHref({
+                        mode: "edit",
+                        kind: "note",
+                        client: client.id,
+                        id: note.id,
+                      })}
+                      deleteHref={manageHref({
+                        mode: "delete",
+                        kind: "note",
+                        client: client.id,
+                        id: note.id,
+                      })}
                     />
                   </li>
                 ))}
@@ -374,7 +511,16 @@ export function ClientPage({
         </section>
 
         <p className="desk-danger-row">
-          <a href={manageHref({ mode: "delete", kind: "client", client: client.id, id: client.id })}>Delete client</a>
+          <a
+            href={manageHref({
+              mode: "delete",
+              kind: "client",
+              client: client.id,
+              id: client.id,
+            })}
+          >
+            Delete client
+          </a>
         </p>
       </main>
     </DeskShell>

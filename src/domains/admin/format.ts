@@ -1,6 +1,9 @@
 export function formatMoney(amount: number, currency: string) {
   try {
-    return new Intl.NumberFormat("en-QA", { style: "currency", currency }).format(amount / 100);
+    return new Intl.NumberFormat("en-QA", {
+      style: "currency",
+      currency,
+    }).format(amount / 100);
   } catch {
     return `${(amount / 100).toFixed(2)} ${currency}`;
   }
@@ -22,7 +25,10 @@ export function whatsappHref(phone: string) {
   return `https://wa.me/${digits}`;
 }
 
-export function adminPath(path: string, query: Record<string, string | undefined>) {
+export function adminPath(
+  path: string,
+  query: Record<string, string | undefined>,
+) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
     if (value) params.set(key, value);
