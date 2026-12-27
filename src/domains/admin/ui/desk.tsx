@@ -57,9 +57,12 @@ export function deskHref(
   });
 }
 
-function manageHref(
-  query: { mode: "new" | "edit" | "delete"; kind: "client" | "project" | "payment" | "note"; client?: string; id?: string },
-) {
+function manageHref(query: {
+  mode: "new" | "edit" | "delete";
+  kind: "client" | "project" | "payment" | "note";
+  client?: string;
+  id?: string;
+}) {
   return adminPath("/admin/manage/", {
     mode: query.mode,
     kind: query.kind,
@@ -76,7 +79,9 @@ function noticeText(notice: string) {
 }
 
 function contactLine(client: Client) {
-  return [client.contactName, client.email || client.phone].filter(Boolean).join(" · ");
+  return [client.contactName, client.email || client.phone]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 function linkLabel(link: ProjectLink) {
@@ -107,7 +112,8 @@ export function Desk({
   const pages = Math.max(1, Math.ceil(total / query.limit));
   const from = total === 0 ? 0 : query.offset + 1;
   const to = Math.min(query.offset + clients.length, total);
-  const here = (extra: Parameters<typeof deskHref>[1] = {}) => deskHref(query, extra);
+  const here = (extra: Parameters<typeof deskHref>[1] = {}) =>
+    deskHref(query, extra);
 
   return (
     <>
@@ -115,13 +121,20 @@ export function Desk({
       <DeskShell csrf={session.csrf} section="clients" sectionLabel="Clients">
         <main id="main" className="desk-content">
           {notice ? (
-            <p role="status" className="mb-4 rounded-md px-3 py-2 text-sm" style={{ background: "var(--tint)" }}>
+            <p
+              role="status"
+              className="mb-4 rounded-md px-3 py-2 text-sm"
+              style={{ background: "var(--tint)" }}
+            >
               {noticeText(notice)}
             </p>
           ) : null}
           <div className="desk-heading">
             <h1>Clients</h1>
-            <a className="desk-primary" href={manageHref({ mode: "new", kind: "client" })}>
+            <a
+              className="desk-primary"
+              href={manageHref({ mode: "new", kind: "client" })}
+            >
               New client
             </a>
           </div>
@@ -139,7 +152,11 @@ export function Desk({
               {stageFilters.map(([value, label]) => {
                 const current = (query.stage || "") === value;
                 return (
-                  <a key={label} href={here({ stage: value, page: 1 })} aria-current={current ? "page" : undefined}>
+                  <a
+                    key={label}
+                    href={here({ stage: value, page: 1 })}
+                    aria-current={current ? "page" : undefined}
+                  >
                     {label}
                   </a>
                 );
@@ -149,7 +166,9 @@ export function Desk({
           <div className="desk-card">
             {clients.length === 0 ? (
               <p className="desk-empty">
-                {query.q || query.stage || query.paidStatus ? "No clients match this search." : "No clients yet."}
+                {query.q || query.stage || query.paidStatus
+                  ? "No clients match this search."
+                  : "No clients yet."}
               </p>
             ) : (
               <div className="desk-table-wrap">
@@ -160,13 +179,21 @@ export function Desk({
                         <SortLink query={query} column="name" label="Client" />
                       </th>
                       <th scope="col">
-                        <SortLink query={query} column="contract" label="Contract" />
+                        <SortLink
+                          query={query}
+                          column="contract"
+                          label="Contract"
+                        />
                       </th>
                       <th scope="col">
                         <SortLink query={query} column="stage" label="Stage" />
                       </th>
                       <th scope="col">
-                        <SortLink query={query} column="contact" label="Contact" />
+                        <SortLink
+                          query={query}
+                          column="contact"
+                          label="Contact"
+                        />
                       </th>
                       <th scope="col">Links</th>
                       <th scope="col" className="desk-col-actions">
@@ -177,7 +204,9 @@ export function Desk({
                   <tbody>
                     {clients.map((client) => {
                       const openHref = clientHref(client.id);
-                      const projectLinks = (labels.get(client.id) ?? []).filter((link) => link.url);
+                      const projectLinks = (labels.get(client.id) ?? []).filter(
+                        (link) => link.url,
+                      );
                       return (
                         <tr key={client.id}>
                           <td>
@@ -191,20 +220,30 @@ export function Desk({
                           <td>
                             <StageBadge value={client.stage} />
                           </td>
-                          <td className="desk-row-meta">{contactLine(client)}</td>
+                          <td className="desk-row-meta">
+                            {contactLine(client)}
+                          </td>
                           <td>
                             {projectLinks.length > 0 || client.quoteUrl ? (
                               <ul className="desk-links">
                                 {client.quoteUrl ? (
                                   <li>
-                                    <a href={client.quoteUrl} target="_blank" rel="noopener noreferrer">
+                                    <a
+                                      href={client.quoteUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    >
                                       Quotation PDF
                                     </a>
                                   </li>
                                 ) : null}
                                 {projectLinks.map((link) => (
                                   <li key={`${link.name}\0${link.url}`}>
-                                    <a href={link.url} target="_blank" rel="noopener noreferrer">
+                                    <a
+                                      href={link.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                    >
                                       {linkLabel(link)}
                                     </a>
                                   </li>
@@ -224,7 +263,12 @@ export function Desk({
                               </a>
                               <a
                                 className="desk-action"
-                                href={manageHref({ mode: "delete", kind: "client", client: client.id, id: client.id })}
+                                href={manageHref({
+                                  mode: "delete",
+                                  kind: "client",
+                                  client: client.id,
+                                  id: client.id,
+                                })}
                                 aria-label={`Delete ${client.name}`}
                                 title="Delete"
                               >
@@ -245,8 +289,24 @@ export function Desk({
                   {from}-{to} of {total}
                 </p>
                 <nav className="flex items-center gap-4" aria-label="Pages">
-                  <PageLink href={query.page > 1 ? here({ page: query.page - 1 }) : undefined}>Previous</PageLink>
-                  <PageLink href={query.page < pages ? here({ page: query.page + 1 }) : undefined}>Next</PageLink>
+                  <PageLink
+                    href={
+                      query.page > 1
+                        ? here({ page: query.page - 1 })
+                        : undefined
+                    }
+                  >
+                    Previous
+                  </PageLink>
+                  <PageLink
+                    href={
+                      query.page < pages
+                        ? here({ page: query.page + 1 })
+                        : undefined
+                    }
+                  >
+                    Next
+                  </PageLink>
                 </nav>
               </div>
             ) : null}
@@ -265,11 +325,23 @@ function PageLink({ href, children }: { href?: string; children: string }) {
   return <a href={href}>{children}</a>;
 }
 
-function SortLink({ query, column, label }: { query: DeskQuery; column: DeskSort; label: string }) {
-  const active = query.sort === column || (column === "name" && query.sort === "");
+function SortLink({
+  query,
+  column,
+  label,
+}: {
+  query: DeskQuery;
+  column: DeskSort;
+  label: string;
+}) {
+  const active =
+    query.sort === column || (column === "name" && query.sort === "");
   const nextDir = active && query.dir === "asc" ? "desc" : "asc";
   return (
-    <a data-active={active ? "true" : undefined} href={deskHref(query, { sort: column, dir: nextDir, page: 1 })}>
+    <a
+      data-active={active ? "true" : undefined}
+      href={deskHref(query, { sort: column, dir: nextDir, page: 1 })}
+    >
       {label}
     </a>
   );

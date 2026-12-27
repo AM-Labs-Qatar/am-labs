@@ -16,7 +16,11 @@ export async function generateMetadata({
   return { title: client?.name ?? "Client" };
 }
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const session = await requirePageSession();
   const { id } = await params;
   const client = await getClient(id);

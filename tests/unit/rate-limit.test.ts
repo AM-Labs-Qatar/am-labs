@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { consumeApiKey, clearLoginFailures, loginIsLocked, recordApiFailure, recordLoginFailure } from "@/domains/admin/rate-limit";
+import {
+  consumeApiKey,
+  clearLoginFailures,
+  loginIsLocked,
+  recordApiFailure,
+  recordLoginFailure,
+} from "@/domains/admin/rate-limit";
 import { useTestDb } from "./helpers";
 
 beforeEach(useTestDb);

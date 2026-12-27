@@ -15,7 +15,12 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 import { loadDesk, searchFrom } from "@/domains/admin/load";
-import { getClient, getNote, getPayment, getProject } from "@/domains/admin/repository";
+import {
+  getClient,
+  getNote,
+  getPayment,
+  getProject,
+} from "@/domains/admin/repository";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +42,11 @@ export async function generateMetadata({
   const mode = one(raw.mode);
   const kind = one(raw.kind);
   const title =
-    mode === "delete" ? `Delete ${kind ?? "record"}` : mode === "edit" ? `Edit ${kind ?? "record"}` : `New ${kind ?? "record"}`;
+    mode === "delete"
+      ? `Delete ${kind ?? "record"}`
+      : mode === "edit"
+        ? `Edit ${kind ?? "record"}`
+        : `New ${kind ?? "record"}`;
   return { title: title[0].toUpperCase() + title.slice(1) };
 }
 
@@ -50,7 +59,8 @@ export default async function Page({
   const params = searchFrom(raw);
   const mode = one(raw.mode);
   const kind = one(raw.kind);
-  if (!modes.includes(mode as Mode) || !kinds.includes(kind as Kind)) notFound();
+  if (!modes.includes(mode as Mode) || !kinds.includes(kind as Kind))
+    notFound();
   if (kind === "client" && mode === "edit") {
     const clientId = one(raw.client) ?? one(raw.id);
     if (!clientId) notFound();
@@ -60,39 +70,68 @@ export default async function Page({
   const desk = await loadDesk(params);
   const clientId = params.get("client") ?? "";
   const id = params.get("id") ?? "";
-  const client = clientId ? await getClient(clientId) : kind === "client" && id ? await getClient(id) : null;
+  const client = clientId
+    ? await getClient(clientId)
+    : kind === "client" && id
+      ? await getClient(id)
+      : null;
   const backHref = client ? `/admin/clients/${client.id}/` : "/admin/clients/";
 
   if (kind !== "client" && !client) {
     return (
       <Desk {...desk}>
-        <ManageSheet title="Choose a client first" description={`Open a client, then add a ${kind}.`} backHref="/admin/clients/">
+        <ManageSheet
+          title="Choose a client first"
+          description={`Open a client, then add a ${kind}.`}
+          backHref="/admin/clients/"
+        >
           <p>Open a client, then add a {kind}.</p>
         </ManageSheet>
       </Desk>
     );
   }
 
-  const project = kind === "project" && id ? await getProject(clientId, id) : null;
-  const payment = kind === "payment" && id ? await getPayment(clientId, id) : null;
+  const project =
+    kind === "project" && id ? await getProject(clientId, id) : null;
+  const payment =
+    kind === "payment" && id ? await getPayment(clientId, id) : null;
   const note = kind === "note" && id ? await getNote(clientId, id) : null;
   if (mode !== "new" && kind === "client" && !client) notFound();
   if (mode !== "new" && kind === "project" && !project) notFound();
   if (mode !== "new" && kind === "payment" && !payment) notFound();
   if (mode !== "new" && kind === "note" && !note) notFound();
 
-  const title = mode === "delete" ? `Delete ${kind}` : mode === "edit" ? `Edit ${kind}` : `New ${kind}`;
+  const title =
+    mode === "delete"
+      ? `Delete ${kind}`
+      : mode === "edit"
+        ? `Edit ${kind}`
+        : `New ${kind}`;
   const heading = title[0].toUpperCase() + title.slice(1);
 
   return (
     <Desk {...desk}>
       <ManageSheet title={heading} description={heading} backHref={backHref}>
         {mode === "delete" ? (
-          <AdminForm action={deleteRecordAction} submitLabel={`Delete ${kind}`} pendingLabel="Deleting" danger returnTo="clients">
+          <AdminForm
+            action={deleteRecordAction}
+            submitLabel={`Delete ${kind}`}
+            pendingLabel="Deleting"
+            danger
+            returnTo="clients"
+          >
             <input type="hidden" name="csrf" value={desk.session.csrf} />
             <input type="hidden" name="kind" value={kind} />
-            <input type="hidden" name="clientId" value={clientId || client?.id || ""} />
-            <input type="hidden" name="id" value={kind === "client" ? client?.id : id} />
+            <input
+              type="hidden"
+              name="clientId"
+              value={clientId || client?.id || ""}
+            />
+            <input
+              type="hidden"
+              name="id"
+              value={kind === "client" ? client?.id : id}
+            />
             <p>
               {kind === "client"
                 ? `Delete ${client?.name}? Projects, payments, and notes for this client are removed too.`
@@ -101,7 +140,11 @@ export default async function Page({
           </AdminForm>
         ) : null}
         {mode !== "delete" && kind === "client" ? (
-          <AdminForm action={saveClientAction} submitLabel="Add client" returnTo="clients">
+          <AdminForm
+            action={saveClientAction}
+            submitLabel="Add client"
+            returnTo="clients"
+          >
             <input type="hidden" name="csrf" value={desk.session.csrf} />
             <Field label="Name" name="name" required />
             <Field label="Contact name" name="contactName" />
@@ -144,13 +187,34 @@ export default async function Page({
           </AdminForm>
         ) : null}
         {mode !== "delete" && kind === "project" ? (
-          <AdminForm action={saveProjectAction} submitLabel={mode === "edit" ? "Save project" : "Add project"} returnTo="clients">
+          <AdminForm
+            action={saveProjectAction}
+            submitLabel={mode === "edit" ? "Save project" : "Add project"}
+            returnTo="clients"
+          >
             <input type="hidden" name="csrf" value={desk.session.csrf} />
             <input type="hidden" name="clientId" value={clientId} />
-            {project ? <input type="hidden" name="id" value={project.id} /> : null}
-            <Field label="Name" name="name" defaultValue={project?.name} required />
-            <Field label="Live site" name="url" type="url" defaultValue={project?.url} />
-            <Field label="Repository" name="repoUrl" type="url" defaultValue={project?.repoUrl} />
+            {project ? (
+              <input type="hidden" name="id" value={project.id} />
+            ) : null}
+            <Field
+              label="Name"
+              name="name"
+              defaultValue={project?.name}
+              required
+            />
+            <Field
+              label="Live site"
+              name="url"
+              type="url"
+              defaultValue={project?.url}
+            />
+            <Field
+              label="Repository"
+              name="repoUrl"
+              type="url"
+              defaultValue={project?.repoUrl}
+            />
             <Select
               label="Status"
               name="status"
@@ -164,10 +228,16 @@ export default async function Page({
           </AdminForm>
         ) : null}
         {mode !== "delete" && kind === "payment" ? (
-          <AdminForm action={savePaymentAction} submitLabel={mode === "edit" ? "Save payment" : "Add payment"} returnTo="clients">
+          <AdminForm
+            action={savePaymentAction}
+            submitLabel={mode === "edit" ? "Save payment" : "Add payment"}
+            returnTo="clients"
+          >
             <input type="hidden" name="csrf" value={desk.session.csrf} />
             <input type="hidden" name="clientId" value={clientId} />
-            {payment ? <input type="hidden" name="id" value={payment.id} /> : null}
+            {payment ? (
+              <input type="hidden" name="id" value={payment.id} />
+            ) : null}
             <Field
               label="Amount"
               name="amount"
@@ -175,7 +245,12 @@ export default async function Page({
               defaultValue={payment ? (payment.amount / 100).toFixed(2) : ""}
               required
             />
-            <Field label="Currency" name="currency" defaultValue={payment?.currency ?? "QAR"} required />
+            <Field
+              label="Currency"
+              name="currency"
+              defaultValue={payment?.currency ?? "QAR"}
+              required
+            />
             <Select
               label="Status"
               name="status"
@@ -186,21 +261,41 @@ export default async function Page({
                 ["overdue", "Overdue"],
               ]}
             />
-            <Field label="Due date" name="dueDate" type="date" defaultValue={payment?.dueDate ?? ""} />
+            <Field
+              label="Due date"
+              name="dueDate"
+              type="date"
+              defaultValue={payment?.dueDate ?? ""}
+            />
             <div className="grid gap-2">
               <Label htmlFor="note">Note</Label>
-              <Textarea id="note" name="note" rows={4} defaultValue={payment?.note ?? ""} />
+              <Textarea
+                id="note"
+                name="note"
+                rows={4}
+                defaultValue={payment?.note ?? ""}
+              />
             </div>
           </AdminForm>
         ) : null}
         {mode !== "delete" && kind === "note" ? (
-          <AdminForm action={saveNoteAction} submitLabel={mode === "edit" ? "Save note" : "Add note"} returnTo="clients">
+          <AdminForm
+            action={saveNoteAction}
+            submitLabel={mode === "edit" ? "Save note" : "Add note"}
+            returnTo="clients"
+          >
             <input type="hidden" name="csrf" value={desk.session.csrf} />
             <input type="hidden" name="clientId" value={clientId} />
             {note ? <input type="hidden" name="id" value={note.id} /> : null}
             <div className="grid gap-2">
               <Label htmlFor="body">Note</Label>
-              <Textarea id="body" name="body" rows={6} required defaultValue={note?.body ?? ""} />
+              <Textarea
+                id="body"
+                name="body"
+                rows={6}
+                required
+                defaultValue={note?.body ?? ""}
+              />
             </div>
           </AdminForm>
         ) : null}
@@ -227,7 +322,14 @@ function Field({
   return (
     <div className="grid gap-2">
       <Label htmlFor={name}>{label}</Label>
-      <Input id={name} name={name} type={type} defaultValue={defaultValue} required={required} inputMode={inputMode} />
+      <Input
+        id={name}
+        name={name}
+        type={type}
+        defaultValue={defaultValue}
+        required={required}
+        inputMode={inputMode}
+      />
     </div>
   );
 }
@@ -243,5 +345,12 @@ function Select({
   defaultValue: string;
   options: [string, string][];
 }) {
-  return <AdminSelect label={label} name={name} defaultValue={defaultValue} options={options} />;
+  return (
+    <AdminSelect
+      label={label}
+      name={name}
+      defaultValue={defaultValue}
+      options={options}
+    />
+  );
 }

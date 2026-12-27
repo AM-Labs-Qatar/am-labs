@@ -14,7 +14,7 @@ The website is ready to build and deploy. Contact is WhatsApp (wa.me link only; 
 
 ## Launch review
 
-- Run `pnpm build`, `pnpm typecheck`, and `pnpm check:launch`.
+- Run `pnpm build`, `bun check`, and `pnpm check:launch`.
 - Review Arabic wording with a native speaker familiar with the business.
 - Check that messages to the WhatsApp number arrive.
 - Confirm canonical domain, sitemap, robots file, favicon, and both social images.

@@ -5,7 +5,13 @@ const eslintConfig = [
   ...nextVitals,
   ...nextTs,
   {
-    ignores: [".next/**", "out/**", "node_modules/**", "tests/.data/**", "next-env.d.ts"],
+    ignores: [
+      ".next/**",
+      "out/**",
+      "node_modules/**",
+      "tests/.data/**",
+      "next-env.d.ts",
+    ],
   },
   {
     files: ["src/app/global-not-found.tsx"],

@@ -22,7 +22,9 @@ export async function submitIntake(input: IntakeInput) {
   try {
     await notifyTelegramLead(client);
   } catch (error) {
-    console.error(error instanceof Error ? error.message : "telegram notify failed");
+    console.error(
+      error instanceof Error ? error.message : "telegram notify failed",
+    );
   }
 
   return client;

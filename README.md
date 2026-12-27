@@ -4,7 +4,7 @@ A complete English/Arabic website for a Qatar-based software studio. Next.js App
 
 ## Run and build
 
-Requires Node.js 22+ and pnpm 11.19.0.
+Requires Node.js 22+, pnpm 11.19.0, and Bun 1.5.0 or newer for typecheck, lint, format, and unit tests.
 
 ```sh
 pnpm install
@@ -17,9 +17,13 @@ Open http://localhost:3000. English is at `/`; Arabic is at `/ar/`. The language
 pnpm build
 pnpm check:launch
 pnpm preview
+bun check
+bun lint
+bun fmt --check
+bun test
 ```
 
-`pnpm preview` serves the production build with `next start`, including the custom 404. `pnpm typecheck` is also available; the production build already checks types.
+`pnpm preview` serves the production build with `next start`, including the custom 404. The production build already checks types. Vercel still installs with pnpm from `pnpm-lock.yaml`.
 
 ## Deploy to Vercel
 

@@ -1,6 +1,10 @@
 import { gate, invalid, missing } from "@/app/api/admin/gate";
 import { jsonOk, readJson } from "@/domains/admin/http";
-import { deleteProject, getProject, updateProject } from "@/domains/admin/repository";
+import {
+  deleteProject,
+  getProject,
+  updateProject,
+} from "@/domains/admin/repository";
 import { validateProject } from "@/domains/admin/validate";
 
 export const runtime = "nodejs";
@@ -20,7 +24,8 @@ export async function PATCH(request: Request, context: Context) {
   const auth = await gate(request);
   if (auth instanceof Response) return auth;
   const parsed = validateProject(await readJson(request), true);
-  if (Object.keys(parsed.errors).length || !parsed.value) return invalid(auth.requestId, parsed.errors);
+  if (Object.keys(parsed.errors).length || !parsed.value)
+    return invalid(auth.requestId, parsed.errors);
   const { id, projectId } = await context.params;
   const project = await updateProject(id, projectId, parsed.value);
   if (!project) return missing(auth.requestId, "Project");

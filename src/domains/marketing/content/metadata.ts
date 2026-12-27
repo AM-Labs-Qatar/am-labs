@@ -83,7 +83,11 @@ function clipDescription(text: string): string {
   return short;
 }
 
-function chooseDescription(locale: Locale, path: string, passed?: string): string {
+function chooseDescription(
+  locale: Locale,
+  path: string,
+  passed?: string,
+): string {
   const mapped = descriptions[path]?.[locale];
   const fallback =
     (path.startsWith("work/")
@@ -104,8 +108,10 @@ export function pageMetadata(
   description?: string,
 ): Metadata {
   const segment = path.startsWith("work/") ? title : segments[path]?.[locale];
-  const documentTitle: Metadata["title"] = path === "" || !segment ? { absolute: BRAND } : segment;
-  const socialPhrase = path === "" ? homeSocial[locale] : title || segment || BRAND;
+  const documentTitle: Metadata["title"] =
+    path === "" || !segment ? { absolute: BRAND } : segment;
+  const socialPhrase =
+    path === "" ? homeSocial[locale] : title || segment || BRAND;
   const social = shareTitle(socialPhrase);
   const desc = chooseDescription(locale, path, description);
   return {

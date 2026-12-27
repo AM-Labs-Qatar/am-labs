@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/intake/route";
 import { getClient, listClients } from "@/domains/admin/repository";
-import { composePhone, leadNameFromIdea, normalizePhone, validateIntake } from "@/domains/intake/validate";
+import {
+  composePhone,
+  leadNameFromIdea,
+  normalizePhone,
+  validateIntake,
+} from "@/domains/intake/validate";
 import { useTestDb } from "./helpers";
 
 async function postIntake(body: unknown, ip = "203.0.113.10") {
@@ -42,7 +47,12 @@ describe("intake", () => {
   });
 
   it("validates intake payloads at the boundary", () => {
-    const bad = validateIntake({ idea: "", budget: "", phone: "1", locale: "en" });
+    const bad = validateIntake({
+      idea: "",
+      budget: "",
+      phone: "1",
+      locale: "en",
+    });
     expect(bad.value).toBeUndefined();
     expect(bad.errors.idea).toBeTruthy();
     expect(bad.errors.budget).toBeTruthy();
@@ -136,7 +146,13 @@ describe("intake", () => {
       locale: "en",
     });
     expect(response.status).toBe(400);
-    const listed = await listClients({ q: "", paidStatus: "", stage: "lead", limit: 10, offset: 0 });
+    const listed = await listClients({
+      q: "",
+      paidStatus: "",
+      stage: "lead",
+      limit: 10,
+      offset: 0,
+    });
     expect(listed.total).toBe(0);
   });
 

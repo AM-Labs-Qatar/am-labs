@@ -8,8 +8,18 @@ import { Inbox, LayoutDashboard, Users, Wallet } from "lucide-react";
 
 export type DeskSection = "dashboard" | "leads" | "clients" | "payments";
 
-const nav: { id: DeskSection; href: string; label: string; icon: typeof Users }[] = [
-  { id: "dashboard", href: "/admin/", label: "Dashboard", icon: LayoutDashboard },
+const nav: {
+  id: DeskSection;
+  href: string;
+  label: string;
+  icon: typeof Users;
+}[] = [
+  {
+    id: "dashboard",
+    href: "/admin/",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+  },
   { id: "leads", href: "/admin/leads/", label: "Leads", icon: Inbox },
   { id: "clients", href: "/admin/clients/", label: "Clients", icon: Users },
   { id: "payments", href: "/admin/payments/", label: "Payments", icon: Wallet },
@@ -37,9 +47,9 @@ export function DeskShell({
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const controls = () =>
-      Array.from(sidebar.current?.querySelectorAll<HTMLElement>("button,a[href]") ?? []).filter(
-        (el) => el.getClientRects().length,
-      );
+      Array.from(
+        sidebar.current?.querySelectorAll<HTMLElement>("button,a[href]") ?? [],
+      ).filter((el) => el.getClientRects().length);
     controls()[0]?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -70,9 +80,18 @@ export function DeskShell({
   return (
     <div className={`desk-workspace${open ? " nav-open" : ""}`}>
       {open ? (
-        <button type="button" className="desk-nav-backdrop" aria-label="Close navigation" onClick={() => setOpen(false)} />
+        <button
+          type="button"
+          className="desk-nav-backdrop"
+          aria-label="Close navigation"
+          onClick={() => setOpen(false)}
+        />
       ) : null}
-      <aside ref={sidebar} className="desk-sidebar" aria-label="Administration navigation">
+      <aside
+        ref={sidebar}
+        className="desk-sidebar"
+        aria-label="Administration navigation"
+      >
         <div className="desk-sidebar-brand">
           <span aria-hidden="true">
             <Mark className="size-6" />
@@ -81,7 +100,12 @@ export function DeskShell({
             <strong>AM Labs</strong>
             <small>ADMIN</small>
           </div>
-          <button type="button" className="desk-mobile-close" aria-label="Close navigation" onClick={() => setOpen(false)}>
+          <button
+            type="button"
+            className="desk-mobile-close"
+            aria-label="Close navigation"
+            onClick={() => setOpen(false)}
+          >
             ×
           </button>
         </div>

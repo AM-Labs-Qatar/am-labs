@@ -1,4 +1,9 @@
-import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import {
+  createHash,
+  createHmac,
+  randomBytes,
+  timingSafeEqual,
+} from "node:crypto";
 
 export const SESSION_COOKIE = "am_admin";
 export const LOGIN_CSRF_COOKIE = "am_admin_login";
@@ -16,13 +21,15 @@ export function sessionSecret(): string {
 
 export function apiKey(): string {
   const key = process.env.ADMIN_API_KEY ?? "";
-  if (key.length < 16) throw new Error("ADMIN_API_KEY must be at least 16 characters.");
+  if (key.length < 16)
+    throw new Error("ADMIN_API_KEY must be at least 16 characters.");
   return key;
 }
 
 export function passwordHash(): string {
   const hash = process.env.ADMIN_PASSWORD_HASH ?? "";
-  if (!hash.startsWith("scrypt$")) throw new Error("ADMIN_PASSWORD_HASH is not set.");
+  if (!hash.startsWith("scrypt$"))
+    throw new Error("ADMIN_PASSWORD_HASH is not set.");
   return hash;
 }
 
@@ -40,11 +47,16 @@ function isSession(value: unknown): value is Session {
 
 export function encodeSession(session: Session, secret: string): string {
   const payload = Buffer.from(JSON.stringify(session)).toString("base64url");
-  const signature = createHmac("sha256", secret).update(payload).digest("base64url");
+  const signature = createHmac("sha256", secret)
+    .update(payload)
+    .digest("base64url");
   return `${payload}.${signature}`;
 }
 
-export function signSession(secret: string, now = Date.now()): { token: string; session: Session } {
+export function signSession(
+  secret: string,
+  now = Date.now(),
+): { token: string; session: Session } {
   const session: Session = {
     iat: Math.floor(now / 1000),
     exp: Math.floor(now / 1000) + SESSION_TTL_SECONDS,
@@ -53,17 +65,26 @@ export function signSession(secret: string, now = Date.now()): { token: string; 
   return { token: encodeSession(session, secret), session };
 }
 
-export function readSession(token: string, secret: string, now = Date.now()): Session | null {
+export function readSession(
+  token: string,
+  secret: string,
+  now = Date.now(),
+): Session | null {
   const dot = token.indexOf(".");
   if (dot <= 0 || dot !== token.lastIndexOf(".")) return null;
   const payload = token.slice(0, dot);
   const signature = token.slice(dot + 1);
-  const expected = createHmac("sha256", secret).update(payload).digest("base64url");
+  const expected = createHmac("sha256", secret)
+    .update(payload)
+    .digest("base64url");
   const left = Buffer.from(signature);
   const right = Buffer.from(expected);
-  if (left.length !== right.length || !timingSafeEqual(left, right)) return null;
+  if (left.length !== right.length || !timingSafeEqual(left, right))
+    return null;
   try {
-    const parsed: unknown = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    const parsed: unknown = JSON.parse(
+      Buffer.from(payload, "base64url").toString("utf8"),
+    );
     if (!isSession(parsed)) return null;
     if (parsed.exp * 1000 <= now) return null;
     return parsed;
@@ -101,7 +122,10 @@ export function sessionCookie(secure: boolean) {
   };
 }
 
-export function requestIsSecure(proto: string | null, protocol: string): boolean {
+export function requestIsSecure(
+  proto: string | null,
+  protocol: string,
+): boolean {
   const forwarded = proto?.split(",")[0]?.trim();
   if (forwarded) return forwarded === "https";
   return protocol === "https:";

@@ -10,7 +10,10 @@ const statusFilters = [
   ["paid", "Paid"],
 ] as const;
 
-function paymentsHref(query: { q: string; status: string; page: number; per: number }, extra: Partial<typeof query> = {}) {
+function paymentsHref(
+  query: { q: string; status: string; page: number; per: number },
+  extra: Partial<typeof query> = {},
+) {
   const next = { ...query, ...extra };
   return adminPath("/admin/payments/", {
     q: next.q || undefined,
@@ -29,12 +32,20 @@ export function PaymentsDesk({
   session: Session;
   payments: StudioPayment[];
   total: number;
-  query: { q: string; status: string; page: number; per: number; limit: number; offset: number };
+  query: {
+    q: string;
+    status: string;
+    page: number;
+    per: number;
+    limit: number;
+    offset: number;
+  };
 }) {
   const pages = Math.max(1, Math.ceil(total / query.limit));
   const from = total === 0 ? 0 : query.offset + 1;
   const to = Math.min(query.offset + payments.length, total);
-  const here = (extra: Partial<typeof query> = {}) => paymentsHref(query, extra);
+  const here = (extra: Partial<typeof query> = {}) =>
+    paymentsHref(query, extra);
 
   return (
     <DeskShell csrf={session.csrf} section="payments" sectionLabel="Payments">
@@ -43,9 +54,18 @@ export function PaymentsDesk({
           <h1>Payments</h1>
         </div>
         <div className="desk-toolbar">
-          <form method="get" action="/admin/payments/" className="desk-search" style={{ display: "contents" }}>
-            {query.status ? <input type="hidden" name="status" value={query.status} /> : null}
-            {query.per !== 25 ? <input type="hidden" name="per" value={String(query.per)} /> : null}
+          <form
+            method="get"
+            action="/admin/payments/"
+            className="desk-search"
+            style={{ display: "contents" }}
+          >
+            {query.status ? (
+              <input type="hidden" name="status" value={query.status} />
+            ) : null}
+            {query.per !== 25 ? (
+              <input type="hidden" name="per" value={String(query.per)} />
+            ) : null}
             <input
               type="search"
               name="q"
@@ -58,7 +78,11 @@ export function PaymentsDesk({
             {statusFilters.map(([value, label]) => {
               const current = (query.status || "") === value;
               return (
-                <a key={label} href={here({ status: value, page: 1 })} aria-current={current ? "page" : undefined}>
+                <a
+                  key={label}
+                  href={here({ status: value, page: 1 })}
+                  aria-current={current ? "page" : undefined}
+                >
                   {label}
                 </a>
               );
@@ -68,7 +92,9 @@ export function PaymentsDesk({
         <div className="desk-card">
           {payments.length === 0 ? (
             <p className="desk-empty">
-              {query.q || query.status ? "No payments match this filter." : "No payments yet. Add them from a client."}
+              {query.q || query.status
+                ? "No payments match this filter."
+                : "No payments yet. Add them from a client."}
             </p>
           ) : (
             <div className="desk-table-wrap">
@@ -86,7 +112,10 @@ export function PaymentsDesk({
                   {payments.map((payment) => (
                     <tr key={payment.id}>
                       <td>
-                        <a className="desk-row-name" href={`/admin/clients/${payment.clientId}/`}>
+                        <a
+                          className="desk-row-name"
+                          href={`/admin/clients/${payment.clientId}/`}
+                        >
                           {payment.clientName}
                         </a>
                       </td>
@@ -108,8 +137,16 @@ export function PaymentsDesk({
                 {from}-{to} of {total}
               </p>
               <nav className="flex items-center gap-4" aria-label="Pages">
-                {query.page > 1 ? <a href={here({ page: query.page - 1 })}>Previous</a> : <span aria-disabled="true">Previous</span>}
-                {query.page < pages ? <a href={here({ page: query.page + 1 })}>Next</a> : <span aria-disabled="true">Next</span>}
+                {query.page > 1 ? (
+                  <a href={here({ page: query.page - 1 })}>Previous</a>
+                ) : (
+                  <span aria-disabled="true">Previous</span>
+                )}
+                {query.page < pages ? (
+                  <a href={here({ page: query.page + 1 })}>Next</a>
+                ) : (
+                  <span aria-disabled="true">Next</span>
+                )}
               </nav>
             </div>
           ) : null}

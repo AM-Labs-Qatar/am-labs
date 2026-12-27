@@ -2,11 +2,15 @@ import { stdin, stdout, argv } from "node:process";
 import { hashPassword } from "../src/domains/admin/auth/password.ts";
 
 if (argv.length > 2) {
-  console.error("Do not pass the password as an argument. Run the script and type it when asked.");
+  console.error(
+    "Do not pass the password as an argument. Run the script and type it when asked.",
+  );
   process.exit(1);
 }
 if (!stdin.isTTY || !stdout.isTTY) {
-  console.error("Run this in a terminal so the password stays off the screen and out of shell history.");
+  console.error(
+    "Run this in a terminal so the password stays off the screen and out of shell history.",
+  );
   process.exit(1);
 }
 
@@ -54,5 +58,7 @@ if (password.trim().length < 12) {
   process.exit(1);
 }
 const hash = await hashPassword(password);
-console.error("Set ADMIN_PASSWORD_HASH to the hash below. The password was not stored.");
+console.error(
+  "Set ADMIN_PASSWORD_HASH to the hash below. The password was not stored.",
+);
 process.stdout.write(`${hash}\n`);

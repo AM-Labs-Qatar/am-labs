@@ -13,7 +13,8 @@ import {
 
 vi.mock("next/headers", () => ({
   cookies: async () => ({
-    get: (name: string) => (name === "am_admin_login" ? { value: "login-csrf-token" } : undefined),
+    get: (name: string) =>
+      name === "am_admin_login" ? { value: "login-csrf-token" } : undefined,
   }),
   headers: async () => new Headers(),
 }));
@@ -30,14 +31,21 @@ describe("password", () => {
   it("rejects a different password and a broken hash", async () => {
     const hash = await hashPassword("correct horse battery");
     expect(await verifyPassword("wrong horse battery", hash)).toBe(false);
-    expect(await verifyPassword("correct horse battery", "scrypt$nope")).toBe(false);
+    expect(await verifyPassword("correct horse battery", "scrypt$nope")).toBe(
+      false,
+    );
   });
 });
 
 describe("session cookie", () => {
   it("round-trips a signed cookie and rejects tampering, expiry, and the wrong secret", () => {
-    const { token, session } = signSession(secret, Date.parse("2026-10-16T00:00:00Z"));
-    expect(readSession(token, secret, Date.parse("2026-10-16T00:00:00Z"))?.csrf).toBe(session.csrf);
+    const { token, session } = signSession(
+      secret,
+      Date.parse("2026-10-16T00:00:00Z"),
+    );
+    expect(
+      readSession(token, secret, Date.parse("2026-10-16T00:00:00Z"))?.csrf,
+    ).toBe(session.csrf);
     const [payload, signature] = token.split(".");
     expect(readSession(`${payload}x.${signature}`, secret)).toBeNull();
     expect(readSession(token, "another-secret-that-is-long-enough")).toBeNull();

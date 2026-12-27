@@ -108,12 +108,12 @@ try {
 
   const unknown = await fetch(`${origin}/work/not-a-real-project/`);
   if (unknown.status !== 404)
-    failures.push(
-      `Unknown project slug should 404, got ${unknown.status}.`,
-    );
+    failures.push(`Unknown project slug should 404, got ${unknown.status}.`);
   const bare = await fetch(`${origin}/about`, { redirect: "manual" });
   if (![308, 301].includes(bare.status))
-    failures.push(`Expected /about to keep the trailing slash, got ${bare.status}.`);
+    failures.push(
+      `Expected /about to keep the trailing slash, got ${bare.status}.`,
+    );
 
   const sitemap = await fetch(`${origin}/sitemap.xml`);
   const robots = await fetch(`${origin}/robots.txt`);

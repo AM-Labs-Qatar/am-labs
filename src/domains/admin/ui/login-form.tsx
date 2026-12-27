@@ -7,7 +7,10 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 
 export function LoginForm({ csrf }: { csrf: string }) {
-  const [state, action, pending] = useActionState(loginAction, { error: "", fields: {} });
+  const [state, action, pending] = useActionState(loginAction, {
+    error: "",
+    fields: {},
+  });
   return (
     <form action={action} className="grid gap-4">
       <input type="hidden" name="csrf" value={csrf} />
@@ -24,7 +27,11 @@ export function LoginForm({ csrf }: { csrf: string }) {
         />
       </div>
       {state.error ? (
-        <p id="login-error" role="alert" className="rounded-md bg-accent px-3 py-2 text-sm">
+        <p
+          id="login-error"
+          role="alert"
+          className="rounded-md bg-accent px-3 py-2 text-sm"
+        >
           {state.error}
         </p>
       ) : null}

@@ -15,7 +15,8 @@
     "allowImportingTsExtensions": true,
     "incremental": true,
     "plugins": [{ "name": "next" }],
-    "paths": { "@/*": ["./src/*"] }
+    "paths": { "@/*": ["./src/*"] },
+    "types": ["node", "react", "react-dom", "bun-types/vitest"]
   },
   "include": [
     "next-env.d.ts",

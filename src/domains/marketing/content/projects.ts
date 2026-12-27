@@ -187,7 +187,10 @@ export const projects: Project[] = [
         width: 1245,
         height: 397,
         frame: "mark",
-        alt: { en: "Giggles Lab drawn wordmark", ar: "اسم Giggles Lab المرسوم" },
+        alt: {
+          en: "Giggles Lab drawn wordmark",
+          ar: "اسم Giggles Lab المرسوم",
+        },
       },
     ],
     testimonial: null,

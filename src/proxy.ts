@@ -40,31 +40,44 @@ function sessionFrom(request: NextRequest) {
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (!isAdminPage(pathname) && !isAdminApi(pathname)) return NextResponse.next();
-  const secure = requestIsSecure(request.headers.get("x-forwarded-proto"), request.nextUrl.protocol);
+  if (!isAdminPage(pathname) && !isAdminApi(pathname))
+    return NextResponse.next();
+  const secure = requestIsSecure(
+    request.headers.get("x-forwarded-proto"),
+    request.nextUrl.protocol,
+  );
 
   if (isAdminApi(pathname)) {
     if (!/^Bearer\s+\S+/i.test(request.headers.get("authorization") ?? "")) {
-      return noindex(jsonError(401, "unauthorized", "Authentication required.", requestId()));
+      return noindex(
+        jsonError(401, "unauthorized", "Authentication required.", requestId()),
+      );
     }
     return noindex(NextResponse.next());
   }
 
   const session = sessionFrom(request);
   if (isLogin(pathname)) {
-    if (session) return noindex(NextResponse.redirect(new URL("/admin/", request.url)));
+    if (session)
+      return noindex(NextResponse.redirect(new URL("/admin/", request.url)));
     const headers = new Headers(request.headers);
     const existing = request.cookies.get(LOGIN_CSRF_COOKIE)?.value;
     const csrf = existing || newLoginCsrf();
     headers.set("x-admin-login-csrf", csrf);
     const response = NextResponse.next({ request: { headers } });
     if (!existing) {
-      response.cookies.set(LOGIN_CSRF_COOKIE, csrf, { ...sessionCookie(secure), maxAge: 60 * 60 });
+      response.cookies.set(LOGIN_CSRF_COOKIE, csrf, {
+        ...sessionCookie(secure),
+        maxAge: 60 * 60,
+      });
     }
     return noindex(response);
   }
 
-  if (!session) return noindex(NextResponse.redirect(new URL("/admin/login/", request.url)));
+  if (!session)
+    return noindex(
+      NextResponse.redirect(new URL("/admin/login/", request.url)),
+    );
   return noindex(NextResponse.next());
 }
 

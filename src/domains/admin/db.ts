@@ -1,4 +1,9 @@
-import { createClient, type Client, type InValue, type Row } from "@libsql/client";
+import {
+  createClient,
+  type Client,
+  type InValue,
+  type Row,
+} from "@libsql/client";
 
 let singleton: Client | undefined;
 

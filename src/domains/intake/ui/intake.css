@@ -111,7 +111,10 @@ body:has(.contact-focus) .site-footer {
   height: 22px;
   color: color-mix(in srgb, var(--accent) 48%, var(--muted));
   opacity: 0.75;
-  transform: translate(-50%, calc((100cqh - 16px - 22px) * ((var(--intake-step) - 1) / 4) - 11px))
+  transform: translate(
+      -50%,
+      calc((100cqh - 16px - 22px) * ((var(--intake-step) - 1) / 4) - 11px)
+    )
     rotate(180deg);
   transition: transform 800ms var(--ease);
   z-index: 1;

@@ -1,4 +1,11 @@
-import { copy, services, pathFor, site, whatsappLink, type Locale } from "@/domains/marketing/content/site";
+import {
+  copy,
+  services,
+  pathFor,
+  site,
+  whatsappLink,
+  type Locale,
+} from "@/domains/marketing/content/site";
 import { projects, type Project } from "@/domains/marketing/content/projects";
 import { Icon, Mark, WhatsAppIcon } from "./icons";
 import { LanguageLink, Navigation } from "./navigation";
@@ -38,7 +45,9 @@ export function Shell({
             <a
               className="brand"
               href={pathFor(locale)}
-              aria-label={locale === "ar" ? "AM Labs، الرئيسية" : "AM Labs home"}
+              aria-label={
+                locale === "ar" ? "AM Labs، الرئيسية" : "AM Labs home"
+              }
             >
               <Mark />
               <span dir="ltr">
@@ -493,14 +502,13 @@ export function CasePage({
           </div>
         )}
         <div className="case-fields">
-          {[project.brief, project.solution, project.outcome].map(
-            (field, i) =>
-              field[locale] ? (
-                <div key={t.caseFields[i]}>
-                  <h2>{t.caseFields[i]}</h2>
-                  <p>{field[locale]}</p>
-                </div>
-              ) : null,
+          {[project.brief, project.solution, project.outcome].map((field, i) =>
+            field[locale] ? (
+              <div key={t.caseFields[i]}>
+                <h2>{t.caseFields[i]}</h2>
+                <p>{field[locale]}</p>
+              </div>
+            ) : null,
           )}
         </div>
         {project.images.length > 0 && (

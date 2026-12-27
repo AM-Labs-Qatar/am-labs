@@ -8,7 +8,13 @@ const TAB = " · AM Labs";
 
 function tabTitle(title: Metadata["title"]): string {
   if (typeof title === "string") return `${title}${TAB}`;
-  if (title && typeof title === "object" && "absolute" in title && title.absolute) return title.absolute;
+  if (
+    title &&
+    typeof title === "object" &&
+    "absolute" in title &&
+    title.absolute
+  )
+    return title.absolute;
   return "";
 }
 
@@ -26,24 +32,76 @@ function expectShare(meta: Metadata) {
   expect(tab).not.toContain("|");
   expect(social.length).toBeLessThanOrEqual(60);
   expect(description.length).toBeLessThanOrEqual(155);
-  expect(meta.twitter && "title" in meta.twitter ? meta.twitter.title : "").toBe(social);
-  expect(meta.twitter && "description" in meta.twitter ? meta.twitter.description : "").toBe(description);
+  expect(
+    meta.twitter && "title" in meta.twitter ? meta.twitter.title : "",
+  ).toBe(social);
+  expect(
+    meta.twitter && "description" in meta.twitter
+      ? meta.twitter.description
+      : "",
+  ).toBe(description);
 }
 
-const pages: { locale: Locale; path: string; social?: string; tab: string }[] = [
-  { locale: "en", path: "", tab: "AM Labs" },
-  { locale: "ar", path: "", tab: "AM Labs" },
-  { locale: "en", path: "services", social: "Websites, web apps & mobile apps", tab: `Services${TAB}` },
-  { locale: "ar", path: "services", social: "مواقع وتطبيقات ويب وجوال", tab: `خدماتنا${TAB}` },
-  { locale: "en", path: "work", social: "Our clients & project previews", tab: `Work${TAB}` },
-  { locale: "ar", path: "work", social: "عملاؤنا ولمحات عن مشاريعنا", tab: `أعمالنا${TAB}` },
-  { locale: "en", path: "about", social: "A software studio for small businesses", tab: `About${TAB}` },
-  { locale: "ar", path: "about", social: "استوديو برمجيات للمشاريع الصغيرة", tab: `من نحن${TAB}` },
-  { locale: "en", path: "contact", social: "Let’s talk about your project", tab: `Contact${TAB}` },
-  { locale: "ar", path: "contact", social: "لنتحدث عن مشروعك", tab: `تواصل معنا${TAB}` },
-  { locale: "en", path: "privacy", social: "Privacy", tab: `Privacy${TAB}` },
-  { locale: "ar", path: "privacy", social: "الخصوصية", tab: `الخصوصية${TAB}` },
-];
+const pages: { locale: Locale; path: string; social?: string; tab: string }[] =
+  [
+    { locale: "en", path: "", tab: "AM Labs" },
+    { locale: "ar", path: "", tab: "AM Labs" },
+    {
+      locale: "en",
+      path: "services",
+      social: "Websites, web apps & mobile apps",
+      tab: `Services${TAB}`,
+    },
+    {
+      locale: "ar",
+      path: "services",
+      social: "مواقع وتطبيقات ويب وجوال",
+      tab: `خدماتنا${TAB}`,
+    },
+    {
+      locale: "en",
+      path: "work",
+      social: "Our clients & project previews",
+      tab: `Work${TAB}`,
+    },
+    {
+      locale: "ar",
+      path: "work",
+      social: "عملاؤنا ولمحات عن مشاريعنا",
+      tab: `أعمالنا${TAB}`,
+    },
+    {
+      locale: "en",
+      path: "about",
+      social: "A software studio for small businesses",
+      tab: `About${TAB}`,
+    },
+    {
+      locale: "ar",
+      path: "about",
+      social: "استوديو برمجيات للمشاريع الصغيرة",
+      tab: `من نحن${TAB}`,
+    },
+    {
+      locale: "en",
+      path: "contact",
+      social: "Let’s talk about your project",
+      tab: `Contact${TAB}`,
+    },
+    {
+      locale: "ar",
+      path: "contact",
+      social: "لنتحدث عن مشروعك",
+      tab: `تواصل معنا${TAB}`,
+    },
+    { locale: "en", path: "privacy", social: "Privacy", tab: `Privacy${TAB}` },
+    {
+      locale: "ar",
+      path: "privacy",
+      social: "الخصوصية",
+      tab: `الخصوصية${TAB}`,
+    },
+  ];
 
 describe("tab titles", () => {
   it("keeps every public title short and moves the long line onto the share card", () => {
@@ -71,7 +129,12 @@ describe("tab titles", () => {
   it("uses the project name as the case-study tab title", () => {
     for (const project of projects) {
       for (const locale of ["en", "ar"] as const) {
-        const meta = pageMetadata(locale, `work/${project.slug}`, project.name, project.summary[locale]);
+        const meta = pageMetadata(
+          locale,
+          `work/${project.slug}`,
+          project.name,
+          project.summary[locale],
+        );
         expect(tabTitle(meta.title)).toBe(`${project.name}${TAB}`);
         expect(socialTitle(meta)).toBe(`${project.name}${TAB}`);
         expectShare(meta);

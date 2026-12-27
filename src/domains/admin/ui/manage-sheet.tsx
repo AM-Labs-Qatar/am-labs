@@ -2,7 +2,13 @@
 
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/shared/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/shared/ui/sheet";
 
 export function ManageSheet({
   title,
@@ -30,7 +36,9 @@ export function ManageSheet({
           <SheetTitle className="font-[550]">{title}</SheetTitle>
           <SheetDescription>{description}</SheetDescription>
         </SheetHeader>
-        <div className="px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">{children}</div>
+        <div className="px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+          {children}
+        </div>
       </SheetContent>
     </Sheet>
   );

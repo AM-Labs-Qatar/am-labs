@@ -14,7 +14,10 @@ function iso(ms: number) {
   return new Date(ms).toISOString();
 }
 
-export async function loginIsLocked(ip: string, now = Date.now()): Promise<boolean> {
+export async function loginIsLocked(
+  ip: string,
+  now = Date.now(),
+): Promise<boolean> {
   const client = await database();
   const result = await client.execute({
     sql: "SELECT failures, window_started_at, locked_until FROM login_attempts WHERE ip = ?",
@@ -26,7 +29,10 @@ export async function loginIsLocked(ip: string, now = Date.now()): Promise<boole
   return Boolean(lockedUntil && Date.parse(lockedUntil) > now);
 }
 
-export async function recordLoginFailure(ip: string, now = Date.now()): Promise<void> {
+export async function recordLoginFailure(
+  ip: string,
+  now = Date.now(),
+): Promise<void> {
   const client = await database();
   const tx = await client.transaction("write");
   try {
@@ -71,10 +77,18 @@ export async function recordLoginFailure(ip: string, now = Date.now()): Promise<
 
 export async function clearLoginFailures(ip: string): Promise<void> {
   const client = await database();
-  await client.execute({ sql: "DELETE FROM login_attempts WHERE ip = ?", args: [ip] });
+  await client.execute({
+    sql: "DELETE FROM login_attempts WHERE ip = ?",
+    args: [ip],
+  });
 }
 
-async function consume(bucket: string, limit: number, windowMs: number, now: number): Promise<boolean> {
+async function consume(
+  bucket: string,
+  limit: number,
+  windowMs: number,
+  now: number,
+): Promise<boolean> {
   const client = await database();
   const tx = await client.transaction("write");
   try {
@@ -106,7 +120,12 @@ async function consume(bucket: string, limit: number, windowMs: number, now: num
 }
 
 export function recordApiFailure(ip: string, now = Date.now()) {
-  return consume(`authfail:${ip}`, API_FAILURE_LIMIT, API_FAILURE_WINDOW_MS, now);
+  return consume(
+    `authfail:${ip}`,
+    API_FAILURE_LIMIT,
+    API_FAILURE_WINDOW_MS,
+    now,
+  );
 }
 
 export function consumeApiKey(keyHash: string, now = Date.now()) {
